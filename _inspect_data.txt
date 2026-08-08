@@ -1,0 +1,37 @@
+===== DRAFT TRANSFERS =====
+const TRANSFERS = [{"name": "Kylian Mbapp\u00e9", "fee": 180}, {"name": "Erling Haaland", "fee": 180}, {"name": "Jude Bellingham", "fee": 150}, {"name": "Vin\u00edcius J\u00fanior", "fee": 150}, {"name": "Bukayo Saka", "fee": 130}, {"name": "Phil Foden", "fee": 130}, {"name": "Jamal Musiala", "fee": 110}, {"name": "Declan Rice", "fee": 110}, {"name": "Victor Osimhen", "fee": 110}, {"name": "Rodri", "fee": 110}, {"name": "Harry Kane", "fee": 110}, {"name": "Lamine Yamal", "fee": 120}, {"name": "F
+
+===== IZGARA PLAYERS_DB =====
+PLAYERS_DB = [
+  {name:"Cristiano Ronaldo", traits:["Real Madrid", "Manchester United", "Juventus", "Portekiz", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Lionel Messi", traits:["Barcelona", "Paris Saint-Germain", "Arjantin", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Zinedine Zidane", traits:["Juventus", "Real Madrid", "Fransa", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ronaldinho", traits:["Paris Saint-Germain", "Barcelona", "AC Milan", "Brezilya", "Dünya K
+
+===== ANAGRAM PLAYER_POOL =====
+PLAYER_POOL = [
+    // MKE Ankaragücü
+    { id: 1, name: 'Gelson Dala', club: 'MKE Ankaragücü' },
+    { id: 2, name: 'Olimpiu Morutan', club: 'MKE Ankaragücü' },
+    { id: 3, name: 'Emre Kılınç', club: 'MKE Ankaragücü' },
+    { id: 4, name: 'Uros Radakovic', club: 'MKE Ankaragücü' },
+    { id: 5, name: 'Federico Macheda', club: 'MKE Ankaragücü' },
+    { id: 6, name: 'Riad Bajic', club: 'MKE Ankaragücü' },
+    // Bilindik yıldızlar
+    { id: 7, name: 'Erling Haaland', club: 'Manchester City' },
+ 
+
+===== KARIYER CAREERS =====
+const CAREERS = [
+  {name:'Cristiano Ronaldo', clubs:[{club:'Sporting CP', years:'2002–2003'},{club:'Manchester United', years:'2003–2009'},{club:'Real Madrid', years:'2009–2018'},{club:'Juventus', years:'2018–2021'},{club:'Manchester United', years:'2021–2022'},{club:'Al-Nassr', years:'2023–'},]},
+  {name:'Lionel Messi', clubs:[{club:'Barcelona', years:'2004–2021'},{club:'Paris Saint-Germain', years:'2021–2023'},{club:'Inter Miami', years:'2023–'},]},
+  {name:'Zlatan Ibrahimović', clubs:[{club:
+
+===== ROTA-PLAYERS.JS tail =====
+...'], zorluk: 3 },\n    { name: "Danijel Aleksić", route: ["Sırbistan", "İtalya", "Türkiye"], zorluk: 3 },\n    { name: "Emre Kılınç", route: ["Türkiye"], zorluk: 3 },\n    { name: "Safouri", route: ["İsrail", "Türkiye"], zorluk: 3 },\n    { name: "Salih Özcan", route: ["Türkiye", "Almanya"], zorluk: 3 },\n'
+
+===== COMMON-PLAYERS.JS tail =====
+...'  const pool = COMMON_PLAYERS.filter(p => p.zorluk === d);\n    if (pool.length > 0) {\n      const p = pool[Math.floor(Math.random() * pool.length)];\n      rounds.push(p);\n    }\n  }\n  return rounds;\n}\n'
+
+===== KAYIP11-MATCHES.JS window =====
+window.MATCHES in kayip11: True

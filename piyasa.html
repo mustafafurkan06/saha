@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PİYASA — Transfer Bedelini Tahmin Et</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(244,185,66,0.3); }
+  h1 span{ color:var(--amber); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; max-width:460px; text-align:center; }
+  .transfer-card{ z-index:1; margin-top:24px; width:100%; max-width:440px; background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:24px; text-align:center; }
+  .tc-name{ font-family:'Oswald',sans-serif; font-size:26px; font-weight:700; }
+  .tc-route{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px; font-family:'Inter',sans-serif; font-size:14px; color:var(--chalk); }
+  .tc-club{ background:rgba(63,163,77,0.1); border:1px solid rgba(63,163,77,0.3); border-radius:8px; padding:8px 14px; font-weight:600; }
+  .tc-arrow{ color:var(--amber); font-size:18px; }
+  .tc-year{ margin-top:10px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--grey); letter-spacing:0.05em; }
+  .statline{ display:flex; gap:18px; margin:16px 0; z-index:1; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--grey); }
+  .statline b{ color:var(--chalk); }
+  .guess-row{ width:100%; max-width:420px; z-index:1; display:flex; gap:8px; margin-top:6px; }
+  .guess-row input{ flex:1; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:16px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  .guess-row input:focus{ border-color:var(--pitch); }
+  .guess-row input:disabled{ opacity:0.5; }
+  .guess-row button.submit-btn{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; border-radius:8px; padding:0 20px; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; color:#08160b; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; }
+  .guess-row button.submit-btn:disabled{ opacity:0.4; cursor:default; }
+  .history{ width:100%; max-width:420px; z-index:1; margin-top:16px; display:flex; flex-direction:column; gap:6px; }
+  .hrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:11px 16px; font-family:'JetBrains Mono',monospace; font-size:14px; animation: slidein .3s ease; }
+  @keyframes slidein{ from{ opacity:0; transform:translateY(-6px);} to{ opacity:1; transform:translateY(0);} }
+  .hrow .hval{ font-weight:700; }
+  .hrow .harrow{ font-size:15px; }
+  .hrow.hot{ border-color:rgba(244,185,66,0.5); background:rgba(244,185,66,0.1); }
+  .hrow.warm{ border-color:rgba(244,185,66,0.25); }
+  .hrow.cold{ border-color:rgba(193,75,58,0.35); background:rgba(193,75,58,0.08); }
+  .hrow .htag{ font-size:10.5px; letter-spacing:0.05em; text-transform:uppercase; color:var(--grey); }
+  .hrow.hot .htag{ color:var(--amber); }
+  .hrow.cold .htag{ color:#f0a08f; }
+  .shake{ animation: shake .35s; }
+  @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+  .status{ z-index:1; margin-top:18px; text-align:center; font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:0.02em; min-height:26px; }
+  .status.win{ color:var(--pitch); }
+  .status.lose{ color:var(--red); }
+  .controls{ z-index:1; margin-top:16px; display:flex; gap:10px; }
+  button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; padding:9px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  button.mode-btn:hover{ border-color:var(--pitch); color:var(--pitch); }
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+</style>
+</head>
+<body>
+
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Transfer Bedeli Bulmacası</div>
+  <h1>Pİ<span>YASA</span></h1>
+  <div class="sub">Bu transfer kaç milyon Euro'ya gerçekleşti? 6 hakkın var, her tahminde sıcak/soğuk ipucu alırsın.</div>
+</header>
+
+<div class="transfer-card">
+  <div class="tc-name" id="tcName"></div>
+  <div class="tc-route">
+    <div class="tc-club" id="tcFrom"></div>
+    <div class="tc-arrow">→</div>
+    <div class="tc-club" id="tcTo"></div>
+  </div>
+  <div class="tc-year" id="tcYear"></div>
+</div>
+<div class="statline"><div>Hak: <b id="attemptCount">0</b>/6</div></div>
+<div class="guess-row">
+  <input id="guessInput" type="number" inputmode="numeric" placeholder="Milyon € cinsinden tahmin (ör. 80)">
+  <button class="submit-btn" id="submitBtn">Tahmin Et</button>
+</div>
+<div class="history" id="history"></div>
+<div class="status" id="status"></div>
+<div class="controls"><button class="mode-btn" id="newBtn">Yeni Transfer (Antrenman)</button></div>
+footer>Transfer bedelleri kamuya açık kaynaklardan yaklaşık olarak derlenmiştir</footer>
+
+<script src="js/saha-core.js"></script>
+<script>
+SAHA.applyTheme();
+const TRANSFERS = [
+  {name:'Neymar', from:'Barcelona', to:'Paris Saint-Germain', year:2017, fee:222},
+  {name:'Kylian Mbappé', from:'Monaco', to:'Paris Saint-Germain', year:2017, fee:180},
+  {name:'Ousmane Dembélé', from:'Borussia Dortmund', to:'Barcelona', year:2017, fee:105},
+  {name:'Philippe Coutinho', from:'Liverpool', to:'Barcelona', year:2018, fee:120},
+  {name:'João Félix', from:'Benfica', to:'Atletico Madrid', year:2019, fee:126},
+  {name:'Antoine Griezmann', from:'Atletico Madrid', to:'Barcelona', year:2019, fee:120},
+  {name:'Eden Hazard', from:'Chelsea', to:'Real Madrid', year:2019, fee:100},
+  {name:'Romelu Lukaku', from:'Everton', to:'Manchester United', year:2017, fee:85},
+  {name:'Harry Kane', from:'Tottenham', to:'Bayern Münih', year:2023, fee:100},
+  {name:'Jack Grealish', from:'Aston Villa', to:'Manchester City', year:2021, fee:117},
+  {name:'Declan Rice', from:'West Ham United', to:'Arsenal', year:2023, fee:116},
+  {name:'Enzo Fernández', from:'Benfica', to:'Chelsea', year:2023, fee:121},
+  {name:'Moisés Caicedo', from:'Brighton', to:'Chelsea', year:2023, fee:133},
+  {name:'Jude Bellingham', from:'Borussia Dortmund', to:'Real Madrid', year:2023, fee:103},
+  {name:'Erling Haaland', from:'Borussia Dortmund', to:'Manchester City', year:2022, fee:60},
+  {name:'Cristiano Ronaldo', from:'Manchester United', to:'Real Madrid', year:2009, fee:94},
+  {name:'Gareth Bale', from:'Tottenham', to:'Real Madrid', year:2013, fee:101},
+  {name:'Paul Pogba', from:'Juventus', to:'Manchester United', year:2016, fee:105},
+  {name:'Álvaro Morata', from:'Real Madrid', to:'Chelsea', year:2017, fee:66},
+  {name:'Virgil van Dijk', from:'Southampton', to:'Liverpool', year:2018, fee:85},
+  {name:'Alisson Becker', from:'AS Roma', to:'Liverpool', year:2018, fee:73},
+  {name:'Kepa Arrizabalaga', from:'Athletic Bilbao', to:'Chelsea', year:2018, fee:80},
+  {name:'Rodri', from:'Atletico Madrid', to:'Manchester City', year:2019, fee:70},
+  {name:'Frenkie de Jong', from:'Ajax', to:'Barcelona', year:2019, fee:75},
+  {name:'Matthijs de Ligt', from:'Ajax', to:'Juventus', year:2019, fee:75},
+  {name:'Kai Havertz', from:'Bayer Leverkusen', to:'Chelsea', year:2020, fee:80},
+  {name:'Jadon Sancho', from:'Borussia Dortmund', to:'Manchester United', year:2021, fee:85},
+  {name:'Darwin Núñez', from:'Benfica', to:'Liverpool', year:2022, fee:75},
+  {name:'Antony', from:'Ajax', to:'Manchester United', year:2022, fee:95},
+  {name:'Casemiro', from:'Real Madrid', to:'Manchester United', year:2022, fee:70},
+  {name:'Wesley Fofana', from:'Leicester City', to:'Chelsea', year:2022, fee:80},
+  {name:'Zinedine Zidane', from:'Juventus', to:'Real Madrid', year:2001, fee:75},
+  {name:'Luís Figo', from:'Barcelona', to:'Real Madrid', year:2000, fee:62},
+];
+
+const MAX_ATTEMPTS = 6; let target = null; let attempts = 0; let finished = false; let guessValues = []; let isDaily = true;
+
+function dailySeed(){ const d = new Date(); return d.getFullYear()*372 + (d.getMonth()+1)*31 + d.getDate(); }
+function pickTarget(seedMode){ let idx = seedMode ? (dailySeed() % TRANSFERS.length) : Math.floor(Math.random()*TRANSFERS.length); return TRANSFERS[idx]; }
+
+function saveState() {
+  if(!isDaily) return;
+  localStorage.setItem('saha_piyasa_state', JSON.stringify({
+    date: new Date().toDateString(), attempts, finished, guessValues,
+    won: document.getElementById('status').classList.contains('win')
+  }));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('saha_piyasa_state');
+  if(saved) {
+    const state = JSON.parse(saved);
+    if(state.date === new Date().toDateString()) {
+      attempts = state.attempts; finished = state.finished; guessValues = state.guessValues || [];
+      document.getElementById('attemptCount').textContent = attempts;
+      document.getElementById('history').innerHTML = '';
+      guessValues.forEach(g => {
+         const prox = proximityInfo(g);
+         const arrow = g < target.fee ? '▲' : '▼';
+         if(g === target.fee) addHistoryRow(g, '🎯', {cls:'hot', tag:'Bildin!'});
+         else addHistoryRow(g, arrow, prox);
+      });
+      if(finished) {
+        const status = document.getElementById('status');
+        if(state.won) {
+          status.textContent = `Tam isabet! ${attempts} hakta buldun.`; status.className = 'status win';
+        } else {
+          status.textContent = `Bilemedin. Gerçek bedel: ${target.fee}M €`; status.className = 'status lose';
+        }
+        document.getElementById('guessInput').disabled = true;
+        document.getElementById('submitBtn').disabled = true;
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+function resetGame(seedMode){
+  isDaily = seedMode; target = pickTarget(seedMode);
+  document.getElementById('tcName').textContent = target.name;
+  document.getElementById('tcFrom').textContent = target.from;
+  document.getElementById('tcTo').textContent = target.to;
+  document.getElementById('tcYear').textContent = target.year + ' Transferi';
+  
+  if(isDaily && loadState()) return;
+  
+  attempts = 0; finished = false; guessValues = [];
+  document.getElementById('attemptCount').textContent = '0';
+  document.getElementById('history').innerHTML = '';
+  document.getElementById('status').textContent = '';
+  document.getElementById('status').className = 'status';
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').disabled = false;
+  document.getElementById('submitBtn').disabled = false;
+  if(isDaily) saveState();
+}
+
+function proximityInfo(guess){
+  const diff = Math.abs(guess - target.fee); const pct = diff / target.fee;
+  if(pct <= 0.05) return {cls:'hot', tag:'Çok Yakın 🔥'};
+  if(pct <= 0.20) return {cls:'warm', tag:'Yakın'};
+  return {cls:'cold', tag:'Uzak'};
+}
+
+function submitGuess(){
+  if(finished) return;
+  const raw = document.getElementById('guessInput').value; const guess = parseFloat(raw);
+  if(isNaN(guess) || guess < 0) return;
+
+  attempts++; document.getElementById('attemptCount').textContent = attempts; guessValues.push(guess);
+
+  if(guess === target.fee){
+    addHistoryRow(guess, '🎯', {cls:'hot', tag:'Bildin!'}); finishGame(true); return;
+  }
+  const arrow = guess < target.fee ? '▲' : '▼'; const prox = proximityInfo(guess);
+  addHistoryRow(guess, arrow, prox);
+
+  const card = document.querySelector('.transfer-card');
+  card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+  document.getElementById('guessInput').value = ''; document.getElementById('guessInput').focus();
+
+  if(attempts >= MAX_ATTEMPTS) finishGame(false);
+  else if(isDaily) saveState();
+}
+
+function addHistoryRow(guess, arrow, prox){
+  const hist = document.getElementById('history'); const row = document.createElement('div');
+  row.className = 'hrow ' + prox.cls;
+  row.innerHTML = `<div class="hval">${guess}M €</div><div class="htag">${prox.tag}</div><div class="harrow">${arrow}</div>`;
+  hist.prepend(row);
+}
+
+function calculatePiyasaPoints(attempts) {
+  if (attempts === 0) return 0;
+  const baseScore = 40;
+  const remainingBonus = (MAX_ATTEMPTS - attempts) * 20;
+  return baseScore + remainingBonus;
+}
+
+function finishGame(won){
+  finished = true; document.getElementById('guessInput').disabled = true; document.getElementById('submitBtn').disabled = true;
+  const status = document.getElementById('status');
+  if(won){
+    const earnedPoints = calculatePiyasaPoints(attempts);
+    status.textContent = `Tam isabet! ${attempts} hakta buldun. +${earnedPoints} puan`;
+    status.className = 'status win';
+    if(isDaily) {
+      SAHA.submitScore('piyasa', earnedPoints, JSON.stringify({ attempts, maxAttempts: MAX_ATTEMPTS }));
+    }
+  } else {
+    status.textContent = `Bilemedin. Gerçek bedel: ${target.fee}M €`;
+    status.className = 'status lose';
+  }
+  if(isDaily) saveState();
+}
+
+document.getElementById('submitBtn').addEventListener('click', submitGuess);
+document.getElementById('guessInput').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); submitGuess(); } });
+document.getElementById('newBtn').addEventListener('click', () => resetGame(false));
+resetGame(true);
+</script>
+</body>
+</html>

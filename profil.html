@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROFİL — SAHA İstatistiklerim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  /* ===== TEMA SİSTEMİ ===== */
+  /* Tema CSS'i ortak dosyada: css/themes.css (taktik, tribun, retro, maestro) */
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+
+  .profile-card{ z-index:1; width:100%; max-width:500px; background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:28px; text-align:center; margin-top:10px; }
+  .pc-avatar{ width:60px; height:60px; border-radius:50%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; font-size:26px; color:#08160b; margin:0 auto 12px; }
+  .pc-name{ font-family:'Oswald',sans-serif; font-size:26px; font-weight:600; }
+  .pc-joined{ font-size:12px; color:var(--grey); margin-top:4px; }
+  .pc-stats{ display:flex; justify-content:center; gap:28px; margin-top:18px; flex-wrap:wrap; }
+  .pcs-item{ text-align:center; }
+  .pcs-val{ font-family:'Oswald',sans-serif; font-size:24px; font-weight:700; color:var(--amber); }
+  .pcs-label{ font-size:10px; color:var(--grey); text-transform:uppercase; font-family:'JetBrains Mono',monospace; letter-spacing:0.05em; }
+
+  .section-title{ z-index:1; width:100%; max-width:500px; text-align:left; font-family:'Oswald',sans-serif; font-size:18px; font-weight:600; margin-top:28px; margin-bottom:12px; color:var(--chalk); }
+  .badge-grid{ width:100%; max-width:500px; z-index:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:10px; }
+  .badge-item{ background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:12px 8px; text-align:center; }
+  .badge-icon{ font-size:26px; }
+  .badge-name{ font-size:10px; font-weight:600; color:var(--chalk); margin-top:4px; }
+  .badge-empty{ grid-column:1/-1; text-align:center; color:var(--grey); font-size:13px; padding:20px; }
+
+  .game-history{ width:100%; max-width:500px; z-index:1; }
+  .gh-row{ display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--navy-2); border:1px solid var(--line); border-radius:6px; margin-bottom:4px; font-size:13px; }
+  .gh-game{ font-weight:600; }
+  .gh-score{ font-family:'JetBrains Mono',monospace; color:var(--amber); }
+  .gh-date{ font-size:11px; color:var(--grey); }
+
+  .no-data{ text-align:center; color:var(--grey); font-size:14px; padding:30px; }
+
+/* Tema kartları */
+  .theme-grid{ width:100%; max-width:540px; z-index:1; display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .theme-card{ background:var(--navy-2); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; transition: all .18s; }
+  .theme-card:hover{ border-color:var(--pitch); transform:translateY(-3px); box-shadow:0 12px 28px rgba(0,0,0,0.35); }
+  .theme-card.active{ border-color:var(--amber); box-shadow:0 0 0 1px var(--amber), 0 12px 28px rgba(0,0,0,0.35); }
+  .theme-card.locked{ opacity:0.6; cursor:not-allowed; }
+  .theme-card.locked:hover{ border-color:var(--line); transform:none; box-shadow:none; }
+  .theme-preview{ height:52px; position:relative; }
+  .theme-preview .tp-icon{ position:absolute; top:8px; left:10px; font-size:20px; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
+  .theme-preview .tp-lock{ position:absolute; top:8px; right:10px; font-size:13px; }
+.theme-preview.klasik{ background: radial-gradient(120% 160% at 20% 0%, #3fa34d 0%, #0b1e2d 60%, #081420 100%); }
+  .theme-preview.taktik{ background: radial-gradient(120% 160% at 20% 0%, #3a4f3d 0%, #16261a 60%, #0b150e 100%); }
+  .theme-preview.tribun{ background: radial-gradient(120% 160% at 20% 0%, #ffd21a 0%, #101c3d 60%, #060a18 100%); }
+  .theme-preview.retro{ background: radial-gradient(120% 160% at 20% 0%, #8a7a4a 0%, #2a2418 60%, #120e07 100%); }
+  .theme-preview.maestro{ background: radial-gradient(120% 160% at 20% 0%, #8a6d1a 0%, #070707 60%, #000000 100%); }
+  .theme-body{ padding:11px 12px 13px; text-align:center; }
+  .theme-req-progress{ height:4px; background:rgba(245,245,240,0.08); border-radius:4px; overflow:hidden; margin-top:6px; }
+  .theme-req-progress-fill{ height:100%; background:linear-gradient(90deg,var(--amber),var(--pitch)); border-radius:4px; transition:width .3s ease; }
+  .theme-progress-text{ font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--grey); margin-top:3px; }
+  .theme-name{ font-family:'Oswald',sans-serif; font-weight:600; font-size:14.5px; color:var(--chalk); }
+  .theme-req{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--grey); margin-top:4px; }
+  .theme-req.unlocked{ color:var(--pitch); }
+  .theme-card.active .theme-name{ color:var(--amber); }
+
+  /* Sosyal bölüm */
+  .social-card{ z-index:1; width:100%; max-width:500px; background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:22px; text-align:center; }
+  .social-row{ display:flex; gap:8px; margin-top:10px; }
+  .social-row input{ flex:1; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--chalk); outline:none; text-transform:uppercase; letter-spacing:0.05em; }
+  .social-row input:focus{ border-color:var(--pitch); }
+  .social-btn{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; padding:11px 16px; border-radius:8px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; }
+  .social-btn:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(63,163,77,0.3); }
+  .social-btn.ghost{ background:rgba(63,163,77,0.15); border:1px solid rgba(63,163,77,0.4); color:var(--pitch); }
+  .social-btn.danger{ background:rgba(193,75,58,0.15); border:1px solid rgba(193,75,58,0.4); color:var(--red); }
+  .invite-out{ margin-top:12px; font-size:12px; color:var(--grey); font-family:'JetBrains Mono',monospace; }
+  .invite-out code{ display:inline-block; background:var(--navy); border:1px dashed var(--pitch); color:var(--pitch); padding:6px 12px; border-radius:6px; margin-top:6px; font-weight:700; letter-spacing:0.08em; }
+  .team-members{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .team-member{ font-family:'JetBrains Mono',monospace; font-size:10px; background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); color:var(--pitch); padding:3px 8px; border-radius:12px; }
+  .team-member.owner{ background:rgba(244,185,66,0.15); border-color:rgba(244,185,66,0.4); color:var(--amber); }
+  .social-stats{ margin-top:12px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--grey); display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+  .social-stats b{ color:var(--amber); }
+
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+</style>
+</head>
+<body>
+
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">İstatistiklerim</div>
+  <h1>PRO<span>FİL</span></h1>
+</header>
+
+<div id="profileContent">
+  <div class="no-data">Yükleniyor...</div>
+</div>
+
+<footer>SAHA · İstatistikler ve rozetler</footer>
+
+<script src="js/saha-core.js"></script>
+<script>
+  function renderProfile() {
+    const container = document.getElementById('profileContent');
+    const user = SAHA.getLocalUser();
+    
+    if (!user) {
+      container.innerHTML = `
+        <div class="no-data" style="margin-top:40px;">
+          <p>Giriş yapmadın. <a href="index.html" style="color:var(--pitch);">Ana sayfaya git</a></p>
+        </div>
+      `;
+      return;
+    }
+
+    const allScores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
+    // Sadece bu kullanıcıya ait puanlar (tema kilidi ile tutarlı)
+    const localScores = allScores.filter(s => String(s.user_id) === String(user.id) || s.username === user.username);
+    const totalScore = localScores.reduce((sum, s) => sum + s.score, 0);
+    const today = new Date().toISOString().split('T')[0];
+    const dailyScore = localScores.filter(s => s.date === today).reduce((sum, s) => sum + s.score, 0);
+    
+    // Group by game type
+    const gameStats = {};
+    localScores.forEach(s => {
+      if (!gameStats[s.game_type]) gameStats[s.game_type] = { count: 0, total: 0 };
+      gameStats[s.game_type].count++;
+      gameStats[s.game_type].total += s.score;
+    });
+
+    const gameNames = { 'golcu': 'GOLCÜ', 'draft': 'DRAFT', 'piyasa': 'PİYASA', 'rota': 'ROTA', 'kariyer': 'KARİYER', 'kayip11': 'KAYIP 11', 'izgara9': 'IZGARA 9' };
+    const gameIcons = { 'golcu': '⚽', 'draft': '⚔️', 'piyasa': '💹', 'rota': '🗺️', 'kariyer': '📈', 'kayip11': '📜', 'izgara9': '🧩' };
+
+    // Badge definitions
+    const icons = SAHA.BADGE_ICONS;
+    const names = SAHA.BADGE_NAMES;
+
+    // Simulate earned badges based on scores
+    const earnedBadges = [];
+    if (totalScore >= 100) earnedBadges.push('score_100');
+    if (totalScore >= 500) earnedBadges.push('score_500');
+    if (totalScore >= 1000) earnedBadges.push('score_1000');
+    if (gameStats['golcu']) earnedBadges.push('golcu_first');
+    if (gameStats['draft']) earnedBadges.push('draft_first');
+    if (gameStats['piyasa']) earnedBadges.push('piyasa_first');
+    if (gameStats['rota']) earnedBadges.push('rota_first');
+    if (gameStats['kariyer']) earnedBadges.push('kariyer_first');
+    if (gameStats['kayip11']) earnedBadges.push('kayip11_first');
+    if (gameStats['izgara9']) earnedBadges.push('izgara9_first');
+    
+    const allGamesPlayed = ['golcu','draft','piyasa','rota','kariyer','kayip11','izgara9'].every(g => gameStats[g]);
+    if (allGamesPlayed) earnedBadges.push('oyun_asci');
+
+    let badgeHtml = earnedBadges.length > 0 
+      ? earnedBadges.map(key => `
+          <div class="badge-item">
+            <div class="badge-icon">${icons[key] || '🏅'}</div>
+            <div class="badge-name">${names[key] || key}</div>
+          </div>
+        `).join('')
+      : '<div class="badge-empty">Henüz rozet kazanmadın. Oyun oynayarak rozetler kazanabilirsin!</div>';
+
+    let gameHistoryHtml = localScores.length > 0
+      ? [...localScores].reverse().slice(0, 20).map(s => `
+          <div class="gh-row">
+            <span class="gh-game">${gameIcons[s.game_type] || '🎮'} ${gameNames[s.game_type] || s.game_type}</span>
+            <span class="gh-score">+${s.score}p</span>
+            <span class="gh-date">${SAHA.formatDate ? SAHA.formatDate(s.date) : s.date}</span>
+          </div>
+        `).join('')
+      : '<div class="no-data">Henüz oyun oynamadın.</div>';
+
+// Tema durumu
+    const currentTheme = SAHA.getTheme();
+    const totalWithBonus = SAHA.getUserTotalScore();
+    const lvlInfo = SAHA.getUserLevel();
+    const themeCards = Object.keys(SAHA.THEMES).map(key => {
+      const t = SAHA.THEMES[key];
+      const unlocked = SAHA.isThemeUnlocked(key);
+      const isActive = currentTheme === key;
+      const prog = unlocked ? null : SAHA.getThemeProgress(key);
+      const needText = (prog && prog.needLevel > 0)
+        ? (prog.requiredScore > 1 ? 'Seviye ' + prog.requiredLevel + ' veya ' + prog.requiredScore + ' puan' : 'Seviye ' + prog.requiredLevel + ' ile açılır')
+        : (prog ? prog.requiredScore + ' puanla açılır' : '');
+      const progText = prog ? ((prog.needLevel > 0) ? prog.pct + '% · Seviye ilerlemesi' : prog.pct + '% · ' + prog.needScore + ' puan kaldı') : '';
+      return `
+        <div class="theme-card${isActive ? ' active' : ''}${unlocked ? '' : ' locked'}" data-theme-key="${key}">
+          <div class="theme-preview ${key}">
+            <span class="tp-icon">${t.icon}</span>
+            ${unlocked ? '' : '<span class="tp-lock">🔒</span>'}
+          </div>
+          <div class="theme-body">
+            <div class="theme-name">${t.name}</div>
+            <div class="theme-req ${unlocked ? 'unlocked' : ''}">${unlocked ? (t.requiredScore === 0 ? 'Varsayılan' : '✓ Açık') : needText}</div>
+            ${prog ? `
+              <div class="theme-req-progress"><div class="theme-req-progress-fill" style="width:${prog.pct}%"></div></div>
+              <div class="theme-progress-text">${progText}</div>
+            ` : ''}
+          </div>
+        </div>`;
+    }).join('');
+
+    // Davet bilgisi
+    const inviteInfo = SAHA.getInviteInfo();
+
+    // Takım bilgisi
+    const myTeam = SAHA.getMyTeam();
+    let teamHtml = '<p style="color:var(--grey); font-size:13px; margin:0;">Henüz bir takıma katılmadın. Ana sayfadan takım kurabilir veya katılabilirsin.</p>';
+    if (myTeam) {
+      const teamScore = SAHA.getTeamScore(myTeam);
+      const members = myTeam.members.map(m =>
+        `<span class="team-member${m.id === myTeam.ownerId ? ' owner' : ''}">${m.id === myTeam.ownerId ? '👑 ' : ''}${m.username}</span>`
+      ).join('');
+      teamHtml = `
+        <div style="font-family:'Oswald',sans-serif; font-size:18px; font-weight:600; color:var(--chalk);">⚽ ${myTeam.name}</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--amber); margin-top:2px;">${teamScore} puan</div>
+        <div class="team-members">${members}</div>`;
+    }
+
+    container.innerHTML = `
+      <div class="profile-card">
+        <div class="pc-avatar">${user.username.charAt(0).toUpperCase()}</div>
+        <div class="pc-name">${user.username}</div>
+        <div class="pc-joined">Katılım: ${user.created_at ? new Date(user.created_at).toLocaleDateString('tr-TR') : 'Bugün'}</div>
+        <div class="pc-stats">
+          <div class="pcs-item"><div class="pcs-val">${lvlInfo.level}</div><div class="pcs-label">${lvlInfo.title}</div></div>
+          <div class="pcs-item"><div class="pcs-val">${totalWithBonus || 0}</div><div class="pcs-label">Toplam Puan</div></div>
+          <div class="pcs-item"><div class="pcs-val">${dailyScore || 0}</div><div class="pcs-label">Günlük</div></div>
+          <div class="pcs-item"><div class="pcs-val">${localScores.length}</div><div class="pcs-label">Oyun</div></div>
+          <div class="pcs-item"><div class="pcs-val">${earnedBadges.length}</div><div class="pcs-label">Rozet</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">🎨 Temalarım</div>
+      <div class="theme-grid" id="themeGrid">${themeCards}</div>
+
+      <div class="section-title">🎁 Arkadaş Daveti</div>
+      <div class="social-card">
+        <p style="color:var(--grey); font-size:12.5px; margin:0 0 6px; line-height:1.5;">Arkadaşın davet kodunu kullanınca ikiniz de <b style="color:var(--pitch);">+50 bonus</b> kazanır!</p>
+        ${inviteInfo.myCodes.length > 0
+          ? `<div class="invite-out">Davet kodun:<br><code>${inviteInfo.myCodes[inviteInfo.myCodes.length - 1]}</code></div>`
+          : '<div class="invite-out" style="margin-top:4px;">Ana sayfadan davet kodu oluşturabilirsin.</div>'}
+        <div class="social-stats">
+          <span>🎟️ Davet: <b>${inviteInfo.usedCount}</b></span>
+          <span>🎁 Bonus: <b>+${inviteInfo.bonusEarned || 0}p</b></span>
+        </div>
+      </div>
+
+      <div class="section-title">⚽ Takımım</div>
+      <div class="social-card">
+        ${teamHtml}
+        <div style="margin-top:10px; font-size:11px; color:var(--grey); font-family:'JetBrains Mono',monospace;">
+          <a href="liderlik.html" style="color:var(--pitch);">Takım sıralamasını gör →</a>
+        </div>
+      </div>
+
+      <div class="section-title">🎖️ Rozetlerim (${earnedBadges.length})</div>
+      <div class="badge-grid">${badgeHtml}</div>
+
+      <div class="section-title">📊 Oyun Geçmişi</div>
+      <div class="game-history">${gameHistoryHtml}</div>
+    `;
+
+    // Tema kartlarına tıklama
+    document.querySelectorAll('.theme-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const key = card.dataset.themeKey;
+if (!card.classList.contains('locked')) {
+          SAHA.setTheme(key);
+          renderProfile();
+        } else {
+          const prog = SAHA.getThemeProgress(key);
+          const msg = (prog && prog.needLevel > 0)
+            ? 'Bu tema Seviye ' + prog.requiredLevel + ' ile açılır'
+            : 'Bu tema ' + SAHA.getThemeScore(key) + ' puanla açılır';
+          SAHA.showNotification(msg, 'error');
+        }
+      });
+    });
+  }
+
+  SAHA.applyTheme();
+  renderProfile();
+</script>
+</body>
+</html>

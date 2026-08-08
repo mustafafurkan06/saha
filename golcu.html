@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLCÜ — Günün Futbolcusunu Tahmin Et</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{ 0%,100%{ transform:translateX(-56%) rotate(-3deg);} 50%{ transform:translateX(-44%) rotate(3deg);} }
+  @media (prefers-reduced-motion: reduce){ .floodlight{ animation:none; } }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,64px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .user-bar-wrap{ z-index:1; width:100%; max-width:820px; display:flex; justify-content:flex-end; margin-bottom:6px; }
+  
+  .topline{ display:flex; gap:18px; margin:14px 0 8px; z-index:1; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--grey); flex-wrap:wrap; justify-content:center; }
+  .topline b{ color:var(--chalk); }
+  .topline .highlight{ color:var(--amber); }
+  
+  .difficulty-wrap{ z-index:1; display:flex; gap:6px; margin-bottom:12px; }
+  .diff-btn{ background:transparent; border:1px solid var(--line); color:var(--grey); font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.05em; padding:6px 14px; border-radius:16px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  .diff-btn:hover{ border-color:var(--pitch); }
+  .diff-btn.active{ background:var(--pitch); border-color:var(--pitch); color:#08160b; font-weight:700; }
+  .diff-btn.easy.active{ background:var(--pitch); border-color:var(--pitch); }
+  .diff-btn.medium.active{ background:var(--amber); border-color:var(--amber); }
+  .diff-btn.hard.active{ background:var(--red); border-color:var(--red); }
+
+  .search-wrap{ position:relative; width:100%; max-width:480px; z-index:5; }
+  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput:focus{ border-color:var(--pitch); }
+  input#guessInput:disabled{ opacity:0.5; }
+  input#guessInput::placeholder{ color:var(--grey); }
+  .suggestions{ position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; overflow:hidden; max-height:240px; overflow-y:auto; display:none; box-shadow:0 12px 30px rgba(0,0,0,0.4); }
+  .suggestions div{ padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+  .suggestions div:hover, .suggestions div.active{ background:rgba(63,163,77,0.15); }
+  .suggestions span.meta{ color:var(--grey); font-size:12px; }
+  .board{ width:100%; max-width:820px; margin-top:16px; z-index:1; }
+  .headrow, .row{ display:grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr 1fr 0.7fr 0.6fr 0.7fr; gap:6px; }
+  .headrow{ font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.08em; color:var(--grey); text-transform:uppercase; padding:0 2px 8px; }
+  .row{ margin-bottom:6px; perspective:800px; }
+  .cell{ background:var(--navy-2); border:1px solid var(--line); border-radius:6px; padding:12px 8px; font-size:12.5px; text-align:center; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px; min-height:52px; transform:rotateX(90deg); opacity:0; }
+  .cell.name-cell{ font-family:'Oswald',sans-serif; font-weight:600; font-size:13.5px; letter-spacing:0.01em; }
+  .cell .arrow{ font-size:10px; }
+  .flip{ animation: flip .5s ease forwards; }
+  @keyframes flip{ 0%{ transform:rotateX(90deg); opacity:0; } 60%{ transform:rotateX(-8deg); opacity:1; } 100%{ transform:rotateX(0deg); opacity:1; } }
+  .cell.hit{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border-color:var(--pitch); color:#08160b; font-weight:600; }
+  .cell.miss{ background:rgba(193,75,58,0.18); border-color:rgba(193,75,58,0.5); color:#f0c9c2; }
+  .cell.close{ background:rgba(244,185,66,0.16); border-color:rgba(244,185,66,0.5); color:#f8dfa4; }
+  .status{ z-index:1; margin-top:24px; text-align:center; font-family:'Oswald',sans-serif; font-size:20px; letter-spacing:0.02em; min-height:26px; }
+  .status.win{ color:var(--pitch); }
+  .status.lose{ color:var(--red); }
+  .reveal-card{ z-index:1; margin-top:14px; display:flex; align-items:center; gap:14px; background:var(--navy-2); border:1px solid var(--line); border-radius:10px; padding:14px 20px; display:none; }
+  .reveal-card.show{ display:flex; }
+  .badge{ width:46px; height:46px; border-radius:50%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; color:#08160b; font-size:15px; flex-shrink:0; }
+  .reveal-card .rc-name{ font-family:'Oswald',sans-serif; font-size:17px; }
+  .reveal-card .rc-meta{ color:var(--grey); font-size:12.5px; margin-top:2px; }
+  .reveal-card .rc-points{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--amber); margin-top:4px; }
+  .controls{ z-index:1; margin-top:22px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; padding:9px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  button.mode-btn:hover:not(:disabled){ border-color:var(--pitch); color:var(--pitch); }
+  button.mode-btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  button.primary-btn{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; padding:10px 20px; border-radius:6px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; transition: transform .15s; }
+  button.primary-btn:hover{ transform:translateY(-2px); box-shadow:0 8px 20px rgba(63,163,77,0.3); }
+
+  .streak-bar{ z-index:1; margin-top:10px; display:flex; gap:4px; }
+  .streak-dot{ width:10px; height:10px; border-radius:50%; background:var(--line); }
+  .streak-dot.active{ background:var(--pitch); box-shadow:0 0 6px rgba(63,163,77,0.6); }
+  .streak-dot.lost{ background:var(--red); }
+
+  .hint-row{ z-index:1; margin-top:12px; display:flex; gap:10px; align-items:center; font-size:13px; color:var(--grey); }
+  .hint-btn{ background:rgba(244,185,66,0.1); border:1px solid rgba(244,185,66,0.3); color:var(--amber); font-family:'JetBrains Mono',monospace; font-size:10px; padding:6px 12px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition:all .15s; }
+  .hint-btn:hover{ background:rgba(244,185,66,0.2); }
+  .hint-btn:disabled{ opacity:0.3; cursor:not-allowed; }
+  .hint-text{ font-family:'Inter',sans-serif; font-size:13px; color:var(--amber); min-height:18px; }
+
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+  @media (max-width:640px){ .headrow, .row{ grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 0.9fr 0.6fr 0.5fr 0.6fr; } .cell{ font-size:10.5px; padding:8px 4px; min-height:44px; } .cell.name-cell{ font-size:11px; } }
+</style>
+</head>
+<body>
+
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Günlük Futbol Bilmecesi</div>
+  <h1>GOL<span>CÜ</span></h1>
+  <div class="sub">İpuçlarını oku, gizli futbolcuyu hakların bitmeden bul.</div>
+</header>
+
+<div class="user-bar-wrap"><div id="userBar"></div></div>
+
+<div class="difficulty-wrap" id="diffWrap">
+  <button class="diff-btn easy active" data-diff="easy">Kolay ⚽</button>
+  <button class="diff-btn medium" data-diff="medium">Orta ⭐</button>
+  <button class="diff-btn hard" data-diff="hard">Zor 🔥</button>
+</div>
+
+<div class="topline">
+  <div>Hak: <b id="attemptCount">0</b>/<b id="maxAttempts">8</b></div>
+  <div>Seri: <b id="streakCount">0</b></div>
+  <div>Havuz: <b id="poolSize">0</b> oyuncu</div>
+  <div>Puan: <b class="highlight" id="pointDisplay">0</b></div>
+</div>
+
+<div class="streak-bar" id="streakBar"></div>
+
+<div class="search-wrap">
+  <input id="guessInput" type="text" placeholder="Bir futbolcu adı yaz..." autocomplete="off">
+  <div class="suggestions" id="suggestions"></div>
+</div>
+
+<div class="hint-row">
+  <button class="hint-btn" id="hintBtn">💡 İpucu Al</button>
+  <span class="hint-text" id="hintText">Kalan: 3</span>
+</div>
+
+<div class="board">
+  <div class="headrow"><div>Oyuncu</div><div>Uyruk</div><div>Lig</div><div>Kulüp</div><div>Mevki</div><div>Yaş</div><div>No</div><div>Ayak</div></div>
+  <div id="rows"></div>
+</div>
+
+<div class="status" id="status"></div>
+
+<div class="reveal-card" id="revealCard">
+  <div class="badge" id="revealBadge">?</div>
+  <div>
+    <div class="rc-name" id="revealName"></div>
+    <div class="rc-meta" id="revealMeta"></div>
+    <div class="rc-points" id="revealPoints"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="primary-btn" id="newGameBtn">🎮 Yeni Oyun (Antrenman)</button>
+</div>
+
+<footer>Veriler yaklaşık / eğitim amaçlıdır · Kulüp ve yaş bilgileri değişmiş olabilir · v2.0</footer>
+
+<script src="js/players.js"></script>
+<script src="js/saha-core.js"></script>
+<script>
+SAHA.applyTheme();
+(function() {
+  // ===== CONFIG =====
+  const DIFFICULTY_CONFIG = {
+    easy:   { maxAttempts: 10, hintCount: 5, poolFilter: p => p.zorluk <= 2, label: 'Kolay' },
+    medium: { maxAttempts: 8,  hintCount: 3, poolFilter: p => p.zorluk <= 3, label: 'Orta' },
+    hard:   { maxAttempts: 6,  hintCount: 1, poolFilter: p => true,         label: 'Zor' }
+  };
+
+  let currentDifficulty = 'easy';
+  let MAX_ATTEMPTS = 8;
+  let MAX_HINTS = 3;
+  let target = null;
+  let attempts = 0;
+  let finished = false;
+  let guessedNames = [];
+  let streak = 0;
+  let hintsUsed = 0;
+  let isDaily = true;
+  let pool = [];
+  let earnedPoints = 0;
+
+  // ===== INIT =====
+  function getFilteredPool(diff) {
+    const cfg = DIFFICULTY_CONFIG[diff];
+    return window.PLAYERS.filter(cfg.poolFilter);
+  }
+
+  function updateDifficultyUI(diff) {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.diff-btn[data-diff="${diff}"]`).classList.add('active');
+  }
+
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (finished && isDaily) return; // Can't change during daily game
+      currentDifficulty = btn.dataset.diff;
+      const cfg = DIFFICULTY_CONFIG[currentDifficulty];
+      MAX_ATTEMPTS = cfg.maxAttempts;
+      MAX_HINTS = cfg.hintCount;
+      updateDifficultyUI(currentDifficulty);
+      resetGame(false);
+    });
+  });
+
+  // ===== CORE GAME FUNCTIONS =====
+  function norm(s) {
+    return s.toLowerCase()
+      .replaceAll('ı','i').replaceAll('İ','i').replaceAll('ş','s')
+      .replaceAll('ğ','g').replaceAll('ü','u').replaceAll('ö','o')
+      .replaceAll('ç','c').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  }
+
+  function dailySeed() {
+    const d = new Date();
+    return d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+  }
+
+  function pickTarget(seedMode) {
+    pool = getFilteredPool(currentDifficulty);
+    let idx = seedMode ? (dailySeed() % pool.length) : Math.floor(Math.random() * pool.length);
+    return pool[idx];
+  }
+
+  // ===== STATE MANAGEMENT =====
+  function saveState() {
+    if (!isDaily) {
+      localStorage.setItem('saha_golcu_streak', streak);
+      return;
+    }
+    localStorage.setItem('saha_golcu_state', JSON.stringify({
+      date: new Date().toDateString(),
+      attempts,
+      finished,
+      guessedNames,
+      streak,
+      hintsUsed,
+      difficulty: currentDifficulty,
+      earnedPoints
+    }));
+  }
+
+  function loadState() {
+    const savedStreak = localStorage.getItem('saha_golcu_streak');
+    if (savedStreak) streak = parseInt(savedStreak) || 0;
+
+    const saved = localStorage.getItem('saha_golcu_state');
+    if (saved) {
+      const state = JSON.parse(saved);
+      if (state.streak !== undefined) streak = state.streak;
+      if (state.difficulty) {
+        currentDifficulty = state.difficulty;
+        updateDifficultyUI(currentDifficulty);
+        const cfg = DIFFICULTY_CONFIG[currentDifficulty];
+        MAX_ATTEMPTS = cfg.maxAttempts;
+        MAX_HINTS = cfg.hintCount;
+      }
+      
+      if (state.date === new Date().toDateString()) {
+        attempts = state.attempts || 0;
+        finished = state.finished || false;
+        guessedNames = state.guessedNames || [];
+        hintsUsed = state.hintsUsed || 0;
+        earnedPoints = state.earnedPoints || 0;
+
+        document.getElementById('attemptCount').textContent = attempts;
+        document.getElementById('streakCount').textContent = streak;
+        document.getElementById('pointDisplay').textContent = earnedPoints;
+        document.getElementById('maxAttempts').textContent = MAX_ATTEMPTS;
+
+        // Restore guesses
+        document.getElementById('rows').innerHTML = '';
+        [...guessedNames].reverse().forEach(name => {
+          const p = window.PLAYERS.find(pl => pl.name === name);
+          if (p) renderGuess(p, true);
+        });
+
+        // Restore hints remaining
+        document.getElementById('hintText').textContent = `Kalan: ${MAX_HINTS - hintsUsed}`;
+        document.getElementById('hintBtn').disabled = (hintsUsed >= MAX_HINTS || finished);
+
+        if (finished) {
+          const status = document.getElementById('status');
+          if (guessedNames.includes(target.name)) {
+            status.textContent = `TEBRİKLER! ${attempts} hakta buldun. +${earnedPoints} puan`;
+            status.className = 'status win';
+          } else {
+            status.textContent = `Bilemedin. Doğru cevap: ${target.name}`;
+            status.className = 'status lose';
+          }
+          document.getElementById('guessInput').disabled = true;
+          const card = document.getElementById('revealCard');
+          card.classList.add('show');
+          document.getElementById('revealBadge').textContent = target.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+          document.getElementById('revealName').textContent = target.name;
+          document.getElementById('revealMeta').textContent = `${target.kulup} · ${target.mevki} · ${target.uyruk}`;
+          document.getElementById('revealPoints').textContent = `+${earnedPoints} puan kazandın!`;
+        }
+
+        document.getElementById('poolSize').textContent = pool.length;
+        renderStreakBar();
+        return true;
+      } else {
+        document.getElementById('streakCount').textContent = streak;
+      }
+    }
+    return false;
+  }
+
+  // ===== GAME PLAY =====
+  function compareCell(guessVal, targetVal, type) {
+    if (type === 'numeric') {
+      if (guessVal === targetVal) return { cls: 'hit', arrow: '' };
+      const diff = Math.abs(guessVal - targetVal);
+      const cls = diff <= 3 ? 'close' : 'miss';
+      const arrow = guessVal < targetVal ? '▲' : '▼';
+      return { cls, arrow };
+    }
+    return guessVal === targetVal ? { cls: 'hit', arrow: '' } : { cls: 'miss', arrow: '' };
+  }
+
+  function renderGuess(p, skipAnim = false) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const cells = [
+      { val: p.name, cls: p.name === target.name ? 'hit' : 'miss', type: 'name' },
+      { val: p.uyruk, ...compareCell(p.uyruk, target.uyruk, 'cat') },
+      { val: p.lig, ...compareCell(p.lig, target.lig, 'cat') },
+      { val: p.kulup, ...compareCell(p.kulup, target.kulup, 'cat') },
+      { val: p.mevki, ...compareCell(p.mevki, target.mevki, 'cat') },
+      { val: p.yas, ...compareCell(p.yas, target.yas, 'numeric') },
+      { val: p.no, ...compareCell(p.no, target.no, 'numeric') },
+      { val: p.ayak, ...compareCell(p.ayak, target.ayak, 'cat') },
+    ];
+    cells.forEach((c, i) => {
+      const div = document.createElement('div');
+      div.className = 'cell' + (c.type === 'name' ? ' name-cell' : '') + ' ' + c.cls;
+      if (skipAnim) { div.classList.add('flip'); div.style.opacity = '1'; }
+      else { div.style.animationDelay = (i * 70) + 'ms'; requestAnimationFrame(() => div.classList.add('flip')); }
+      div.innerHTML = c.type === 'name' ? c.val : `${c.val} ${c.arrow ? `<span class="arrow">${c.arrow}</span>` : ''}`;
+      row.appendChild(div);
+    });
+    document.getElementById('rows').prepend(row);
+  }
+
+  function calculatePoints() {
+    const cfg = DIFFICULTY_CONFIG[currentDifficulty];
+    const baseScore = cfg.label === 'Kolay' ? 50 : cfg.label === 'Orta' ? 75 : 100;
+    const remainingBonus = (MAX_ATTEMPTS - attempts) * (cfg.label === 'Kolay' ? 15 : cfg.label === 'Orta' ? 25 : 35);
+    const hintPenalty = hintsUsed * (cfg.label === 'Kolay' ? 5 : cfg.label === 'Orta' ? 10 : 15);
+    return Math.max(10, baseScore + remainingBonus - hintPenalty);
+  }
+
+  function useHint() {
+    if (finished || hintsUsed >= MAX_HINTS || !target) return;
+    hintsUsed++;
+    document.getElementById('hintText').textContent = `Kalan: ${MAX_HINTS - hintsUsed}`;
+    document.getElementById('hintBtn').disabled = (hintsUsed >= MAX_HINTS);
+
+    const hints = [
+      () => `Bu oyuncu ${target.uyruk} uyruklu.`,
+      () => `Mevkisi: ${target.mevki}.`,
+      () => `Kulübü: ${target.kulup}.`,
+      () => `Ligi: ${target.lig}.`,
+      () => `${target.yas} yaşında ve ${target.ayak} ayaklı.`
+    ];
+    
+    const hintIdx = Math.min(hintsUsed - 1, hints.length - 1);
+    document.getElementById('hintText').textContent = hints[hintIdx]();
+    
+    if (isDaily) saveState();
+  }
+
+  function endGame(won) {
+    finished = true;
+    document.getElementById('guessInput').disabled = true;
+    document.getElementById('hintBtn').disabled = true;
+
+    const status = document.getElementById('status');
+    const card = document.getElementById('revealCard');
+    card.classList.add('show');
+    document.getElementById('revealBadge').textContent = target.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+    document.getElementById('revealName').textContent = target.name;
+    document.getElementById('revealMeta').textContent = `${target.kulup} · ${target.mevki} · ${target.uyruk}`;
+
+    if (won) {
+      earnedPoints = calculatePoints();
+      status.textContent = `TEBRİKLER! ${attempts} hakta buldun. +${earnedPoints} puan`;
+      status.className = 'status win';
+      document.getElementById('revealPoints').textContent = `+${earnedPoints} puan kazandın! 🎉`;
+      if (isDaily) {
+        streak += 1;
+        // Submit score to server
+        SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
+          difficulty: currentDifficulty,
+          attempts,
+          maxAttempts: MAX_ATTEMPTS,
+          hintsUsed
+        }));
+        SAHA.updateStreak('golcu', true);
+      }
+    } else {
+      status.textContent = `Bilemedin. Doğru cevap: ${target.name} (${target.kulup})`;
+      status.className = 'status lose';
+      document.getElementById('revealPoints').textContent = 'Bu sefer olmadı!';
+      if (isDaily) {
+        streak = 0;
+        SAHA.updateStreak('golcu', false);
+      }
+    }
+
+    document.getElementById('streakCount').textContent = streak;
+    document.getElementById('pointDisplay').textContent = earnedPoints;
+    saveState();
+    renderStreakBar();
+  }
+
+  function submitGuess(name) {
+    if (finished) return;
+    const p = window.PLAYERS.find(pl => norm(pl.name) === norm(name));
+    if (!p) return;
+    if (guessedNames.includes(p.name)) return;
+
+    guessedNames.push(p.name);
+    attempts += 1;
+    document.getElementById('attemptCount').textContent = attempts;
+    renderGuess(p);
+    document.getElementById('guessInput').value = '';
+    hideSuggestions();
+
+    if (p.name === target.name) { endGame(true); }
+    else if (attempts >= MAX_ATTEMPTS) { endGame(false); }
+    else { saveState(); }
+  }
+
+  function resetGame(seedMode) {
+    isDaily = seedMode;
+    pool = getFilteredPool(currentDifficulty);
+    target = pickTarget(seedMode);
+
+    if (isDaily && loadState()) {
+      document.getElementById('poolSize').textContent = pool.length;
+      document.getElementById('maxAttempts').textContent = MAX_ATTEMPTS;
+      return;
+    }
+
+    attempts = 0;
+    finished = false;
+    guessedNames = [];
+    hintsUsed = 0;
+    earnedPoints = 0;
+    document.getElementById('rows').innerHTML = '';
+    document.getElementById('status').textContent = '';
+    document.getElementById('status').className = 'status';
+    document.getElementById('revealCard').classList.remove('show');
+    document.getElementById('attemptCount').textContent = '0';
+    document.getElementById('maxAttempts').textContent = MAX_ATTEMPTS;
+    document.getElementById('streakCount').textContent = streak;
+    document.getElementById('poolSize').textContent = pool.length;
+    document.getElementById('pointDisplay').textContent = '0';
+    document.getElementById('guessInput').value = '';
+    document.getElementById('guessInput').disabled = false;
+    document.getElementById('hintText').textContent = `Kalan: ${MAX_HINTS}`;
+    document.getElementById('hintBtn').disabled = false;
+    hideSuggestions();
+    renderStreakBar();
+    if (isDaily) saveState();
+  }
+
+  // ===== UI =====
+  function renderStreakBar() {
+    const bar = document.getElementById('streakBar');
+    bar.innerHTML = '';
+    const total = Math.max(streak, 7);
+    for (let i = 0; i < Math.min(total, 14); i++) {
+      const dot = document.createElement('div');
+      dot.className = 'streak-dot' + (i < streak ? ' active' : '');
+      bar.appendChild(dot);
+    }
+  }
+
+  // ===== AUTOCOMPLETE =====
+  const input = document.getElementById('guessInput');
+  const suggBox = document.getElementById('suggestions');
+  let activeIdx = -1;
+
+  function showSuggestions(list) {
+    if (list.length === 0) { hideSuggestions(); return; }
+    suggBox.innerHTML = '';
+    list.slice(0, 7).forEach((p, i) => {
+      const d = document.createElement('div');
+      d.innerHTML = `<span>${p.name}</span><span class="meta">${p.kulup}</span>`;
+      d.addEventListener('click', () => submitGuess(p.name));
+      suggBox.appendChild(d);
+    });
+    suggBox.style.display = 'block';
+    activeIdx = -1;
+  }
+
+  function hideSuggestions() { suggBox.style.display = 'none'; suggBox.innerHTML = ''; activeIdx = -1; }
+
+  input.addEventListener('input', () => {
+    const q = norm(input.value);
+    if (q.length === 0) { hideSuggestions(); return; }
+    const available = pool.filter(p => !guessedNames.includes(p.name));
+    const matches = available.filter(p => {
+      const words = norm(p.name).split(' ');
+      return words.some(w => w.startsWith(q));
+    });
+    showSuggestions(matches);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    const items = suggBox.querySelectorAll('div');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIdx = Math.min(activeIdx + 1, items.length - 1);
+      items.forEach((it, i) => it.classList.toggle('active', i === activeIdx));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIdx = Math.max(activeIdx - 1, 0);
+      items.forEach((it, i) => it.classList.toggle('active', i === activeIdx));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIdx >= 0 && items[activeIdx]) { items[activeIdx].click(); }
+      else { const q = norm(input.value); const exact = pool.find(p => norm(p.name) === q); if (exact) submitGuess(exact.name); }
+    } else if (e.key === 'Escape') { hideSuggestions(); }
+  });
+
+  document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) hideSuggestions(); });
+
+  // ===== EVENT BINDINGS =====
+  document.getElementById('newGameBtn').addEventListener('click', () => resetGame(false));
+  document.getElementById('hintBtn').addEventListener('click', useHint);
+
+  // ===== START =====
+  const cfg = DIFFICULTY_CONFIG[currentDifficulty];
+  MAX_ATTEMPTS = cfg.maxAttempts;
+  MAX_HINTS = cfg.hintCount;
+  document.getElementById('maxAttempts').textContent = MAX_ATTEMPTS;
+  resetGame(true);
+})();
+</script>
+</body>
+</html>
+

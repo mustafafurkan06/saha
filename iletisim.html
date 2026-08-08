@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İletişim — SAHA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; z-index:0; }
+  header{ text-align:center; z-index:1; margin-bottom:10px; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .content{ z-index:1; width:100%; max-width:600px; margin-top:24px; display:flex; flex-direction:column; gap:16px; }
+  .card{ background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:24px; }
+  .card h2{ font-family:'Oswald',sans-serif; font-size:20px; color:var(--amber); margin:0 0 14px; }
+  .contact-row{ display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .contact-row:last-child{ border-bottom:none; }
+  .contact-row .c-ico{ width:40px; height:40px; border-radius:8px; background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.3); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .contact-row .c-label{ font-size:11px; color:var(--grey); text-transform:uppercase; letter-spacing:0.05em; }
+  .contact-row .c-value{ font-size:15px; font-weight:500; margin-top:2px; color:var(--chalk); }
+  .contact-row a{ color:var(--pitch); text-decoration:none; }
+  .contact-row a:hover{ text-decoration:underline; }
+  /* ==== Form ==== */
+  .form-field{ margin-bottom:14px; }
+  .form-field label{ display:block; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; color:var(--grey); text-transform:uppercase; margin-bottom:6px; }
+  .form-field input, .form-field select, .form-field textarea{ width:100%; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-family:'Inter',sans-serif; font-size:14px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus{ border-color:var(--pitch); }
+  .form-field textarea{ resize:vertical; min-height:90px; }
+  .form-field select option{ background:var(--navy-2); }
+  .btn-submit{ width:100%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; padding:14px; border-radius:8px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; transition: transform .15s; }
+  .btn-submit:hover{ transform:translateY(-2px); box-shadow:0 8px 20px rgba(63,163,77,0.3); }
+  .form-status{ font-size:13px; margin-top:10px; min-height:18px; text-align:center; }
+  .form-status.ok{ color:var(--pitch); }
+  .form-status.err{ color:var(--red); }
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+  footer a{ color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; }
+  footer a:hover{ color:var(--pitch); }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Bize Ulaşın</div>
+  <h1>İLETİŞİM<span>!</span></h1>
+</header>
+
+<div class="content">
+  <div class="card">
+    <h2>📮 Bize Ulaşın</h2>
+    <div class="contact-row"><div class="c-ico">📧</div><div><div class="c-label">E-posta</div><div class="c-value"><a href="mailto:iletisim@saha.com">iletisim@saha.com</a></div></div></div>
+    <div class="contact-row"><div class="c-ico">💬</div><div><div class="c-label">Sosyal Medya</div><div class="c-value">@sahafutbol</div></div></div>
+    <div class="contact-row"><div class="c-ico">🌐</div><div><div class="c-label">Web</div><div class="c-value"><a href="index.html">www.saha.com</a></div></div></div>
+  </div>
+
+  <div class="card">
+    <h2>💡 Öneri &amp; Hata Bildirimi</h2>
+    <p style="color:var(--grey); font-size:14px; line-height:1.7; margin:0 0 16px;">Oyunlarımızla ilgili hata bildirimi veya oyun önerini bize ilet. Görüşlerin sayesinde SAHA'yı birlikte geliştiriyoruz!</p>
+
+    <div class="form-field">
+      <label for="fbType">Bildirim Türü</label>
+      <select id="fbType">
+        <option value="opinion">💡 Oyun Önerisi</option>
+        <option value="bug">🐞 Hata Bildirimi</option>
+        <option value="other">💬 Diğer</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label for="fbGame">Oyun</label>
+      <select id="fbGame">
+        <option value="">Genel</option>
+        <option value="38-0">38-0</option>
+        <option value="anagram">ANAGRAM</option>
+        <option value="draft">DRAFT SAVAŞI</option>
+        <option value="golcu">GOLCÜ</option>
+        <option value="izgara9">IZGARA 9</option>
+        <option value="karıyer">KARİYER YOLU</option>
+        <option value="kayip11">KAYIP 11</option>
+        <option value="ortak">ORTAK FC</option>
+        <option value="piyasa">PİYASA</option>
+        <option value="rota">ROTA</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label for="fbMessage">Mesajın *</label>
+      <textarea id="fbMessage" placeholder="Önerini veya karşılaştığın hatayı detaylıca yaz..." maxlength="2000"></textarea>
+    </div>
+    <button class="btn-submit" id="fbSubmit">GÖNDER</button>
+    <div class="form-status" id="fbStatus"></div>
+  </div>
+</div>
+
+<footer>
+  <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
+    <a href="hakkinda.html">Hakkında</a>
+    <a href="iletisim.html">İletişim</a>
+  </div>
+  <div>SAHA · İLETİŞİM · Tüm veriler yaklaşıktır · v1.0</div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var FEEDBACK_KEY = 'saha_feedback';
+
+  function getFeedback() {
+    try { return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || '[]') || []; }
+    catch (e) { return []; }
+  }
+
+  var submit = document.getElementById('fbSubmit');
+  var status = document.getElementById('fbStatus');
+  if (!submit) return;
+
+  submit.addEventListener('click', function () {
+    var type = document.getElementById('fbType').value;
+    var game = document.getElementById('fbGame').value;
+    var message = (document.getElementById('fbMessage').value || '').trim();
+
+    if (!message) {
+      status.textContent = '⚠️ Lütfen bir mesaj yazın.';
+      status.className = 'form-status err';
+      return;
+    }
+
+    var list = getFeedback();
+    list.push({
+      id: Date.now(),
+      type: type,
+      game: game || 'Genel',
+      message: message,
+      date: new Date().toISOString(),
+      status: 'yeni'
+    });
+    try { localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list)); }
+    catch (e) {
+      status.textContent = '⚠️ Veri kaydedilemedi.';
+      status.className = 'form-status err';
+      return;
+    }
+
+    document.getElementById('fbMessage').value = '';
+    status.textContent = '✅ Geri bildiriminiz alındı. Teşekkürler!';
+    status.className = 'form-status ok';
+  });
+})();
+</script>
+<script src="js/saha-core.js"></script>
+<script>SAHA.applyTheme();</script>
+</body>
+</html>

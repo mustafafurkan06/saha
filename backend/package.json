@@ -1,0 +1,22 @@
+{
+  "name": "saha-backend",
+  "version": "1.0.0",
+  "description": "SAHA futbol oyunu - API-Football entegrasyon backend'i",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test:api": "node test-api.js",
+    "sync:teams": "node team-sync.js gs fb bjk ts mke gra konya sivas alanya kayseri ist_bsk gazi adademir antalyaspor hatay kasimpasa samsun eyup bodrum rizespor bursa"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "better-sqlite3": "^11.3.0",
+    "node-fetch": "^2.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

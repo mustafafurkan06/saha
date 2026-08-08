@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hakkında — SAHA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; z-index:0; }
+  header{ text-align:center; z-index:1; margin-bottom:10px; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .content{ z-index:1; width:100%; max-width:720px; margin-top:24px; display:flex; flex-direction:column; gap:16px; }
+  .card{ background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:24px; }
+  .card h2{ font-family:'Oswald',sans-serif; font-size:20px; color:var(--amber); margin:0 0 10px; }
+  .card p{ color:var(--grey); font-size:14.5px; line-height:1.7; margin:0; }
+  .features{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:4px; }
+.feature{ background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .feature .f-ico{ font-size:22px; }
+  .feature .f-name{ font-family:'Oswald',sans-serif; font-size:15px; font-weight:600; margin-top:6px; }
+  .feature .f-desc{ font-size:12px; color:var(--grey); margin-top:4px; line-height:1.5; }
+  .feature .f-how{ font-size:12.5px; color:var(--chalk); margin-top:8px; line-height:1.6; border-top:1px solid var(--line); padding-top:8px; }
+  .feature .f-how b{ color:var(--amber); font-weight:600; }
+footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+  .footer-copy{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+  .footer-copy .sep{ color:var(--line); }
+  .version-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--pitch); background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); padding:2px 10px; border-radius:12px; text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Futbol Bilgi Platformu</div>
+  <h1>HAKKINDA<span>!</span></h1>
+</header>
+
+<div class="content">
+  <div class="card">
+    <h2>🏟️ SAHA Nedir?</h2>
+    <p>SAHA, futbol bilgini test edebileceğin günlük bulmaca ve oyunlardan oluşan bir platformdur. Golcü, Rota, Anagram, Draft Savaşı, Izgara 9, Kariyer Yolu ve daha fazlasıyla her gün yeni bir meydan okuma seni bekliyor.</p>
+  </div>
+
+<div class="card">
+    <h2>🎮 Oyunlarımız</h2>
+    <div class="features">
+      <div class="feature">
+        <div class="f-ico">⚽</div><div class="f-name">GOLCÜ</div>
+        <div class="f-desc">İpuçlarıyla günün futbolcusunu bul.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> Uyruk, kulüp, mevki ve daha fazlası hakkında ipuçları verilir. 8 hakkın var. Her ipucuyla bilgini daralt, günün futbolcusunu en az hakkı kullanarak tahmin et. Ne kadar erken bilirsen o kadar çok puan kazanırsın.</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">📍</div><div class="f-name">ROTA</div>
+        <div class="f-desc">Oynadığı ülkelerden futbolcuyu tahmin et.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> Bir futbolcunun kariyeri boyunca oynadığı ülkeler sırayla ve harita üzerinde açılır. Ülkelerin sırasına ve kombinasyonuna bakarak hangi futbolcu olduğunu tahmin et. 3 zorluk seviyesi vardır; zorluk arttıkça daha az ülke ipucu verilir.</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">🔀</div><div class="f-name">ANAGRAM</div>
+        <div class="f-desc">Karışık harflerden gizli futbolcuyu bul.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> Bir futbolcunun adının harfleri tamamen karıştırılmış halde gösterilir. Harfleri yeniden düzenleyip gizli futbolcuyu bul. Doğru bildiğin her oyuncu için +10 puan kazanır ve otomatik olarak yeni bir soruya geçersin.</div>
+      </div>
+<div class="feature">
+        <div class="f-ico">⚔️</div><div class="f-name">DRAFT SAVAŞI</div>
+        <div class="f-desc">Bütçeyle gizli kadro kur, en güçlü takımı yap.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> İki oyuncu aynı ekrandan rastgele bir bütçeyle (300-500M) sırayla gizli 5'er oyuncu seçer. Bütçeni aşmadan en güçlü kadroyu kur. Oyun sonunda toplam gücü (power) yüksek olan oyuncu maçı kazanır.</div>
+        <div class="f-how" style="border:none;padding-top:6px;margin-top:4px;"><b>🤝 Co-op Modu:</b> Artık takım çalışması da mümkün! Ortak bir bütçeyle (600-800M) birlikte efsanevi bir kadro kurun ve yapay zekanın (AI) zorlu takımına karşı mücadele edin. Birlikte en güçlü 7'liyi seçip AI'ın takımını geçmeye çalışın. Kazanırsanız skor korunur, kaybederseniz yeniden deneyin!</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">9️⃣</div><div class="f-name">IZGARA 9</div>
+        <div class="f-desc">Kesişen kriterlere futbolcu yaz.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> 3x3'lük bir ızgara verilir. Her satır ve sütunda farklı bir kriter (kulüp, uyruk, mevki vb.) yazar. Satır ve sütunun kesiştiği her kutuya, iki kriteri de aynı anda sağlayan bir futbolcu yaz. Kriter sayısı kadar doğru cevap bulmaya çalış.</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">🛣️</div><div class="f-name">KARİYER YOLU</div>
+        <div class="f-desc">Kulüp geçmişinden futbolcuyu bil.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> Bir futbolcunun kulüp geçmişi kronolojik olarak sırayla açılır. Kulüp adlarını görerek hangi futbolcu olduğunu ne kadar erken bilirsen o kadar yüksek puan alırsın.</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">🏟️</div><div class="f-name">38-0</div>
+        <div class="f-desc">250M bütçeyle kadro kur, sezonu şampiyon bitir.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> Dizilişini seç (4-3-3, 4-2-3-1, 3-5-2), 250M bütçeyle 11 oyuncu seç, bir teknik direktör seç ve 38 haftalık sezonu simüle et. Mevkilere doğru oyuncu koyarsan kimya yükselir. Harcanmayan her 6M bütçe +1 puandır ve şampiyonluğa ulaşmaya çalışırsın.</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">💱</div><div class="f-name">PİYASA</div>
+        <div class="f-desc">Transfer bedelini tahmin et.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> Gerçek bir transferin oyuncusu, kulüpler ve yıl gösterilir. Bu transferin kaç milyon Euro'ya gerçekleştiğini 6 hakta tahmin et. Her tahminde sıcak/soğuk ipucu (yakın/uzak) alırsın. Ne kadar az hakta bilirsen o kadar çok puan kazanırsın.</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">11</div><div class="f-name">KAYIP 11</div>
+        <div class="f-desc">Efsane maçların ilk 11'ini bul.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> Tarihe geçen bir maçı seç. Sahadaki boş mevkilere göre o günkü ilk 11'i yazarak doldur. Önceki maçı tamamlayınca sonraki açılır. Ne kadar az hata yaparsan o kadar çok puan kazanırsın.</div>
+      </div>
+      <div class="feature">
+        <div class="f-ico">🤝</div><div class="f-name">ORTAK FC</div>
+        <div class="f-desc">İki takımda da oynamış futbolcuyu bul.</div>
+        <div class="f-how"><b>Nasıl Oynanır:</b> İki farklı takım gösterilir. Her ikisinde de forma giymiş olan bir futbolcu bul. 10 tur sürer, zorluk giderek artar. Her turda belirli canın (hak) vardır; ipucu kullanabilir veya turu geçebilirsin.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📌 Not</h2>
+    <p>Oyuncu değerleri, kulüp geçmişleri ve istatistikler yaklaşık olarak eğitim ve eğlence amaçlı derlenmiştir. Tüm veriler değişebilir.</p>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-copy">
+    <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">v2.1</span>
+  </div>
+</footer>
+<script src="js/saha-core.js"></script>
+<script>SAHA.applyTheme();</script>
+</body>
+</html>

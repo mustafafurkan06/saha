@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROTA — Kariyer Rotası Bulmacası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(63,163,77,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.06)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{ 0%,100%{ transform:translateX(-56%) rotate(-3deg);} 50%{ transform:translateX(-44%) rotate(3deg);} }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; max-width:480px; text-align:center; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+
+  .game-header{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; z-index:1; margin-bottom:10px; }
+  .game-header .difficulty{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; padding:4px 10px; border-radius:12px; text-transform:uppercase; }
+  .diff-1{ background:rgba(63,163,77,0.15); color:var(--pitch); border:1px solid rgba(63,163,77,0.3); }
+  .diff-2{ background:rgba(244,185,66,0.15); color:var(--amber); border:1px solid rgba(244,185,66,0.3); }
+  .diff-3{ background:rgba(193,75,58,0.15); color:var(--red); border:1px solid rgba(193,75,58,0.3); }
+  .diff-btn{ font-family:'JetBrains Mono',monospace; font-size:11px; background:transparent; border:1px solid var(--line); color:var(--grey); padding:6px 12px; border-radius:8px; cursor:pointer; transition:all .15s; text-transform:uppercase; letter-spacing:0.05em; }
+  .diff-btn:hover, .diff-btn.active{ border-color:var(--pitch); color:var(--chalk); }
+  .diff-btn.active{ background:rgba(63,163,77,0.1); }
+
+  .statline{ display:flex; gap:18px; margin:10px 0; z-index:1; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--grey); flex-wrap:wrap; justify-content:center; }
+  .statline b{ color:var(--chalk); font-size:14px; }
+  .statline .wrong{ color:var(--red); }
+  .statline .score{ color:var(--amber); }
+
+  .route-display { width: 100%; max-width: 520px; min-height: 80px; background: var(--navy-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; z-index: 1; box-shadow: 0 20px 50px rgba(0,0,0,0.4); margin-top: 10px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+  .route-display::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(63,163,77,0.06) 1px, transparent 1px); background-size: 16px 16px; opacity: 0.3; pointer-events:none; border-radius: 12px; }
+  .route-title { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.15em; color:var(--grey); text-transform:uppercase; }
+  .route-countries { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .country-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(63,163,77,0.1); border: 1px solid rgba(63,163,77,0.25); border-radius: 20px; padding: 6px 14px; font-family:'Inter',sans-serif; font-size: 13px; font-weight: 500; color: var(--chalk); opacity: 0; transform: translateY(8px); transition: all 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .country-chip.visible { opacity: 1; transform: translateY(0); }
+  .country-chip.revealed { background: rgba(63,163,77,0.2); border-color: var(--pitch); }
+  .country-chip .order-badge { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; background: var(--amber); color: #000; border-radius: 50%; font-family:'JetBrains Mono',monospace; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+  .country-chip.next-reveal { border-color: var(--amber); box-shadow: 0 0 12px rgba(244,185,66,0.2); }
+  .country-chip.unknown { background: rgba(245,245,240,0.04); border-color: rgba(245,245,240,0.1); color: var(--grey); }
+
+  .search-wrap{ position:relative; width:100%; max-width:480px; z-index:5; margin-top:16px; }
+  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput:focus{ border-color:var(--pitch); }
+  input#guessInput:disabled{ opacity:0.4; }
+  input#guessInput::placeholder{ color:var(--grey); }
+  .suggestions{ position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; overflow:hidden; max-height:220px; overflow-y:auto; display:none; box-shadow:0 12px 30px rgba(0,0,0,0.4); z-index:10; }
+  .suggestions div{ padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid var(--line); }
+  .suggestions div:hover, .suggestions div.active{ background:rgba(63,163,77,0.15); }
+  .shake{ animation: shake .35s; }
+  @keyframes shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+  .status{ z-index:1; margin-top:14px; text-align:center; font-family:'Oswald',sans-serif; font-size:21px; letter-spacing:0.02em; min-height:28px; }
+  .status.win{ color:var(--pitch); text-shadow: 0 0 20px rgba(63,163,77,0.3); }
+  .status.lose{ color:var(--grey); }
+  .controls{ z-index:1; margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; padding:8px 14px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  button.mode-btn:hover:not(:disabled){ border-color:var(--pitch); color:var(--pitch); }
+  button.mode-btn.danger:hover:not(:disabled){ border-color:var(--red); color:#f0a08f; }
+  button.mode-btn:disabled{ opacity:0.3; cursor:not-allowed; }
+  button.mode-btn.primary{ background:rgba(63,163,77,0.15); border-color:rgba(63,163,77,0.3); color:var(--pitch); }
+  button.mode-btn.primary:hover:not(:disabled){ background:rgba(63,163,77,0.25); }
+
+  .streak-box{ z-index:1; margin-top:12px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); display:flex; gap:16px; }
+  .streak-box b{ color:var(--amber); }
+
+  footer{ margin-top:32px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+  @media(max-width:600px){ .country-chip{font-size:12px;padding:5px 10px;} .statline{gap:10px;font-size:11px;} }
+</style>
+</head>
+<body>
+
+<div class="floodlight"></div>
+
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Kariyer Rotası</div>
+  <h1>RO<span>TA</span></h1>
+  <div class="sub">Oynadığı ülkelerin sırasına bakarak futbolcuyu tahmin et.</div>
+</header>
+
+<div class="game-header">
+  <span id="diffBadge" class="difficulty diff-1">Kolay</span>
+  <div style="display:flex;gap:6px;">
+    <button class="diff-btn active" data-diff="1" id="diff1">Kolay</button>
+    <button class="diff-btn" data-diff="2" id="diff2">Orta</button>
+    <button class="diff-btn" data-diff="3" id="diff3">Zor</button>
+  </div>
+</div>
+
+<div class="statline">
+  <div>📍 <b id="clueCount">1</b>/<b id="maxClues">-</b></div>
+  <div class="wrong">✕ <b id="wrongCount">0</b></div>
+  <div class="score">⭐ <b id="scoreDisplay">0</b></div>
+</div>
+
+<div class="route-display" id="routeDisplay">
+  <div class="route-title">🌍 Kariyer Rotası</div>
+  <div class="route-countries" id="routeCountries"></div>
+</div>
+
+<div class="search-wrap">
+  <input id="guessInput" type="text" placeholder="Bir futbolcu adı yaz..." autocomplete="off">
+  <div class="suggestions" id="suggestions"></div>
+</div>
+
+<div class="status" id="status"></div>
+
+<div class="controls">
+  <button class="mode-btn" id="hintBtn">📍 Sıradaki Ülke</button>
+  <button class="mode-btn danger" id="giveUpBtn">Pes Et</button>
+  <button class="mode-btn primary" id="newBtn">🔄 Yeni Rota</button>
+</div>
+
+<div class="streak-box">
+  <span>🔥 Seri: <b id="streakCount">0</b></span>
+  <span>🏆 En İyi: <b id="bestStreak">0</b></span>
+</div>
+
+<footer>
+  <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+  </div>
+  <div>SAHA · ROTA · Tüm veriler yaklaşıktır · v1.0</div>
+</footer>
+
+<script src="js/saha-core.js"></script>
+<script>
+SAHA.applyTheme();
+// ===== ÜLKE KOORDİNATLARI =====
+const COORDS = {
+  "Brezilya": {x: 32, y: 35}, "Arjantin": {x: 29, y: 42}, "Uruguay": {x: 31, y: 40},
+  "Kolombiya": {x: 26, y: 28}, "ABD": {x: 20, y: 18}, "Meksika": {x: 18, y: 25},
+  "İngiltere": {x: 46, y: 14}, "İspanya": {x: 46, y: 20}, "Portekiz": {x: 44, y: 20},
+  "Fransa": {x: 48, y: 17}, "İtalya": {x: 51, y: 19}, "Almanya": {x: 51, y: 14},
+  "Hollanda": {x: 49, y: 13}, "Belçika": {x: 49, y: 15}, "İsviçre": {x: 50, y: 17},
+  "İsveç": {x: 52, y: 9}, "Norveç": {x: 50, y: 8}, "Türkiye": {x: 58, y: 19},
+  "Yunanistan": {x: 55, y: 21}, "Hırvatistan": {x: 53, y: 18},
+  "Suudi Arabistan": {x: 63, y: 24}, "Katar": {x: 65, y: 25}, "BAE": {x: 66, y: 25},
+  "Çin": {x: 80, y: 20}, "Japonya": {x: 88, y: 19}, "Güney Kore": {x: 85, y: 19},
+  "Avustralya": {x: 85, y: 40}, "Fildişi Sahili": {x: 48, y: 28},
+  "Mısır": {x: 58, y: 23}, "Fas": {x: 46, y: 23}, "Senegal": {x: 44, y: 26},
+  "Galler": {x: 45, y: 14}, "İskoçya": {x: 45, y: 12}, "Polonya": {x: 52, y: 12},
+  "Avusturya": {x: 51, y: 16}, "Hindistan": {x: 72, y: 26},
+  "Rusya": {x: 60, y: 10}, "Ukrayna": {x: 56, y: 14}, "Danimarka": {x: 51, y: 11},
+  "İrlanda": {x: 45, y: 11}, "Romanya": {x: 54, y: 17}, "Sırbistan": {x: 53, y: 18},
+  "Bulgaristan": {x: 55, y: 18}, "Kamerun": {x: 50, y: 28}, "Nijerya": {x: 50, y: 28},
+  "Gana": {x: 46, y: 28}, "Mali": {x: 44, y: 27}, "Angola": {x: 50, y: 35},
+  "Kongo DC": {x: 52, y: 30}, "Slovenya": {x: 52, y: 17}, "Slovakya": {x: 53, y: 16},
+  "Çekya": {x: 52, y: 15}, "Macaristan": {x: 54, y: 16}, "Kosova": {x: 53, y: 19},
+  "Karadağ": {x: 53, y: 19}, "Bosna Hersek": {x: 52, y: 18}, "Arnavutluk": {x: 53, y: 20},
+  "Gürcistan": {x: 60, y: 17}, "Cezayir": {x: 48, y: 23}, "Kosta Rika": {x: 14, y: 28},
+  "Kanada": {x: 20, y: 14}, "Finlandiya": {x: 54, y: 8}, "Paraguay": {x: 30, y: 40},
+  "Ekvador": {x: 24, y: 33}, "Gine": {x: 44, y: 27}, "Ekvator Ginesi": {x: 48, y: 27},
+  "Monako": {x: 48, y: 18}, "İsrail": {x: 58, y: 21}
+};
+
+// ===== 200+ FUTBOLCU ROTASI =====
+const F = [
+  {n:"Arda Güler",r:["Türkiye","İspanya"],z:1},
+  {n:"Kylian Mbappé",r:["Fransa","İspanya"],z:1},
+  {n:"Jude Bellingham",r:["İngiltere","Almanya","İspanya"],z:1},
+  {n:"Erling Haaland",r:["Norveç","Avusturya","Almanya","İngiltere"],z:1},
+  {n:"Vinícius Júnior",r:["Brezilya","İspanya"],z:1},
+  {n:"Lamine Yamal",r:["İspanya"],z:1},
+  {n:"Bukayo Saka",r:["İngiltere"],z:1},
+  {n:"Pedri",r:["İspanya"],z:1},
+  {n:"Gavi",r:["İspanya"],z:1},
+  {n:"Florian Wirtz",r:["Almanya"],z:1},
+  {n:"Phil Foden",r:["İngiltere"],z:1},
+  {n:"Cole Palmer",r:["İngiltere"],z:1},
+  {n:"Rodri",r:["İspanya","İngiltere"],z:1},
+  {n:"Federico Valverde",r:["Uruguay","İspanya"],z:1},
+  {n:"Declan Rice",r:["İngiltere"],z:1},
+  {n:"Martin Ødegaard",r:["Norveç","Hollanda","İspanya","İngiltere"],z:1},
+  {n:"Bruno Fernandes",r:["Portekiz","İtalya","İngiltere"],z:1},
+  {n:"Antoine Griezmann",r:["Fransa","İspanya"],z:1},
+  {n:"Lautaro Martínez",r:["Arjantin","İtalya"],z:1},
+  {n:"Rafael Leão",r:["Portekiz","Fransa","İtalya"],z:1},
+  {n:"Son Heung-min",r:["Güney Kore","Almanya","İngiltere"],z:1},
+  {n:"Christian Pulisic",r:["ABD","Almanya","İngiltere","İtalya"],z:1},
+  {n:"Paulo Dybala",r:["Arjantin","İtalya"],z:1},
+  {n:"Enzo Fernández",r:["Arjantin","Portekiz","İngiltere"],z:1},
+  {n:"Alexis Mac Allister",r:["Arjantin","İngiltere"],z:1},
+  {n:"Moisés Caicedo",r:["Ekvador","İngiltere"],z:1},
+  {n:"Luis Díaz",r:["Kolombiya","Portekiz","İngiltere"],z:1},
+  {n:"Cody Gakpo",r:["Hollanda","İngiltere"],z:1},
+  {n:"Dominik Szoboszlai",r:["Macaristan","Almanya","İngiltere"],z:1},
+  {n:"Luka Modrić",r:["Hırvatistan","Bosna Hersek","İngiltere","İspanya"],z:1},
+  {n:"Virgil van Dijk",r:["Hollanda","İskoçya","İngiltere"],z:1},
+  {n:"Alisson Becker",r:["Brezilya","İtalya","İngiltere"],z:1},
+  {n:"Thibaut Courtois",r:["Belçika","İngiltere","İspanya"],z:1},
+  {n:"Dani Olmo",r:["İspanya","Hırvatistan","Almanya","İspanya"],z:1},
+  {n:"Sandro Tonali",r:["İtalya","İngiltere"],z:1},
+  {n:"Mason Greenwood",r:["İngiltere","İspanya","Fransa"],z:1},
+  {n:"Kobbie Mainoo",r:["İngiltere"],z:1},
+  {n:"Victor Osimhen",r:["Nijerya","Belçika","Fransa","İtalya","Türkiye"],z:1},
+  {n:"Khvicha Kvaratskhelia",r:["Gürcistan","Rusya","İtalya","Fransa"],z:1},
+  {n:"Kenan Yıldız",r:["Türkiye","Almanya","İtalya"],z:1},
+  {n:"Ferdi Kadıoğlu",r:["Türkiye","Hollanda","İngiltere"],z:1},
+  {n:"Orkun Kökçü",r:["Türkiye","Hollanda","Portekiz","İngiltere"],z:1},
+  {n:"Hakan Çalhanoğlu",r:["Türkiye","Almanya","İtalya"],z:1},
+  {n:"Mauro Icardi",r:["Arjantin","İtalya","Fransa","Türkiye"],z:1},
+  {n:"Wilfried Zaha",r:["İngiltere","Fransa","Türkiye"],z:1},
+  {n:"Hakim Ziyech",r:["Fas","Hollanda","İngiltere","Türkiye"],z:1},
+  {n:"Lucas Torreira",r:["Uruguay","İtalya","İngiltere","İspanya","Türkiye"],z:1},
+  {n:"Davinson Sánchez",r:["Kolombiya","Hollanda","İngiltere","Türkiye"],z:1},
+  {n:"Youssef En-Nesyri",r:["Fas","İspanya","Türkiye"],z:1},
+  {n:"Çağlar Söyüncü",r:["Türkiye","Almanya","İngiltere","Türkiye"],z:1},
+  {n:"Edin Džeko",r:["Bosna Hersek","Çekya","Almanya","İngiltere","İtalya","Türkiye"],z:1},
+  {n:"Dušan Tadić",r:["Sırbistan","Hollanda","İngiltere","Türkiye"],z:1},
+  {n:"Gabriel Paulista",r:["Brezilya","İspanya","İngiltere","Türkiye"],z:1},
+  {n:"Milot Rashica",r:["Kosova","Hollanda","Almanya","İngiltere","Türkiye"],z:1},
+  {n:"Mario Balotelli",r:["İtalya","İngiltere","Fransa","Türkiye"],z:1},
+  {n:"Nani",r:["Portekiz","İngiltere","İtalya","Türkiye","ABD"],z:1},
+  {n:"Matthijs de Ligt",r:["Hollanda","İtalya","Almanya","İngiltere"],z:1},
+  {n:"Lisandro Martínez",r:["Arjantin","Hollanda","İngiltere"],z:1},
+  {n:"Granit Xhaka",r:["İsviçre","Almanya","İngiltere","Almanya"],z:1},
+  {n:"Joshua Kimmich",r:["Almanya"],z:1},
+  {n:"Leroy Sané",r:["Almanya","İngiltere","Almanya"],z:1},
+  {n:"Serge Gnabry",r:["Almanya","İngiltere","Almanya"],z:1},
+  {n:"Kim Min-jae",r:["Güney Kore","Çin","Türkiye","İtalya","Almanya"],z:1},
+  {n:"Jamal Musiala",r:["Almanya","İngiltere"],z:1},
+  {n:"Alexander Isak",r:["İsveç","Hollanda","İspanya","İngiltere"],z:1},
+  {n:"Ollie Watkins",r:["İngiltere"],z:1},
+  {n:"James Maddison",r:["İngiltere"],z:1},
+  {n:"Cristian Romero",r:["Arjantin","İtalya","İngiltere"],z:1},
+  {n:"Micky van de Ven",r:["Hollanda","İngiltere"],z:1},
+  {n:"Dejan Kulusevski",r:["İsveç","İtalya","İngiltere"],z:1},
+  {n:"Dominic Solanke",r:["İngiltere"],z:1},
+  {n:"Anthony Gordon",r:["İngiltere"],z:1},
+  {n:"Sven Botman",r:["Hollanda","İngiltere"],z:1},
+  {n:"Kaoru Mitoma",r:["Japonya","Belçika","İngiltere"],z:1},
+  {n:"Mohamed Kudus",r:["Gana","Danimarka","Hollanda","İngiltere"],z:1},
+  {n:"Jarrod Bowen",r:["İngiltere"],z:1},
+  {n:"Lucas Paquetá",r:["Brezilya","Fransa","İtalya","İngiltere"],z:1},
+  {n:"Eberechi Eze",r:["İngiltere"],z:1},
+  {n:"Marc Guéhi",r:["İngiltere"],z:1},
+  {n:"Leandro Trossard",r:["Belçika","Fransa","İngiltere"],z:1},
+  {n:"Kai Havertz",r:["Almanya","İngiltere"],z:1},
+  {n:"Raheem Sterling",r:["İngiltere","İspanya"],z:1},
+  {n:"Christopher Nkunku",r:["Fransa","Almanya","İngiltere"],z:1},
+  {n:"Rasmus Højlund",r:["Danimarka","Avusturya","İtalya","İngiltere"],z:1},
+  {n:"Nicolas Jackson",r:["Senegal","İspanya","İngiltere"],z:1},
+  {n:"Bruno Guimarães",r:["Brezilya","Fransa","İngiltere"],z:1},
+  {n:"Gabriel Martinelli",r:["Brezilya","İngiltere"],z:1},
+  {n:"Darwin Núñez",r:["Uruguay","Portekiz","İngiltere"],z:1},
+  {n:"Ronald Araújo",r:["Uruguay","İspanya"],z:1},
+  {n:"Ousmane Dembélé",r:["Fransa","Almanya","İspanya","Fransa"],z:1},
+  {n:"Kingsley Coman",r:["Fransa","İtalya","Almanya"],z:1},
+  {n:"Dayot Upamecano",r:["Fransa","Almanya"],z:1},
+  {n:"Viktor Gyökeres",r:["İsveç","Almanya","İngiltere","Portekiz"],z:1},
+  {n:"Lionel Messi",r:["İspanya","Fransa","ABD"],z:2},
+  {n:"Cristiano Ronaldo",r:["Portekiz","İngiltere","İspanya","İtalya","Suudi Arabistan"],z:2},
+  {n:"Neymar Jr",r:["Brezilya","İspanya","Fransa","Suudi Arabistan"],z:2},
+  {n:"Kevin De Bruyne",r:["Belçika","İngiltere","Almanya","İngiltere"],z:2},
+  {n:"Robert Lewandowski",r:["Polonya","Almanya","İspanya"],z:2},
+  {n:"Harry Kane",r:["İngiltere","Almanya"],z:2},
+  {n:"Mohamed Salah",r:["Mısır","İsviçre","İtalya","İngiltere"],z:2},
+  {n:"Sadio Mané",r:["Fransa","Avusturya","İngiltere","Almanya","Suudi Arabistan"],z:2},
+  {n:"Riyad Mahrez",r:["Cezayir","Fransa","İngiltere","Suudi Arabistan"],z:2},
+  {n:"Bernardo Silva",r:["Portekiz","Fransa","İngiltere"],z:2},
+  {n:"Aleksandar Mitrović",r:["Sırbistan","Portekiz","İngiltere","Suudi Arabistan"],z:2},
+  {n:"Memphis Depay",r:["Hollanda","İngiltere","Fransa","İspanya"],z:2},
+  {n:"Frenkie de Jong",r:["Hollanda","İspanya"],z:2},
+  {n:"İlkay Gündoğan",r:["Almanya","İngiltere","İspanya"],z:2},
+  {n:"Thomas Müller",r:["Almanya"],z:2},
+  {n:"Alejandro Garnacho",r:["Arjantin","İspanya","İngiltere"],z:2},
+  {n:"Benjamin Šeško",r:["Slovenya","Avusturya","Almanya"],z:2},
+  {n:"Xavi Simons",r:["Hollanda","Fransa","Almanya"],z:2},
+  {n:"Loïs Openda",r:["Belçika","Hollanda","Fransa","Almanya"],z:2},
+  {n:"Michael Olise",r:["Fransa","İngiltere","Almanya"],z:2},
+  {n:"Rayan Aït-Nouri",r:["Fransa","İngiltere"],z:2},
+  {n:"Julián Álvarez",r:["Arjantin","İngiltere","İspanya"],z:2},
+  {n:"Marcus Rashford",r:["İngiltere"],z:2},
+  {n:"Jack Grealish",r:["İngiltere"],z:2},
+  {n:"Diogo Jota",r:["Portekiz","İngiltere"],z:2},
+  {n:"Andrew Robertson",r:["İskoçya","İngiltere"],z:2},
+  {n:"Trent Alexander-Arnold",r:["İngiltere","İspanya"],z:2},
+  {n:"Alphonso Davies",r:["Kanada","Almanya"],z:2},
+  {n:"Achraf Hakimi",r:["Fas","Almanya","İspanya","İtalya","Fransa"],z:2},
+  {n:"Theo Hernández",r:["Fransa","İspanya","İtalya"],z:2},
+  {n:"Marcus Thuram",r:["Fransa","Almanya","İtalya"],z:2},
+  {n:"Pau Cubarsí",r:["İspanya"],z:2},
+  {n:"Fermín López",r:["İspanya"],z:2},
+  {n:"Tammy Abraham",r:["İngiltere","İtalya"],z:2},
+  {n:"Ángel Di María",r:["Arjantin","Portekiz","İspanya","İngiltere","Fransa","İtalya"],z:3},
+  {n:"Zlatan Ibrahimović",r:["İsveç","Hollanda","İtalya","İspanya","Fransa","İngiltere","ABD"],z:3},
+  {n:"David Beckham",r:["İngiltere","İspanya","ABD","İtalya","Fransa"],z:3},
+  {n:"Thierry Henry",r:["Fransa","İtalya","İngiltere","İspanya","ABD"],z:3},
+  {n:"Luis Suárez",r:["Uruguay","Hollanda","İngiltere","İspanya","Brezilya","ABD"],z:3},
+  {n:"Gareth Bale",r:["İngiltere","İspanya","ABD"],z:3},
+  {n:"Eden Hazard",r:["Fransa","İngiltere","İspanya"],z:3},
+  {n:"Mesut Özil",r:["Almanya","İspanya","İngiltere","Türkiye"],z:3},
+  {n:"Didier Drogba",r:["Fransa","İngiltere","Çin","Türkiye","ABD"],z:3},
+  {n:"Carlos Tevez",r:["Arjantin","Brezilya","İngiltere","İtalya","Çin"],z:3},
+  {n:"Radamel Falcao",r:["Arjantin","Portekiz","İspanya","Fransa","İngiltere","Türkiye"],z:3},
+  {n:"James Rodríguez",r:["Kolombiya","Portekiz","Fransa","İspanya","Almanya","Katar"],z:3},
+  {n:"Philippe Coutinho",r:["Brezilya","İspanya","İngiltere","Almanya","Katar"],z:3},
+  {n:"Nicolas Anelka",r:["Fransa","İngiltere","İspanya","Türkiye","Çin","İtalya","Almanya","ABD"],z:3},
+  {n:"Ronaldo Nazário",r:["Brezilya","Hollanda","İtalya","İspanya","Brezilya"],z:3},
+  {n:"Luís Figo",r:["Portekiz","İspanya","İtalya"],z:3},
+  {n:"Hakan Şükür",r:["Türkiye","İtalya","İngiltere"],z:3},
+  {n:"Arda Turan",r:["Türkiye","İspanya","Türkiye"],z:3},
+  {n:"Wesley Sneijder",r:["Hollanda","İspanya","İtalya","Türkiye"],z:3},
+  {n:"Robin van Persie",r:["Hollanda","İngiltere","Türkiye"],z:3},
+  {n:"Fernando Torres",r:["İspanya","İngiltere","İtalya","İspanya"],z:3},
+  {n:"Andriy Shevchenko",r:["Ukrayna","İtalya","İngiltere"],z:3},
+  {n:"Deco",r:["Brezilya","Portekiz","İspanya","İtalya"],z:3},
+  {n:"Gheorghe Hagi",r:["Romanya","İspanya","İtalya","Türkiye"],z:3},
+  {n:"Emre Belözoğlu",r:["Türkiye","İtalya","İngiltere","Türkiye"],z:3},
+  {n:"Cesc Fàbregas",r:["İspanya","İngiltere","Fransa","İtalya"],z:3},
+  {n:"Xabi Alonso",r:["İspanya","İngiltere","Almanya"],z:3},
+  {n:"Pepe",r:["Portekiz","İspanya","Türkiye"],z:3},
+  {n:"Roberto Carlos",r:["Brezilya","İtalya","İspanya","Türkiye"],z:3},
+  {n:"Bastian Schweinsteiger",r:["Almanya","İngiltere","ABD"],z:3},
+  {n:"Claude Makélélé",r:["Fransa","İspanya","İngiltere"],z:3},
+  {n:"Michael Ballack",r:["Almanya","İngiltere"],z:3},
+  {n:"Patrick Vieira",r:["Fransa","İngiltere","İtalya","İspanya"],z:3},
+  {n:"Diego Costa",r:["Brezilya","Portekiz","İspanya","İngiltere","İtalya"],z:3},
+{n:"Romelu Lukaku",r:["Belçika","İngiltere","İtalya"],z:3},
+];
+
+// ===== EKSTRA ROTALARI YÜKLE (admin static panel -> localStorage 'rota_extra') =====
+// Admin panel "Ekstra Rota" bölümünden eklenen rotalar { name, route:[ülkeler], zorluk }
+// F dizisine {n, r, z} formatında eklenir. localStorage erişilemezse sessizce yok sayılır.
+(function () {
+  try {
+    const extra = JSON.parse(localStorage.getItem('rota_extra') || '[]') || [];
+    for (const e of extra) {
+      if (!e || !e.name || !Array.isArray(e.route) || !e.route.length) continue;
+      F.push({ n: e.name, r: e.route.slice(), z: parseInt(e.zorluk, 10) || 3 });
+    }
+    if (extra.length) console.log('[SAHA ROTA] ' + extra.length + ' ekstra rota havuzuna eklendi.');
+  } catch (e) { /* localStorage erişilemezse yok say */ }
+})();
+
+// ===== OYUN MANTIĞI =====
+let currentPlayer = null;
+let currentRoute = [];
+let revealedCount = 0;
+let maxReveal = 0;
+let wrongGuesses = 0;
+let score = 0;
+let gameOver = false;
+let difficulty = 1;
+let usedPlayers = JSON.parse(localStorage.getItem('rota_used') || '[]');
+
+function getPlayersByDiff(d) {
+  return F.filter(p => p.z <= d);
+}
+
+function pickRandom(arr) {
+  // Kullanılmayan oyuncuları filtrele (tekrar önleme)
+  const available = arr.filter(p => !usedPlayers.includes(p.n));
+  if (available.length === 0) {
+    usedPlayers = [];
+    localStorage.setItem('rota_used', '[]');
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+  return available[Math.floor(Math.random() * available.length)];
+}
+
+function startGame(diff) {
+  difficulty = diff;
+  const pool = getPlayersByDiff(diff);
+  currentPlayer = pickRandom(pool);
+  currentRoute = [...currentPlayer.r];
+  revealedCount = 0;
+  wrongGuesses = 0;
+  score = 0;
+  gameOver = false;
+  document.getElementById('wrongCount').textContent = '0';
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('status').textContent = '';
+  document.getElementById('status').className = 'status';
+  document.getElementById('guessInput').disabled = false;
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').focus();
+  document.getElementById('hintBtn').disabled = false;
+  document.getElementById('giveUpBtn').disabled = false;
+ 
+  // Zorluk ayarları
+  if (diff === 1) { maxReveal = 1; }
+  else if (diff === 2) { maxReveal = Math.max(1, Math.floor(currentRoute.length / 2)); }
+  else { maxReveal = 0; }
+  // İlk ülkeyi otomatik göster
+  if (revealedCount === 0) revealedCount = maxReveal > 0 ? maxReveal : 1;
+  document.getElementById('maxClues').textContent = maxReveal > 0 ? maxReveal : '0';
+  document.getElementById('clueCount').textContent = revealedCount;
+  document.getElementById('diffBadge').textContent = diff === 1 ? 'Kolay' : diff === 2 ? 'Orta' : 'Zor';
+  document.getElementById('diffBadge').className = 'difficulty diff-' + diff;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('diff' + diff).classList.add('active');
+  
+  updateRoute();
+}
+
+function updateRoute() {
+  const container = document.getElementById('routeCountries');
+  container.innerHTML = '';
+  
+  const total = currentRoute.length;
+  for (let i = 0; i < total; i++) {
+    const country = currentRoute[i];
+    const isRevealed = i < revealedCount;
+    const isLastRevealed = i === revealedCount - 1;
+    
+    const chip = document.createElement('span');
+    chip.className = 'country-chip';
+    if (isRevealed) chip.classList.add('visible', 'revealed');
+    if (isLastRevealed && !gameOver) chip.classList.add('next-reveal');
+    if (!isRevealed) chip.classList.add('unknown');
+    
+    if (isRevealed) {
+      chip.innerHTML = `<span class="order-badge">${i + 1}</span> ${country}`;
+    } else {
+      chip.innerHTML = `<span class="order-badge" style="background:var(--grey);color:#fff;">?</span> ???`;
+    }
+    
+    container.appendChild(chip);
+    
+    // Ok işareti (sonuncu hariç)
+    if (i < total - 1) {
+      const arrow = document.createElement('span');
+      arrow.className = 'country-chip visible';
+      arrow.style.background = 'none';
+      arrow.style.border = 'none';
+      arrow.style.padding = '0 2px';
+      arrow.style.minWidth = '14px';
+      arrow.style.justifyContent = 'center';
+      arrow.style.opacity = '1';
+      arrow.style.transform = 'none';
+      arrow.style.color = isRevealed ? 'var(--amber)' : 'var(--grey)';
+      arrow.textContent = isRevealed ? '→' : '·';
+      container.appendChild(arrow);
+    }
+  }
+}
+
+function revealNext() {
+  if (gameOver) return;
+  if (revealedCount < currentRoute.length) {
+    revealedCount++;
+    document.getElementById('clueCount').textContent = revealedCount;
+    if (revealedCount >= currentRoute.length) {
+      document.getElementById('hintBtn').disabled = true;
+    }
+    updateRoute();
+  }
+}
+
+function checkGuess(guess) {
+  if (gameOver) return;
+  const normalizedGuess = guess.trim().toLowerCase();
+  const playerName = currentPlayer.n.toLowerCase();
+  
+  if (normalizedGuess === playerName) {
+    // Doğru bildi!
+    gameOver = true;
+    const possibleScore = Math.max(10, 100 - (wrongGuesses * 15) - ((revealedCount - (maxReveal||0)) * 10));
+    score = Math.max(5, possibleScore);
+    document.getElementById('scoreDisplay').textContent = score;
+    const status = document.getElementById('status');
+    status.textContent = '✅ Doğru! ' + currentPlayer.n + ' (' + score + ' puan)';
+    status.className = 'status win';
+    document.getElementById('guessInput').disabled = true;
+    document.getElementById('hintBtn').disabled = true;
+    document.getElementById('giveUpBtn').disabled = true;
+    // Tüm ülkeleri göster
+    revealedCount = currentRoute.length;
+    document.getElementById('clueCount').textContent = revealedCount;
+    updateRoute();
+    // Kullanılan oyuncuyu kaydet (tekrar önleme)
+    if (!usedPlayers.includes(currentPlayer.n)) {
+      usedPlayers.push(currentPlayer.n);
+      localStorage.setItem('rota_used', JSON.stringify(usedPlayers));
+    }
+    // Skor kaydet
+    try { SAHA.submitScore('rota', score, { player: currentPlayer.n, difficulty: difficulty }); } catch(e){}
+    // Seri
+    try {
+      document.getElementById('streakCount').textContent = SAHA.updateStreak('rota', true);
+      const streakData = SAHA.getStreak('rota');
+      document.getElementById('bestStreak').textContent = streakData.best;
+    } catch(e){}
+  } else {
+    // Yanlış
+    wrongGuesses++;
+    document.getElementById('wrongCount').textContent = wrongGuesses;
+    document.getElementById('guessInput').classList.add('shake');
+    setTimeout(() => document.getElementById('guessInput').classList.remove('shake'), 400);
+    // İpucu: her 2 yanlışta bir sonraki ülkeyi aç
+    if (wrongGuesses % 2 === 0 && revealedCount < currentRoute.length) {
+      revealNext();
+    }
+    if (wrongGuesses >= 6) {
+      gameOver = true;
+      score = 0;
+      document.getElementById('scoreDisplay').textContent = '0';
+      const status = document.getElementById('status');
+      status.textContent = '❌ Bilemedin! ' + currentPlayer.n;
+      status.className = 'status lose';
+      document.getElementById('guessInput').disabled = true;
+      document.getElementById('hintBtn').disabled = true;
+      document.getElementById('giveUpBtn').disabled = true;
+      revealedCount = currentRoute.length;
+      document.getElementById('clueCount').textContent = revealedCount;
+      updateRoute();
+      // Kullanılan oyuncuyu kaydet (tekrar önleme)
+      if (!usedPlayers.includes(currentPlayer.n)) {
+        usedPlayers.push(currentPlayer.n);
+        localStorage.setItem('rota_used', JSON.stringify(usedPlayers));
+      }
+      try { SAHA.updateStreak('rota', false); } catch(e){}
+    }
+  }
+}
+
+function giveUp() {
+  if (gameOver) return;
+  gameOver = true;
+  score = 0;
+  document.getElementById('scoreDisplay').textContent = '0';
+  const status = document.getElementById('status');
+  status.textContent = 'Cevap: ' + currentPlayer.n;
+  status.className = 'status lose';
+  document.getElementById('guessInput').disabled = true;
+  document.getElementById('hintBtn').disabled = true;
+  document.getElementById('giveUpBtn').disabled = true;
+  revealedCount = currentRoute.length;
+  document.getElementById('clueCount').textContent = revealedCount;
+  updateRoute();
+  // Kullanılan oyuncuyu kaydet
+  if (!usedPlayers.includes(currentPlayer.n)) {
+    usedPlayers.push(currentPlayer.n);
+    localStorage.setItem('rota_used', JSON.stringify(usedPlayers));
+  }
+  try { SAHA.updateStreak('rota', false); } catch(e){}
+}
+
+// ===== EVENT BAĞLANTILARI =====
+document.getElementById('diff1').addEventListener('click', () => startGame(1));
+document.getElementById('diff2').addEventListener('click', () => startGame(2));
+document.getElementById('diff3').addEventListener('click', () => startGame(3));
+document.getElementById('hintBtn').addEventListener('click', revealNext);
+document.getElementById('giveUpBtn').addEventListener('click', giveUp);
+document.getElementById('newBtn').addEventListener('click', () => startGame(difficulty));
+
+// Otomatik tamamlama
+const guessInput = document.getElementById('guessInput');
+const suggestions = document.getElementById('suggestions');
+guessInput.addEventListener('input', function() {
+  if (gameOver) return;
+  const val = this.value.trim().toLowerCase();
+  if (val.length < 1) { suggestions.style.display = 'none'; return; }
+  const matches = F
+    .filter(p => p.n.toLowerCase().includes(val))
+    .slice(0, 8);
+  suggestions.innerHTML = matches.map(p => '<div data-name="' + p.n + '">' + p.n + '</div>').join('');
+  suggestions.style.display = matches.length ? 'block' : 'none';
+});
+
+suggestions.addEventListener('click', function(e) {
+  const div = e.target.closest('div');
+  if (!div || !div.dataset.name) return;
+  guessInput.value = div.dataset.name;
+  suggestions.style.display = 'none';
+  checkGuess(div.dataset.name);
+});
+
+guessInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    suggestions.style.display = 'none';
+    checkGuess(this.value);
+  }
+});
+
+// Başlangıç
+startGame(1);
+</script>
+</body>
+</html>

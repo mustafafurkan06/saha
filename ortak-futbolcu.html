@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORTAK FUTBOLCU — İki Takım, Bir Oyuncu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:1100px; height:420px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; z-index:0; }
+  .top-bar{ display:flex; align-items:center; justify-content:space-between; width:100%; max-width:800px; z-index:1; margin-bottom:20px; }
+  .logo-area{ font-family:'Oswald',sans-serif; font-size:28px; font-weight:900; color:#fff; display:flex; align-items:center; gap:10px; }
+  .logo-area span{ color:var(--amber); }
+  .home-link{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); text-decoration:none; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition:all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .game-screen{ display:flex; flex-direction:column; align-items:center; gap:20px; width:100%; max-width:500px; z-index:1; animation:fadeIn .4s ease; }
+  .game-screen.hidden{ display:none; }
+  @keyframes fadeIn{ from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+  .round-badge{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--amber); text-transform:uppercase; background:var(--navy-2); border:1px solid var(--line); padding:8px 20px; border-radius:20px; }
+  .round-badge b{ color:var(--chalk); }
+  .teams-display{ display:flex; align-items:center; justify-content:center; gap:14px; width:100%; }
+.team-box{ background:var(--navy-2); border:2px solid var(--line); border-radius:12px; padding:24px 14px; text-align:center; flex:1 1 0; min-width:0; width:0; }
+  .team-box .tb-icon{ width:56px; height:56px; border-radius:50%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:26px; font-weight:700; color:#08160b; margin:0 auto 10px; }
+  .team-box .tb-name{ font-family:'Oswald',sans-serif; font-size:24px; font-weight:700; margin-bottom:4px; overflow-wrap:anywhere; word-break:break-word; line-height:1.15; }
+  .team-box .tb-sub{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grey); text-transform:uppercase; letter-spacing:0.1em; }
+  .team-box.home{ border-color:var(--pitch); background:rgba(63,163,77,0.06); }
+  .team-box.away{ border-color:var(--amber); background:rgba(244,185,66,0.06); }
+  .vs-badge{ font-family:'Oswald',sans-serif; font-size:28px; font-weight:900; color:var(--red); text-shadow:0 0 20px rgba(193,75,58,0.4); }
+  .question-text{ text-align:center; font-size:18px; line-height:1.7; font-weight:600; margin:8px 0; }
+  .question-text small{ display:block; font-weight:400; font-size:14px; color:var(--grey); margin-top:6px; }
+  .hint-box{ background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 20px; width:100%; text-align:center; font-size:14px; color:var(--amber); display:none; }
+  .hint-box.show{ display:block; animation:fadeIn .3s ease; }
+  .status-bar{ display:flex; gap:12px; justify-content:center; width:100%; flex-wrap:wrap; }
+  .status-item{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; color:var(--grey); background:var(--navy-2); border:1px solid var(--line); padding:6px 14px; border-radius:16px; display:flex; align-items:center; gap:6px; }
+  .status-item b{ color:var(--chalk); font-family:'Inter',sans-serif; font-size:13px; }
+  .input-area{ width:100%; display:flex; gap:10px; }
+  .guess-input{ flex:1; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  .guess-input:focus{ border-color:var(--pitch); }
+  .guess-input::placeholder{ color:var(--grey); }
+  .btn{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.05em; padding:14px 24px; border-radius:8px; border:none; cursor:pointer; text-transform:uppercase; transition:all .15s; }
+  .btn-primary{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; }
+  .btn-primary:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 6px 16px rgba(63,163,77,0.3); }
+  .btn-primary:disabled{ opacity:0.4; cursor:not-allowed; }
+  .btn-amber{ background:var(--amber); color:#000; }
+  .btn-amber:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 6px 16px rgba(244,185,66,0.3); }
+  .btn-outline{ background:transparent; border:1px solid var(--line); color:var(--chalk); }
+  .btn-outline:hover:not(:disabled){ border-color:var(--grey); }
+  .feedback{ text-align:center; font-size:16px; font-weight:600; min-height:28px; padding:8px; border-radius:8px; width:100%; }
+  .feedback.success{ background:rgba(63,163,77,0.15); color:var(--pitch); border:1px solid rgba(63,163,77,0.3); }
+  .feedback.wrong{ background:rgba(193,75,58,0.15); color:var(--red); border:1px solid rgba(193,75,58,0.3); }
+  .feedback.info{ background:rgba(244,185,66,0.1); color:var(--amber); border:1px solid rgba(244,185,66,0.2); }
+  .result-box{ background:var(--navy-2); border:2px solid var(--amber); border-radius:16px; padding:40px 30px; text-align:center; width:100%; max-width:480px; }
+  .result-title{ font-family:'Oswald',sans-serif; font-size:42px; font-weight:900; color:var(--amber); margin-bottom:10px; }
+  .result-score{ font-family:'Oswald',sans-serif; font-size:72px; font-weight:900; color:var(--chalk); line-height:1; margin:20px 0; }
+  .result-detail{ color:var(--grey); font-size:15px; line-height:1.6; margin-bottom:20px; }
+  .round-summary{ width:100%; max-width:480px; }
+  .rs-row{ display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:var(--navy-2); border:1px solid var(--line); border-radius:6px; margin-bottom:6px; font-size:13px; }
+  .rs-row .rs-diff{ font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:700; }
+  .rs-row.rs-correct{ border-color:rgba(63,163,77,0.3); background:rgba(63,163,77,0.06); }
+  .rs-row.rs-wrong{ border-color:rgba(193,75,58,0.3); background:rgba(193,75,58,0.06); }
+.btn-group{ display:flex; gap:10px; width:100%; flex-wrap:wrap; }
+  .btn-group .btn{ flex:1; min-width:140px; }
+
+  /* ===== FOOTER ===== */
+  footer{ margin-top:auto; padding:40px 16px; width:100%; display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; color:var(--grey); font-size:11px; z-index:1; }
+  .footer-menu{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var(--grey); text-decoration:none; transition:color .15s; }
+  .footer-menu:hover{ color:var(--pitch); }
+  .footer-links{ display:flex; gap:24px; justify-content:center; flex-wrap:wrap; }
+  .footer-links a{ color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; transition:color .15s; }
+  .footer-links a:hover{ color:var(--pitch); }
+  .footer-copy{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
+  .footer-copy .sep{ color:var(--line); }
+  .version-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--pitch); background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); padding:2px 10px; border-radius:12px; text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+<div class="top-bar">
+  <div class="logo-area">ORTAK<span>FC</span></div>
+  <a href="index.html" class="home-link">← ANA</a>
+</div>
+<div class="game-screen" id="gameScreen">
+<div class="round-badge">TUR <b id="roundNum">1</b>/<b id="roundTotal">10</b> · <span id="diffLabel">KOLAY</span></div>
+  <div class="teams-display">
+    <div class="team-box home" id="team1Box">
+      <div class="tb-icon" id="team1Icon">?</div>
+      <div class="tb-name" id="team1Name">TAKIM</div>
+      <div class="tb-sub">EV SAHİBİ</div>
+    </div>
+    <div class="vs-badge">VS</div>
+    <div class="team-box away" id="team2Box">
+      <div class="tb-icon" id="team2Icon">?</div>
+      <div class="tb-name" id="team2Name">TAKIM</div>
+      <div class="tb-sub">DEPLASMAN</div>
+    </div>
+  </div>
+  <div class="question-text">Bu iki takımda da <span style="color:var(--amber);">forma giymiş</span> futbolcu kim?<small>Tahmin etmek için adını yaz.</small></div>
+  <div class="hint-box" id="hintBox"><span id="hintText"></span></div>
+<div class="status-bar">
+    <div class="status-item">KALAN HAK: <b id="livesLeft">8</b></div>
+    <div class="status-item">PUAN: <b id="roundScore">0</b></div>
+    <div class="status-item">TOPLAM: <b id="totalScore">0</b></div>
+  </div>
+  <div class="input-area">
+    <input class="guess-input" id="guessInput" type="text" placeholder="Futbolcu adı..." autocomplete="off">
+    <button class="btn btn-primary" id="guessBtn">TAHMİN ET</button>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-amber" id="hintBtn" style="flex:0.6;">💡 İPUCU</button>
+    <button class="btn btn-outline" id="passBtn" style="flex:0.4;">GEÇ</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</div>
+<div class="game-screen hidden" id="resultScreen">
+  <div class="result-box">
+    <div class="result-title">OYUN BİTTİ!</div>
+    <div class="result-score" id="finalScore">0</div>
+    <div class="result-detail" id="finalDetail">Harika bir performans!</div>
+    <div class="round-summary" id="roundSummary"></div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="startGame()">TEKRAR OYNA</button>
+      <a href="index.html" style="text-decoration:none;flex:1;"><button class="btn btn-outline" style="width:100%;">ANA MENÜ</button></a>
+    </div>
+  </div>
+</div>
+
+<script src="js/saha-core.js"></script>
+<script src="data/common-players.js"></script>
+<script>
+SAHA.applyTheme();
+const G = { rounds: [], currentRound: 0, lives: 8, roundScore: 0, totalScore: 0, hintUsed: false, finished: false, results: [] };
+// Toplam tur sayısı (oyun daha uzun sürsün diye 5'ten 10'a çıkarıldı)
+const TOTAL_ROUNDS = 10;
+// Daha az hak => daha zor. Sıralama: zorluk 1..5
+const MAX_LIVES = [6, 5, 4, 3, 2];
+const DIFF_LABELS = ['KOLAY', 'ORTA', 'ORTA+', 'ZOR', 'ÇOK ZOR'];
+const $ = id => document.getElementById(id);
+const gameScreen = $('gameScreen'), resultScreen = $('resultScreen');
+
+// ===== EKSTRA ORTAK FUTBOLCULARI YÜKLE (admin static panel -> localStorage 'common_extra') =====
+// Admin panel "ORTAK FUTBOLCU" bölümünden eklenen oyuncular
+// { id, player, team1, team2, zorluk, ipucu } formatında COMMON_PLAYERS'a eklenir.
+// localStorage erişilemezse (ör. file:// kısıtlaması) sessizce yok sayılır.
+(function () {
+  try {
+    const extra = JSON.parse(localStorage.getItem('common_extra') || '[]') || [];
+    let maxId = COMMON_PLAYERS.reduce((m, p) => Math.max(m, p.id || 0), 0);
+    for (const e of extra) {
+      if (!e || !e.player || !e.team1 || !e.team2) continue;
+      COMMON_PLAYERS.push({
+        id: e.id || ++maxId,
+        player: e.player,
+        team1: e.team1,
+        team2: e.team2,
+        zorluk: parseInt(e.zorluk, 10) || 3,
+        ipucu: e.ipucu || ''
+      });
+    }
+    if (extra.length) console.log('[SAHA COMMON] ' + extra.length + ' ekstra ortak futbolcu havuzuna eklendi.');
+  } catch (e) { /* localStorage erişilemezse yok say */ }
+})();
+
+function startGame() {
+  G.currentRound = 0; G.totalScore = 0; G.finished = false; G.results = [];
+  G.rounds = getRandomPlayersByDifficulty();
+  let guard = 0;
+  while (G.rounds.length < TOTAL_ROUNDS && guard++ < 500) {
+    const r = COMMON_PLAYERS[Math.floor(Math.random() * COMMON_PLAYERS.length)];
+    if (!G.rounds.find(x => x.id === r.id)) G.rounds.push(r);
+  }
+  // Havuz yetersizse tekrara izin vererek tur sayısını tamamla
+  while (G.rounds.length < TOTAL_ROUNDS) {
+    const r = COMMON_PLAYERS[Math.floor(Math.random() * COMMON_PLAYERS.length)];
+    G.rounds.push({ ...r, id: r.id + '-' + G.rounds.length });
+  }
+  G.rounds.sort((a, b) => a.zorluk - b.zorluk);
+  resultScreen.classList.add('hidden');
+  gameScreen.classList.remove('hidden');
+  showRound();
+}
+
+function showRound() {
+  const r = G.rounds[G.currentRound];
+  G.lives = MAX_LIVES[r.zorluk - 1] || 8; G.roundScore = 0; G.hintUsed = false;
+  $('roundNum').textContent = G.currentRound + 1;
+  $('roundTotal').textContent = TOTAL_ROUNDS;
+  $('diffLabel').textContent = DIFF_LABELS[r.zorluk - 1] || 'KOLAY';
+  $('team1Name').textContent = r.team1.toUpperCase();
+  $('team2Name').textContent = r.team2.toUpperCase();
+  $('team1Icon').textContent = r.team1.charAt(0);
+  $('team2Icon').textContent = r.team2.charAt(0);
+  $('hintBox').classList.remove('show');
+  $('hintText').textContent = r.ipucu;
+  updateStatus();
+  $('guessInput').value = ''; $('guessInput').disabled = false; $('guessInput').focus();
+  $('guessBtn').disabled = false; $('hintBtn').disabled = false; $('passBtn').disabled = false;
+  $('feedback').textContent = ''; $('feedback').className = 'feedback';
+}
+
+function updateStatus() {
+  const r = G.rounds[G.currentRound];
+  $('livesLeft').textContent = G.lives;
+  let usedHints = G.hintUsed ? 1 : 0;
+  let wrongCount = (MAX_LIVES[r.zorluk-1] || 8) - G.lives;
+  let pts = Math.max(0, 100 - (wrongCount * 12) - (usedHints * 20));
+  G.roundScore = pts;
+  $('roundScore').textContent = pts;
+  $('totalScore').textContent = G.totalScore;
+}
+
+function normalizeName(s) {
+  return String(s || '').toLowerCase()
+    .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+    .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// Ortak isimler her iki formatta da eşleşsin diye çok yönlü eşleştirici
+function namesMatch(guess, answer) {
+  if (!guess || !answer) return false;
+  const g = normalizeName(guess);
+  const a = normalizeName(answer);
+  if (g === a) return true;
+
+  // Bazı oyuncular API'de "Mohamed Salah" ama oyuncu "Salah" diye biliniyor.
+  // "salah" -> "mohamed salah" eşleşmesi için, parçalardan biri diğerinin tam parçası olsun.
+  // Minimum 4 karakterlik anlamlı kısım iste, böylece "ali" gibi kısa isimler yanlış eşleşmesin.
+  const gp = g.split(' ');
+  const ap = a.split(' ');
+
+  // A) girilen parçalardan biri cevap parçalarından biriyle birebir eşleşsin (en az 3 karakter)
+  for (const x of gp) {
+    if (x.length >= 3 && ap.includes(x)) return true;
+  }
+  // B) girilen parçalardan biri cevabın bir parçasının başlangıcı olsun (en az 4 karakter)
+  //    Örn: "moha" -> "mohamed" (kısmi isim girişine de izin verir)
+  for (const x of gp) {
+    if (x.length >= 4 && ap.some(y => y.startsWith(x))) return true;
+  }
+  // C) cevabın anlamlı bir parçası girilen metnin içinde tam olarak geçsin (komple "mohamed salah" yazılsın istemiyoruz)
+  for (const y of ap) {
+    if (y.length >= 4 && (g.includes(y) || g.includes(y))) return true;
+  }
+  return false;
+}
+
+// Aynı takım çiftinde (sıra önemsiz) oynamış TÜM oyuncuları bulur.
+// Böylece "Galatasaray vs Barcelona" sorusunda hem "Arda Turan" hem "Hagi" doğru kabul edilir.
+function getPossibleAnswers(r) {
+  const t1 = String(r.team1).toLowerCase();
+  const t2 = String(r.team2).toLowerCase();
+  return COMMON_PLAYERS.filter(p => {
+    const a = String(p.team1).toLowerCase();
+    const b = String(p.team2).toLowerCase();
+    return (a === t1 && b === t2) || (a === t2 && b === t1);
+  });
+}
+
+function checkGuess() {
+  if (G.finished) return;
+  const r = G.rounds[G.currentRound];
+  const guess = $('guessInput').value.trim();
+  if (!guess) { $('feedback').textContent = '⚠️ Bir futbolcu adı yaz!'; $('feedback').className = 'feedback wrong'; return; }
+
+  // Bu takım çiftinde oynamış tüm oyuncuları doğru cevap kabul et
+  const possible = getPossibleAnswers(r);
+  const matched = possible.find(p => namesMatch(guess, p.player));
+  const isCorrect = !!matched;
+
+  if (isCorrect) {
+    const answerName = matched.player;
+    updateStatus(); const pts = G.roundScore; G.totalScore += pts;
+    $('feedback').textContent = `✅ DOĞRU! ${answerName} — +${pts} puan!`; $('feedback').className = 'feedback success';
+    G.results.push({ round: G.currentRound + 1, player: answerName, team1: r.team1, team2: r.team2, score: pts, correct: true });
+    $('guessInput').disabled = true; $('guessBtn').disabled = true; $('hintBtn').disabled = true; $('passBtn').disabled = true;
+    setTimeout(nextRound, 1500);
+  } else {
+    G.lives--; updateStatus();
+    $('feedback').textContent = `❌ Yanlış! Kalan hak: ${G.lives}`; $('feedback').className = 'feedback wrong';
+    $('guessInput').value = ''; $('guessInput').focus();
+    if (G.lives <= 0) {
+      const allNames = possible.map(p => p.player).join(' / ');
+      $('feedback').textContent = `⏰ Hak bitti! Cevap: ${allNames}`; $('feedback').className = 'feedback info';
+      $('roundScore').textContent = '0';
+      G.results.push({ round: G.currentRound + 1, player: allNames, team1: r.team1, team2: r.team2, score: 0, correct: false });
+      $('guessInput').disabled = true; $('guessBtn').disabled = true; $('hintBtn').disabled = true; $('passBtn').disabled = true;
+      setTimeout(nextRound, 2000);
+    }
+  }
+}
+
+function useHint() {
+  if (G.hintUsed || G.finished) return;
+  G.hintUsed = true; $('hintBox').classList.add('show'); updateStatus();
+  $('feedback').textContent = '💡 İpucu kullanıldı (−20 puan)'; $('feedback').className = 'feedback info';
+  $('hintBtn').disabled = true;
+}
+
+function passRound() {
+  if (G.finished) return;
+  const r = G.rounds[G.currentRound];
+  $('feedback').textContent = `⏭️ Geçildi! Cevap: ${r.player}`; $('feedback').className = 'feedback info';
+  G.results.push({ round: G.currentRound + 1, player: r.player, team1: r.team1, team2: r.team2, score: 0, correct: false });
+  $('roundScore').textContent = '0';
+  $('guessInput').disabled = true; $('guessBtn').disabled = true; $('hintBtn').disabled = true; $('passBtn').disabled = true;
+  setTimeout(nextRound, 2000);
+}
+
+function nextRound() {
+  G.currentRound++;
+  if (G.currentRound >= TOTAL_ROUNDS) finishGame(); else showRound();
+}
+
+function finishGame() {
+  G.finished = true;
+  gameScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+  const maxScore = TOTAL_ROUNDS * 100;
+  const pct = Math.round((G.totalScore / maxScore) * 100);
+  $('finalScore').textContent = G.totalScore;
+  let grade = '🏆 MÜKEMMEL!';
+  if (pct < 20) grade = '📉 Geliştirilmeli';
+  else if (pct < 40) grade = '🏁 İdare Eder';
+  else if (pct < 60) grade = '⚽ İyi';
+  else if (pct < 80) grade = '🌟 Çok İyi';
+  $('finalDetail').innerHTML = `<b>${grade}</b><br>${G.totalScore} puan topladın (${pct}% başarı)${pct >= 60 ? ' 🎉' : ''}`;
+  let summaryHtml = '<div style="font-family:JetBrains Mono;font-size:10px;color:var(--grey);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">TUR ÖZETİ</div>';
+  G.results.forEach(r => {
+    summaryHtml += `<div class="rs-row ${r.correct ? 'rs-correct' : 'rs-wrong'}"><div><b>Tur ${r.round}</b>: ${r.team1} vs ${r.team2}</div><div style="text-align:right;"><div style="color:var(--pitch);font-weight:700;">${r.player}</div><div class="rs-diff" style="color:${r.correct ? 'var(--amber)' : 'var(--red)'};">${r.correct ? '+' + r.score : '0'}</div></div>`;
+  });
+  $('roundSummary').innerHTML = summaryHtml;
+  if (window.SAHA) SAHA.submitScore('ortak-futbolcu', G.totalScore, JSON.stringify({ rounds: G.results, percentage: pct }));
+}
+
+$('guessBtn').addEventListener('click', checkGuess);
+$('guessInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkGuess(); });
+$('hintBtn').addEventListener('click', useHint);
+$('passBtn').addEventListener('click', passRound);
+startGame();
+</script>
+<footer>
+  <a href="index.html" class="footer-menu">ANA MENÜ</a>
+  <div class="footer-links">
+    <a href="hakkinda.html">Hakkında</a>
+    <a href="iletisim.html">İletişim</a>
+  </div>
+  <div class="footer-copy">
+    <span>SAHA</span><span class="sep">·</span><span>ORTAK FC</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span>
+    <span class="version-chip">v1.0</span>
+  </div>
+</footer>
+</body>
+</html>

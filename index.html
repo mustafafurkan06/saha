@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAHA — Günlük Futbol Bulmacaları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); --glow:rgba(63,163,77,0.45); --amb-a:#123448; --amb-b:#081420; }
+/* Tema CSS'i ortak dosyada: css/themes.css (4 tema) */
+  /* ===== TOAST BİLDİRİM ===== */
+  #sahaToast{ position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-20px); background:var(--pitch); color:#08160b; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; padding:10px 18px; border-radius:20px; z-index:9999; opacity:0; pointer-events:none; transition:all .3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+  #sahaToast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:40px 16px 60px; overflow-x:hidden; }
+.floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:1100px; height:420px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; z-index:0; }
+  /* Çok hafif stadyum / çim saha atmosferi */
+  .pitch-bg{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+  /* Hafif stadyum tribün silueti (üst kısımda loş) */
+  .pitch-bg::before{ content:''; position:absolute; left:0; right:0; top:0; height:34vh;
+    background: repeating-linear-gradient(90deg, rgba(245,245,240,0.018) 0 60px, transparent 60px 64px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent); }
+/* Alt kısımda çim silueti — stadyum çim şeritleri (mowing stripes) */
+.pitch-bg::after{ content:''; position:absolute; left:-10%; right:-10%; bottom:0; height:46vh;
+    background:
+      radial-gradient(38% 60% at 50% 100%, rgba(244,185,66,0.16), transparent 70%),
+      repeating-linear-gradient(90deg,
+        rgba(63,163,77,0.16) 0 90px,
+        rgba(44,122,56,0.10) 90px 180px,
+        rgba(63,163,77,0.05) 180px 270px,
+        rgba(44,122,56,0.13) 270px 360px);
+    transform: perspective(600px) rotateX(14deg);
+    transform-origin: bottom center;
+    border-radius: 50% 50% 0 0 / 12% 12% 0 0;
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 96%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 96%);
+filter: drop-shadow(0 -8px 24px rgba(8,20,32,0.55)); }
+  header{ text-align:center; z-index:1; margin-bottom:8px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.32em; color:var(--amber); text-transform:uppercase; margin-bottom:10px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(48px,12vw,86px); letter-spacing:0.02em; margin:0; color:var(--chalk); text-shadow: 0 0 40px rgba(63,163,77,0.4); cursor:pointer; transition:transform .15s; }
+  h1:hover{ transform:scale(1.02); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:15px; margin-top:10px; max-width:480px; text-align:center; }
+  .today{ z-index:1; margin-top:18px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--grey); background:var(--navy-2); border:1px solid var(--line); border-radius:20px; padding:7px 16px; letter-spacing:0.05em; }
+  .today b{ color:var(--amber); }
+  .login-box{ z-index:1; margin-top:24px; width:100%; max-width:420px; background:var(--navy-2); border:1px solid var(--amber); border-radius:14px; padding:28px; text-align:center; display:none; }
+  .login-box.show{ display:block; animation: slideDown 0.5s ease; }
+  @keyframes slideDown{ from{ opacity:0; transform:translateY(-30px); } to{ opacity:1; transform:translateY(0); } }
+  .login-box h2{ font-family:'Oswald',sans-serif; font-size:22px; color:var(--chalk); margin:0 0 6px; }
+  .login-box p{ color:var(--grey); font-size:13px; margin:0 0 20px; }
+  .login-input{ width:100%; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; text-align:center; }
+  .login-input:focus{ border-color:var(--pitch); }
+  .login-input::placeholder{ color:var(--grey); }
+  .login-btn{ margin-top:14px; width:100%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; padding:14px; border-radius:8px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; transition: transform .15s; }
+  .login-btn:hover{ transform:translateY(-2px); box-shadow: 0 8px 20px rgba(63,163,77,0.3); }
+.login-error{ color:var(--red); font-size:12px; margin-top:10px; min-height:18px; }
+  /* ===== TEMA WIDGET (sağ üst açılır) ===== */
+  .theme-widget{ position:fixed; top:16px; right:16px; z-index:120; }
+  .theme-toggle{ display:flex; align-items:center; gap:9px; background:var(--navy-2); border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; padding:9px 15px; border-radius:30px; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,0.35); transition:all .18s; }
+  .theme-toggle:hover{ border-color:var(--pitch); transform:translateY(-1px); }
+  .theme-swatch{ width:18px; height:18px; border-radius:50%; border:2px solid rgba(255,255,255,0.22); flex-shrink:0; background:var(--pitch); }
+  .theme-chev{ font-size:8px; opacity:0.7; }
+  .theme-menu{ position:absolute; top:calc(100% + 12px); right:0; width:240px; background:var(--navy-2); border:1px solid var(--line); border-radius:16px; padding:8px; box-shadow:0 24px 60px rgba(0,0,0,0.55); opacity:0; visibility:hidden; transform:translateY(-10px) scale(0.98); transition:all .22s cubic-bezier(.22,.61,.36,1); transform-origin:top right; }
+  .theme-menu.open{ opacity:1; visibility:visible; transform:translateY(0) scale(1); }
+  .theme-head{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.12em; color:var(--grey); text-transform:uppercase; padding:8px 12px 6px; }
+  .theme-option{ display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:11px; cursor:pointer; transition:all .15s; border:1px solid transparent; margin-bottom:4px; }
+  .theme-option:last-child{ margin-bottom:0; }
+  .theme-option:hover{ background:rgba(63,163,77,0.1); border-color:var(--line); }
+  .theme-option.active{ background:rgba(244,185,66,0.12); border-color:var(--amber); }
+  .theme-option.locked{ opacity:0.5; cursor:not-allowed; }
+  .theme-option.locked:hover{ background:transparent; border-color:transparent; }
+  .theme-option .to-ico{ font-size:22px; width:30px; text-align:center; }
+  .theme-option .to-name{ font-family:'Oswald',sans-serif; font-size:14px; font-weight:600; color:var(--chalk); line-height:1.1; }
+  .theme-option .to-req{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--grey); margin-top:2px; }
+  .theme-option.active .to-name{ color:var(--amber); }
+  .theme-option .to-lock{ margin-left:auto; font-size:12px; color:var(--grey); }
+  .theme-option.active .to-check{ margin-left:auto; color:var(--amber); font-size:13px; }
+  .theme-option .to-progress{ height:4px; background:rgba(245,245,240,0.08); border-radius:4px; overflow:hidden; margin-top:5px; }
+  .theme-option .to-progress-fill{ height:100%; background:linear-gradient(90deg,var(--amber),var(--pitch)); border-radius:4px; transition:width .3s ease; }
+
+  .invite-panel{ z-index:1; margin-top:20px; width:100%; max-width:420px; background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:22px; text-align:center; }
+  .invite-panel h3, .team-panel h3{ font-family:'Oswald',sans-serif; font-size:20px; color:var(--chalk); margin:0 0 6px; }
+  .invite-panel p{ color:var(--grey); font-size:12.5px; margin:0 0 14px; line-height:1.5; }
+  .invite-panel .panel-row{ display:flex; gap:8px; }
+  .invite-panel .panel-row input{ flex:1; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--chalk); outline:none; text-transform:uppercase; letter-spacing:0.05em; }
+  .invite-panel .panel-row input:focus{ border-color:var(--pitch); }
+  .invite-out{ margin-top:12px; font-size:12px; color:var(--grey); font-family:'JetBrains Mono',monospace; }
+  .invite-out code{ display:inline-block; background:var(--navy); border:1px dashed var(--pitch); color:var(--pitch); padding:6px 12px; border-radius:6px; margin-top:6px; font-weight:700; letter-spacing:0.08em; }
+  .invite-stats{ margin-top:14px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--grey); display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+  .invite-stats b{ color:var(--amber); }
+  .invite-btn{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; padding:11px 16px; border-radius:8px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; }
+  .invite-btn:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(63,163,77,0.3); }
+
+  /* Takım Kur + Davet Et yan yana, eşit oranlı */
+  .social-panels{ z-index:1; width:100%; max-width:920px; margin-top:28px; display:flex; flex-wrap:wrap; gap:16px; justify-content:center; align-items:stretch; }
+  .social-panels .team-panel, .social-panels .invite-panel{ flex:1 1 340px; max-width:520px; margin:0; display:flex; flex-direction:column; }
+  .social-panels .panel-row{ display:flex; gap:8px; }
+
+  .team-panel{ z-index:1; margin-top:16px; width:100%; max-width:420px; background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:22px; text-align:center; }
+  .team-box{ display:flex; flex-direction:column; gap:8px; }
+  .team-row{ background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; }
+  .team-row .tname{ font-family:'Oswald',sans-serif; font-weight:600; color:var(--chalk); font-size:15px; }
+  .team-members{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+  .team-member{ font-family:'JetBrains Mono',monospace; font-size:10px; background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); color:var(--pitch); padding:3px 8px; border-radius:12px; }
+  .team-member.owner{ background:rgba(244,185,66,0.15); border-color:rgba(244,185,66,0.4); color:var(--amber); }
+  .team-input-row{ display:flex; gap:8px; margin-top:10px; }
+  .team-input-row input{ flex:1; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-family:'Inter',sans-serif; font-size:13px; color:var(--chalk); outline:none; }
+  .team-input-row input:focus{ border-color:var(--pitch); }
+  .team-actions{ display:flex; gap:8px; margin-top:10px; }
+  .team-actions .sp-cta{ background:rgba(63,163,77,0.15); border:1px solid rgba(63,163,77,0.4); color:var(--pitch); }
+  .team-actions .lr-cta{ background:rgba(193,75,58,0.15); border:1px solid rgba(193,75,58,0.4); color:var(--red); }
+  .team-score{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--amber); }
+
+  .skip-link{ display:inline-block; margin-top:14px; font-size:12px; color:var(--grey); cursor:pointer; text-decoration:underline; font-family:'JetBrains Mono',monospace; }
+  .user-info{ z-index:1; margin-top:20px; width:100%; max-width:600px; display:none; }
+  .user-info.show{ display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; animation: fadeIn 0.4s ease; }
+  .user-avatar{ width:48px; height:48px; border-radius:50%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; font-size:20px; color:#08160b; }
+  .user-detail{ text-align:left; }
+  .user-detail .ud-name{ font-family:'Oswald',sans-serif; font-size:20px; font-weight:600; }
+  .user-detail .ud-stats{ font-size:12px; color:var(--grey); display:flex; gap:14px; margin-top:4px; }
+  .user-detail .ud-stats span{ display:flex; align-items:center; gap:4px; }
+  .user-nav{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .user-nav a{ font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.05em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 12px; border-radius:12px; transition: all .15s; }
+  .user-nav a:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .user-nav .logout{ border-color:rgba(193,75,58,0.3); color:var(--red); }
+  .user-nav .logout:hover{ border-color:var(--red); }
+  .game-grid{ width:100%; max-width:920px; z-index:1; margin-top:28px; display:none; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  .game-grid.show{ display:grid; animation: fadeIn 0.5s ease; }
+  .game-card{ display:flex; flex-direction:column; gap:10px; background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:24px; text-decoration:none; color:inherit; transition: transform .18s, border-color .18s, box-shadow .18s; position:relative; overflow:hidden; }
+  .game-card::before{ content:''; position:absolute; inset:0; background: linear-gradient(160deg, rgba(63,163,77,0.06), transparent 60%); pointer-events:none; }
+  .game-card:hover{ border-color:var(--pitch); transform:translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+  .card-icon{ width:44px; height:44px; border-radius:10px; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; font-size:18px; color:#08160b; }
+  .card-title{ font-family:'Oswald',sans-serif; font-size:23px; font-weight:600; letter-spacing:0.01em; }
+  .card-desc{ color:var(--grey); font-size:13.5px; line-height:1.5; }
+  .card-tags{ display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; }
+  .tag{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.05em; background:rgba(244,185,66,0.12); color:var(--amber); border:1px solid rgba(244,185,66,0.3); padding:3px 9px; border-radius:12px; text-transform:uppercase; }
+  .tag.points{ background:rgba(63,163,77,0.12); color:var(--pitch); border-color:rgba(63,163,77,0.3); }
+  .card-cta{ margin-top:8px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--pitch); letter-spacing:0.05em; display:flex; align-items:center; gap:6px; }
+footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+  .footer-copy{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  .footer-copy .sep{ color:var(--line); }
+  .version-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--pitch); background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); padding:2px 10px; border-radius:12px; text-transform:uppercase; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:translateY(0);} }
+  .banner-strip{ width:100%; max-width:920px; z-index:1; margin-bottom:16px; display:flex; flex-direction:column; gap:8px; }
+  .banner-item{ font-family:'Inter',sans-serif; font-size:13px; padding:10px 16px; border-radius:10px; display:flex; align-items:center; gap:10px; animation: fadeIn .4s ease; }
+  .banner-item.info{ background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); color:var(--pitch); }
+  .banner-item.success{ background:rgba(63,163,77,0.18); border:1px solid rgba(63,163,77,0.5); color:var(--chalk); }
+  .banner-item.warn{ background:rgba(244,185,66,0.12); border:1px solid rgba(244,185,66,0.35); color:var(--amber); }
+  .banner-item .banner-ico{ flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+<div class="pitch-bg"></div>
+
+<div id="sahaToast"></div>
+<div class="banner-strip" id="bannerStrip"></div>
+<header>
+  <div class="eyebrow" id="topEyebrow">Günlük Futbol Bulmacaları</div>
+  <h1 id="sahaTitle">SA<span>HA</span></h1>
+  <div class="sub" id="sahaSub">Futbol bilginle yarış. Giriş yapmak için SAHA'ya tıkla.</div>
+</header>
+<div class="today" id="todayLabel"></div>
+  <div class="theme-widget" id="themeWidget" style="display:none;">
+  <button class="theme-toggle" id="themeToggle">
+    <span class="theme-swatch" id="themeSwatch"></span>
+    <span id="themeToggleLabel">Tema</span>
+    <span class="theme-chev">▼</span>
+  </button>
+  <div class="theme-menu" id="themeMenu">
+    <div class="theme-head">🎨 Tema Seç</div>
+    <div id="themeOptions"></div>
+  </div>
+</div>
+<div class="login-box" id="loginBox">
+  <h2>🏟️ SAHA'ya Hoş Geldin</h2>
+  <p>Liderlik tablosuna katılmak için kullanıcı adı belirle</p>
+  <input class="login-input" id="usernameInput" type="text" placeholder="Kullanıcı adın (2-20 karakter)" maxlength="20" autocomplete="off">
+  <button class="login-btn" id="loginBtn">GİRİŞ YAP</button>
+  <div class="login-error" id="loginError"></div>
+  <div class="skip-link" id="skipLogin">Misafir olarak devam et →</div>
+</div>
+<div class="user-info" id="userInfo">
+  <div class="user-avatar" id="userAvatar">?</div>
+  <div class="user-detail">
+    <div class="ud-name" id="udName">—</div>
+    <div class="ud-stats" id="udStats">
+      <span>🎮 <b id="udLevel">1</b> seviye</span>
+      <span>🏆 <b id="udTotalScore">0</b> puan</span>
+      <span>📊 <b id="udLevelPct">0%</b> xp</span>
+      <span>📅 <b id="udDailyScore">0</b> günlük</span>
+      <span>🎖️ <b id="udBadgeCount">0</b> rozet</span>
+    </div>
+  </div>
+  <div class="user-nav">
+    <a href="profil.html">Profil</a>
+    <a href="liderlik.html">Liderlik</a>
+    <a class="logout" id="logoutBtn">Çıkış</a>
+  </div>
+</div>
+<div class="game-grid" id="gameGrid">
+  <a class="game-card" style="grid-column: 1 / -1; border-color: var(--amber);" href="38-0.html">
+    <div class="card-icon" style="background: linear-gradient(160deg, var(--amber), #c4922b);">38</div>
+    <div class="card-title" style="color: var(--amber);">38-0</div>
+    <div class="card-desc">250M bütçeyle kadronu kur, kimyayı yakala, 38 haftalık sezonda şampiyonluğa koş! Teknik direktör seç, verimlilik bonusu kazan.</div>
+    <div class="card-tags"><span class="tag" style="background:rgba(244,185,66,0.15);color:var(--amber);border-color:rgba(244,185,66,0.3);">Sezon</span><span class="tag">Simülasyon</span><span class="tag points">+50-150 Puan</span></div>
+    <div class="card-cta" style="color: var(--amber);">Oyna →</div>
+  </a>
+<a class="game-card" href="ortak-futbolcu.html">
+    <div class="card-icon">O</div>
+    <div class="card-title">ORTAK FC</div>
+    <div class="card-desc">İki takım verilir, her ikisinde de oynamış futbolcuyu bul! 5 tur, giderek zorlaşan sorular.</div>
+    <div class="card-tags"><span class="tag">Bilgi</span><span class="tag points">+20-100 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+  <a class="game-card" href="golcu.html">
+    <div class="card-icon">G</div>
+    <div class="card-title">GOLCÜ</div>
+    <div class="card-desc">Uyruk, kulüp, mevki ve daha fazlasına bakarak günün futbolcusunu 8 hakta bul.</div>
+    <div class="card-tags"><span class="tag">Günlük</span><span class="tag points">+50-225 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+  <a class="game-card" href="kayip11.html">
+    <div class="card-icon">11</div>
+    <div class="card-title">KAYIP 11</div>
+    <div class="card-desc">Efsane bir maçı seç, o günkü ilk 11'i sahadaki yerlerine göre hafızandan çıkar.</div>
+    <div class="card-tags"><span class="tag">Arşiv</span><span class="tag points">+100 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+  <a class="game-card" href="izgara9.html">
+    <div class="card-icon">9</div>
+    <div class="card-title">IZGARA 9</div>
+    <div class="card-desc">Satır ve sütunun kesiştiği her kutuya, iki kriteri de sağlayan bir futbolcu yaz.</div>
+    <div class="card-tags"><span class="tag">Sonsuz Izgara</span><span class="tag points">+20-100 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+  <a class="game-card" href="kariyer-yolu.html">
+    <div class="card-icon">K</div>
+    <div class="card-title">KARİYER YOLU</div>
+    <div class="card-desc">Bir futbolcunun kulüp geçmişi sırayla açılır. Ne kadar erken bilirsen o kadar iyisin.</div>
+    <div class="card-tags"><span class="tag">Günlük</span><span class="tag points">+30-120 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+  <a class="game-card" href="piyasa.html">
+    <div class="card-icon">₺</div>
+    <div class="card-title">PİYASA</div>
+    <div class="card-desc">Gerçek bir transferin bedelini tahmin et. Her denemede sıcak/soğuk ipucu alırsın.</div>
+    <div class="card-tags"><span class="tag">Günlük</span><span class="tag points">+40-140 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+<a class="game-card" href="draft.html">
+    <div class="card-icon">D</div>
+    <div class="card-title">DRAFT SAVAŞI</div>
+    <div class="card-desc">Rastgele bütçeyle 2 kişi gizli kadro kurun veya birlikte efsanevi kadroyu kurup yapay zekaya karşı savaşın.</div>
+    <div class="card-tags"><span class="tag">Çok Oyunculu</span><span class="tag">Co-op</span><span class="tag points">+50 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+<a class="game-card" href="rota.html">
+    <div class="card-icon">R</div>
+    <div class="card-title">ROTA</div>
+    <div class="card-desc">Oynadığı ülkelerin haritadaki konumuna ve sırasına bakarak futbolcuyu tahmin et.</div>
+    <div class="card-tags"><span class="tag">Harita</span><span class="tag points">+30-100 Puan</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+<a class="game-card" href="anagram.html">
+    <div class="card-icon">A</div>
+    <div class="card-title">ANAGRAM</div>
+    <div class="card-desc">Harfleri karıştırılmış futbolcuyu bul. Doğru bildikçe tekrar etmeyen yeni sorular gelir.</div>
+    <div class="card-tags"><span class="tag">Bilgi</span><span class="tag points">+10 Puan/Soru</span></div>
+    <div class="card-cta">Oyna →</div>
+  </a>
+</div>
+<div class="social-panels" id="socialPanels" style="display:none;">
+  <div class="team-panel" id="teamPanel" style="display:none;">
+    <h3 id="teamPanelTitle">⚽ Takım Kur</h3>
+    <div id="teamBox"></div>
+  </div>
+  <div class="invite-panel" id="invitePanel" style="display:none; margin:0;">
+    <h3>🎁 Arkadaş Davet Et</h3>
+    <p>Kodunu paylaş, arkadaşın kabul edince ikiniz de <b style="color:var(--pitch);">+50 bonus puan</b> kazanın!</p>
+    <button class="invite-btn" id="generateInviteBtn" style="width:100%;">🎟️ Davet Kodu Oluştur</button>
+    <div class="invite-out" id="inviteOut"></div>
+    <div class="panel-row" style="margin-top:14px;">
+      <input id="inviteCodeInput" placeholder="DAVET KODU GİR" maxlength="12" autocomplete="off">
+    </div>
+    <button class="invite-btn" id="acceptInviteBtn" style="width:100%; margin-top:8px;">Kabul Et</button>
+    <div class="invite-stats" id="inviteStats"></div>
+  </div>
+</div>
+<footer>
+  <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+  </div>
+<div class="footer-copy">
+    <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">v2.1</span>
+  </div>
+</footer>
+<script src="js/saha-core.js"></script>
+<script>
+  const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const d = new Date();
+  document.getElementById('todayLabel').innerHTML = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+  const loginBox = document.getElementById('loginBox');
+  const userInfo = document.getElementById('userInfo');
+  const gameGrid = document.getElementById('gameGrid');
+  const usernameInput = document.getElementById('usernameInput');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginError = document.getElementById('loginError');
+  const skipLogin = document.getElementById('skipLogin');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const sahaTitle = document.getElementById('sahaTitle');
+  const sahaSub = document.getElementById('sahaSub');
+  let loginOpen = false;
+  sahaTitle.addEventListener('click', () => {
+    if(userInfo.classList.contains('show')) return;
+    loginOpen = !loginOpen;
+    loginBox.classList.toggle('show', loginOpen);
+    if(loginOpen) usernameInput.focus();
+  });
+function showUserDashboard() {
+    const user = SAHA.getLocalUser();
+    if (!user) {
+      loginBox.classList.remove('show');
+      userInfo.classList.remove('show');
+      gameGrid.classList.remove('show');
+      document.getElementById('themeWidget').style.display = 'none';
+      document.getElementById('socialPanels').style.display = 'none';
+      sahaSub.textContent = 'Futbol bilginle yarış. Giriş yapmak için SAHA\'ya tıkla.';
+      loginOpen = false;
+      return;
+    }
+    loginBox.classList.remove('show');
+    loginOpen = false;
+    userInfo.classList.add('show');
+    gameGrid.classList.add('show');
+    document.getElementById('themeWidget').style.display = 'block';
+    document.getElementById('socialPanels').style.display = 'flex';
+    document.getElementById('invitePanel').style.display = 'block';
+    document.getElementById('teamPanel').style.display = 'block';
+    sahaSub.textContent = 'Hoş geldin ' + user.username + '! Hadi oyna.';
+    document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+    document.getElementById('udName').textContent = user.username;
+    const totalScore = SAHA.getUserTotalScore();
+    document.getElementById('udTotalScore').textContent = totalScore || '—';
+    const lvl = SAHA.getUserLevel();
+    document.getElementById('udLevel').textContent = lvl.level;
+    document.getElementById('udLevelPct').textContent = (lvl.isMax ? 100 : lvl.pct) + '%';
+    const today = new Date().toISOString().split('T')[0];
+    const dailyScore = (JSON.parse(localStorage.getItem('saha_local_scores') || '[]'))
+      .filter(s => (s.date === today) && (String(s.user_id) === String(user.id) || s.username === user.username))
+      .reduce((sum, s) => sum + s.score, 0);
+    document.getElementById('udDailyScore').textContent = dailyScore || '0';
+    renderThemeWidget();
+    renderInvitePanel();
+    renderTeamPanel();
+  }
+
+  // ===== TEMA WIDGET (sağ üst açılır) =====
+  const themeWidget = document.getElementById('themeWidget');
+  const themeMenu = document.getElementById('themeMenu');
+  const themeToggle = document.getElementById('themeToggle');
+  function renderThemeWidget() {
+    const current = SAHA.getTheme();
+    const t = SAHA.THEMES[current];
+    document.getElementById('themeToggleLabel').textContent = t.icon + ' ' + t.name;
+    const swatch = document.getElementById('themeSwatch');
+    const swatchMap = {
+      klasik: 'linear-gradient(135deg,#3fa34d,#2c7a38)',
+      taktik: 'linear-gradient(135deg,#e8e6d8,#c9c5ad)',
+      tribun: 'linear-gradient(135deg,#ffd21a,#e6b800)',
+      retro: 'linear-gradient(135deg,#c9b458,#a08a3e)',
+      maestro: 'linear-gradient(135deg,#d4af37,#b8942f)'
+    };
+    swatch.style.background = swatchMap[current] || 'linear-gradient(135deg,var(--pitch),var(--pitch-dim))';
+    const opts = document.getElementById('themeOptions');
+    opts.innerHTML = Object.keys(SAHA.THEMES).map(key => {
+      const th = SAHA.THEMES[key];
+      const unlocked = SAHA.isThemeUnlocked(key);
+      const active = key === current;
+      const prog = unlocked ? null : SAHA.getThemeProgress(key);
+      const needText = (prog && prog.needLevel > 0)
+        ? `Seviye ${prog.requiredLevel} ile açılır`
+        : (prog ? prog.requiredScore + ' puanla açılır' : '');
+      return `
+        <div class="theme-option${active ? ' active' : ''}${unlocked ? '' : ' locked'}" data-theme-key="${key}">
+          <span class="to-ico">${th.icon}</span>
+          <div style="flex:1; min-width:0;">
+            <div class="to-name">${th.name}</div>
+            <div class="to-req">${unlocked ? (th.requiredScore === 0 ? 'Varsayılan' : '✓ Açık') : needText}</div>
+            ${prog ? `
+              <div class="to-progress"><div class="to-progress-fill" style="width:${prog.pct}%"></div></div>
+              <div class="to-req" style="font-size:9px;">${prog.pct}% ilerleme</div>
+            ` : ''}
+          </div>
+          ${active ? '<span class="to-check">✓</span>' : (unlocked ? '<span class="to-check" style="color:var(--pitch);">●</span>' : '<span class="to-lock">🔒</span>')}
+        </div>`;
+    }).join('');
+    opts.querySelectorAll('.theme-option').forEach(opt => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (opt.classList.contains('locked')) {
+          const key = opt.dataset.themeKey;
+          const prog = SAHA.getThemeProgress(key);
+          const msg = (prog.needLevel > 0)
+            ? 'Bu tema Seviye ' + prog.requiredLevel + ' ile açılır'
+            : 'Bu tema ' + SAHA.getThemeScore(key) + ' puanla açılır';
+          SAHA.showNotification(msg, 'error', 2500);
+          return;
+        }
+        const res = SAHA.setTheme(opt.dataset.themeKey);
+        if (res.ok) {
+          renderThemeWidget();
+          themeMenu.classList.remove('open');
+          renderInvitePanel();
+        }
+      });
+    });
+  }
+  themeToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    themeMenu.classList.toggle('open');
+  });
+  document.addEventListener('click', (e) => {
+    if (!themeWidget.contains(e.target)) themeMenu.classList.remove('open');
+  });
+
+  // ===== DAVET PANELİ =====
+  function renderInvitePanel() {
+    const info = SAHA.getInviteInfo();
+    const out = document.getElementById('inviteOut');
+    const stats = document.getElementById('inviteStats');
+    if (info.myCodes.length > 0) {
+      out.innerHTML = `<div>Davet kodun:</div><code>${info.myCodes[info.myCodes.length - 1]}</code><div style="margin-top:6px; font-size:11px;">${info.usedCount} arkadaşın kodunla katıldı</div>`;
+    } else {
+      out.innerHTML = '<div style="margin-top:6px;">Kod oluştur, arkadaşlarınla paylaş!</div>';
+    }
+    stats.innerHTML = `<span>🎁 Bonus: <b>+${info.bonusEarned || 0}p</b> (${info.bonusCount || 0} davet)</span>`;
+  }
+  document.getElementById('generateInviteBtn').addEventListener('click', () => {
+    const res = SAHA.generateInviteCode();
+    if (!res.ok) { SAHA.showNotification(res.msg, 'error'); return; }
+    renderInvitePanel();
+    SAHA.showNotification('Davet kodun oluşturuldu: ' + res.code, 'success');
+  });
+  document.getElementById('acceptInviteBtn').addEventListener('click', () => {
+    const input = document.getElementById('inviteCodeInput');
+    const code = input.value.trim();
+    if (!code) { SAHA.showNotification('Davet kodu girmelisin', 'error'); return; }
+    const res = SAHA.acceptInvite(code);
+    if (!res.ok) { SAHA.showNotification(res.msg, 'error'); return; }
+    input.value = '';
+    SAHA.showNotification(res.msg, 'success', 3000);
+    renderInvitePanel();
+    showUserDashboard();
+  });
+
+  // ===== TAKIM PANELİ =====
+  function renderTeamPanel() {
+    const box = document.getElementById('teamBox');
+    const title = document.getElementById('teamPanelTitle');
+    const user = SAHA.getLocalUser();
+    const myTeam = SAHA.getMyTeam();
+    if (title) title.textContent = myTeam ? '⚽ Takımım' : '⚽ Takım Kur';
+    if (myTeam) {
+      const score = SAHA.getTeamScore(myTeam);
+      const members = myTeam.members.map(m =>
+        `<span class="team-member${m.id === myTeam.ownerId ? ' owner' : ''}">${m.id === myTeam.ownerId ? '👑 ' : ''}${m.username}</span>`
+      ).join('');
+      box.innerHTML = `
+        <div class="team-box">
+          <div class="team-row">
+            <span class="tname">⚽ ${myTeam.name}</span>
+            <span class="team-score">${score}p</span>
+          </div>
+          <div class="team-members">${members}</div>
+          <div class="team-actions">
+            <button class="invite-btn lr-cta" style="width:100%;" id="leaveTeamBtn">🚪 Takımdan Ayrıl</button>
+          </div>
+        </div>`;
+      document.getElementById('leaveTeamBtn').addEventListener('click', () => {
+        const res = SAHA.leaveTeam();
+        SAHA.showNotification(res.msg, res.ok ? 'success' : 'error');
+        renderTeamPanel();
+      });
+    } else {
+      box.innerHTML = `
+        <p style="color:var(--grey); font-size:12.5px; margin:0 0 12px;">Arkadaşlarınla takım kur, takım sıralamasında yarış! Takımını kur veya takım adıyla katıl.</p>
+        <div class="team-input-row">
+          <input id="teamNameInput" placeholder="Takım adı (2-20)" maxlength="20" autocomplete="off">
+        </div>
+        <div class="team-actions">
+          <button class="invite-btn sp-cta" style="width:100%;" id="createTeamBtn">⚽ Takım Kur</button>
+        </div>
+        <div class="team-input-row" style="margin-top:8px;">
+          <input id="teamJoinInput" placeholder="Katıl: takım adı veya ID" maxlength="24" autocomplete="off">
+        </div>
+        <div class="team-actions">
+          <button class="invite-btn sp-cta" style="width:100%;" id="joinTeamBtn">🤝 Takıma Katıl</button>
+        </div>
+        <div style="margin-top:10px; font-size:11px; color:var(--grey); font-family:'JetBrains Mono',monospace;">
+          <a href="liderlik.html" style="color:var(--pitch);">Takım sıralamasını gör →</a>
+        </div>`;
+      document.getElementById('createTeamBtn').addEventListener('click', () => {
+        const name = document.getElementById('teamNameInput').value.trim();
+        const res = SAHA.createTeam(name);
+        SAHA.showNotification(res.msg, res.ok ? 'success' : 'error');
+        renderTeamPanel();
+      });
+      document.getElementById('joinTeamBtn').addEventListener('click', () => {
+        const q = document.getElementById('teamJoinInput').value.trim();
+        const res = SAHA.joinTeam(q);
+        SAHA.showNotification(res.msg, res.ok ? 'success' : 'error');
+        renderTeamPanel();
+      });
+    }
+  }
+  loginBtn.addEventListener('click', async () => {
+    const username = usernameInput.value.trim();
+    if (username.length < 2 || username.length > 20) {
+      loginError.textContent = 'Kullanıcı adı 2-20 karakter arası olmalıdır.';
+      return;
+    }
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Giriş yapılıyor...';
+    try {
+      const user = await SAHA.login(username);
+      loginError.textContent = '';
+      showUserDashboard();
+    } catch (e) {
+      loginError.textContent = e.message || 'Giriş yapılamadı.';
+    }
+    loginBtn.disabled = false;
+    loginBtn.textContent = 'GİRİŞ YAP';
+  });
+  usernameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loginBtn.click();
+  });
+  skipLogin.addEventListener('click', () => {
+    const tempName = 'Misafir_' + Math.floor(Math.random() * 10000);
+    SAHA.login(tempName).then(() => showUserDashboard()).catch(() => {
+      const localUser = { id: Date.now(), username: tempName, avatar: 'default' };
+      SAHA.setLocalUser(localUser);
+      showUserDashboard();
+    });
+  });
+logoutBtn.addEventListener('click', () => {
+    if (confirm('Çıkış yap?')) {
+      SAHA.logout();
+      showUserDashboard();
+    }
+  });
+
+  // ===== SITE CONFIG (admin panelinden yönetilen başlık, duyuru, banner) =====
+  async function loadSiteConfig() {
+    try {
+      const res = await fetch('/api/site-config');
+      if (!res.ok) return;
+      const cfg = await res.json();
+
+      // Başlık ve alt başlık
+      if (cfg.siteTitle && cfg.siteTitle !== 'SAHA') {
+        sahaTitle.innerHTML = cfg.siteTitle.replace(/SAHA/gi, 'SA<span>HA</span>');
+        document.title = cfg.siteTitle + ' — Günlük Futbol Bulmacaları';
+      }
+      if (cfg.siteSubtitle) {
+        sahaSub.textContent = cfg.siteSubtitle;
+      }
+
+      // Banner'lar
+      const strip = document.getElementById('bannerStrip');
+      const banners = cfg.banners || [];
+      if (banners.length) {
+        const icons = { info: 'ℹ️', success: '✅', warn: '⚠️' };
+        strip.innerHTML = banners.map(b => `
+          <div class="banner-item ${b.type || 'info'}">
+            <span class="banner-ico">${icons[b.type] || 'ℹ️'}</span>
+            <span>${b.text}</span>
+          </div>
+        `).join('');
+      }
+    } catch (e) { /* sessiz: sunucu yoksa varsayılan görünüm */ }
+  }
+
+  SAHA.applyTheme();
+  showUserDashboard();
+  loadSiteConfig();
+</script>
+</body>
+</html>

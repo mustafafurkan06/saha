@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IZGARA 9 — Kesişen Kriterlere Göre Futbolcu Bul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{ 0%,100%{ transform:translateX(-56%) rotate(-3deg);} 50%{ transform:translateX(-44%) rotate(3deg);} }
+  @media (prefers-reduced-motion: reduce){ .floodlight{ animation:none; } }
+
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; max-width:480px; text-align:center; }
+
+  .grid-select{ width:100%; max-width:820px; z-index:1; margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .grid-card{ background:var(--navy-2); border:1px solid var(--line); border-radius:10px; padding:18px 20px; cursor:pointer; text-align:left; transition: transform .15s, border-color .15s; }
+  .grid-card:hover{ border-color:var(--pitch); transform:translateY(-2px); }
+  .grid-card .gc-eyebrow{ font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.1em; color:var(--amber); text-transform:uppercase; margin-bottom:6px; }
+  .grid-card h3{ font-family:'Oswald',sans-serif; font-size:19px; margin:0 0 8px; font-weight:600; }
+  .gc-mini{ display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin-top:4px; }
+  .gc-mini div{ background:rgba(63,163,77,0.08); border:1px solid var(--line); border-radius:4px; font-size:9.5px; color:var(--grey); padding:5px 3px; text-align:center; font-family:'JetBrains Mono',monospace; line-height:1.2; }
+  
+  .refresh-wrap { width: 100%; max-width: 820px; z-index: 1; display: flex; justify-content: flex-end; margin-top: 10px; }
+  .refresh-btn { background: transparent; border: 1px solid var(--amber); color: var(--amber); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.05em; padding: 6px 12px; border-radius: 6px; cursor: pointer; text-transform: uppercase; transition: all .15s; }
+  .refresh-btn:hover { background: rgba(244,185,66,0.1); }
+
+  #gameScreen{ display:none; width:100%; max-width:520px; z-index:1; flex-direction:column; align-items:center; }
+  .game-header{ text-align:center; margin-top:10px; }
+  .game-header .gh-title{ font-family:'Oswald',sans-serif; font-size:22px; font-weight:600; }
+
+  .statline{ display:flex; gap:18px; margin:14px 0; z-index:1; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--grey); }
+  .statline b{ color:var(--chalk); }
+
+  .board{ display:grid; grid-template-columns: 82px repeat(3, 1fr); grid-template-rows: 70px repeat(3, 84px); gap:5px; width:100%; }
+  .hcell{ display:flex; align-items:center; justify-content:center; text-align:center; font-family:'Oswald',sans-serif; font-size:11.5px; font-weight:600; color:var(--amber); padding:4px; line-height:1.15; background:rgba(244,185,66,0.08); border:1px solid rgba(244,185,66,0.25); border-radius:6px; }
+  .corner{ background:transparent; border:none; }
+  .cell{ background:var(--navy-2); border:1px solid var(--line); border-radius:6px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:3px; cursor:pointer; padding:6px; text-align:center; transition: all .15s; }
+  .cell:hover{ border-color:var(--pitch); }
+  .cell.selected{ border-color:var(--amber); box-shadow: 0 0 0 2px rgba(244,185,66,0.3); }
+  .cell.filled{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border-color:var(--pitch); cursor:default; }
+  .cell.filled:hover{ border-color:var(--pitch); }
+  .cell .cname{ font-family:'Inter',sans-serif; font-weight:600; font-size:11.5px; color:#08160b; line-height:1.15; }
+  .cell .plus{ font-size:20px; color:var(--grey); }
+
+  .selected-hint{ z-index:1; margin-top:16px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber); min-height:16px; text-align:center; }
+
+  .search-wrap{ position:relative; width:100%; max-width:420px; z-index:5; margin-top:10px; }
+  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput:focus{ border-color:var(--pitch); }
+  input#guessInput:disabled{ opacity:0.5; }
+  input#guessInput::placeholder{ color:var(--grey); }
+  .suggestions{ position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; overflow:hidden; max-height:220px; overflow-y:auto; display:none; box-shadow:0 12px 30px rgba(0,0,0,0.4); }
+  .suggestions div{ padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid var(--line); }
+  .suggestions div:last-child{ border-bottom:none; }
+  .suggestions div:hover, .suggestions div.active{ background:rgba(63,163,77,0.15); }
+
+  .shake{ animation: shake .35s; }
+  @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+
+  .status{ z-index:1; margin-top:16px; text-align:center; font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:0.02em; min-height:26px; }
+  .status.win{ color:var(--pitch); }
+
+  .controls{ z-index:1; margin-top:16px; display:flex; gap:10px; }
+  button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; padding:9px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  button.mode-btn:hover{ border-color:var(--pitch); color:var(--pitch); }
+  button.mode-btn.danger:hover{ border-color:var(--red); color:#f0a08f; }
+
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+
+  @media (max-width:480px){
+    .board{ grid-template-columns: 62px repeat(3, 1fr); grid-template-rows: 56px repeat(3, 78px); }
+    .hcell{ font-size:10px; }
+    .cell .cname{ font-size:10px; }
+  }
+
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+</style>
+</head>
+<body>
+
+<div class="floodlight"></div>
+
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Kesişim Bulmacası</div>
+  <h1>IZGARA <span>9</span></h1>
+  <div class="sub">Satır ve sütunun kesiştiği kutuya, her iki kriteri de sağlayan bir futbolcu yaz. Her yenilemede binlerce farklı kombinasyon!</div>
+</header>
+
+<div class="refresh-wrap" id="refreshWrap">
+  <button class="refresh-btn" onclick="generateRandomGrids()">🔄 Yeni Kombinasyonlar Üret</button>
+</div>
+<div class="grid-select" id="gridSelect"></div>
+
+<div id="gameScreen">
+  <div class="game-header">
+    <div class="gh-title" id="ghTitle"></div>
+  </div>
+
+  <div class="statline">
+    <div>Bulunan: <b id="foundCount">0</b>/9</div>
+    <div>Yanlış: <b id="wrongCount">0</b></div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="selected-hint" id="selectedHint">Başlamak için bir kutuya dokun</div>
+
+  <div class="search-wrap">
+    <input id="guessInput" type="text" placeholder="Bir futbolcu adı yaz..." autocomplete="off" disabled>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="controls">
+    <button class="mode-btn" id="backBtn">← Izgara Seç</button>
+    <button class="mode-btn danger" id="giveUpBtn">Pes Et</button>
+  </div>
+</div>
+
+<footer>Kariyer geçmişleri ve başarılar yaklaşıktır · Birden fazla doğru cevap kabul edilir</footer>
+
+<script>
+// Dinamik Veritabanı
+const PLAYERS_DB = [
+  {name:"Cristiano Ronaldo", traits:["Real Madrid", "Manchester United", "Juventus", "Portekiz", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Lionel Messi", traits:["Barcelona", "Paris Saint-Germain", "Arjantin", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Zinedine Zidane", traits:["Juventus", "Real Madrid", "Fransa", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ronaldinho", traits:["Paris Saint-Germain", "Barcelona", "AC Milan", "Brezilya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ronaldo Nazário", traits:["Barcelona", "Inter", "Real Madrid", "AC Milan", "Brezilya", "Dünya Kupası Kazandı"]},
+  {name:"Thierry Henry", traits:["Juventus", "Arsenal", "Barcelona", "Fransa", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Kylian Mbappé", traits:["Paris Saint-Germain", "Real Madrid", "Fransa", "Dünya Kupası Kazandı"]},
+  {name:"Neymar Jr", traits:["Barcelona", "Paris Saint-Germain", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Luka Modrić", traits:["Tottenham Hotspur", "Real Madrid", "Hırvatistan", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Kevin De Bruyne", traits:["Chelsea", "Manchester City", "Belçika", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Andrés Iniesta", traits:["Barcelona", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Xavi Hernández", traits:["Barcelona", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Sergio Ramos", traits:["Real Madrid", "Paris Saint-Germain", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Gerard Piqué", traits:["Manchester United", "Barcelona", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Karim Benzema", traits:["Real Madrid", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Robert Lewandowski", traits:["Bayern Münih", "Barcelona", "Polonya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Manuel Neuer", traits:["Bayern Münih", "Almanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Thomas Müller", traits:["Bayern Münih", "Almanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Toni Kroos", traits:["Bayern Münih", "Real Madrid", "Almanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Gareth Bale", traits:["Tottenham Hotspur", "Real Madrid", "Galler", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Angel Di Maria", traits:["Real Madrid", "Manchester United", "Paris Saint-Germain", "Juventus", "Arjantin", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Zlatan Ibrahimović", traits:["Ajax", "Juventus", "Inter", "Barcelona", "AC Milan", "Paris Saint-Germain", "Manchester United", "İsveç"]},
+  {name:"Luis Suárez", traits:["Ajax", "Liverpool", "Barcelona", "Atletico Madrid", "Uruguay", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Erling Haaland", traits:["Manchester City", "Norveç", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Jude Bellingham", traits:["Real Madrid", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Vinícius Júnior", traits:["Real Madrid", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Alisson Becker", traits:["Liverpool", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Virgil van Dijk", traits:["Liverpool", "Hollanda", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Mohamed Salah", traits:["Chelsea", "AS Roma", "Liverpool", "Mısır", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Eden Hazard", traits:["Chelsea", "Real Madrid", "Belçika", "Şampiyonlar Ligi Kazandı"]},
+  {name:"N'Golo Kanté", traits:["Chelsea", "Fransa", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Paul Pogba", traits:["Manchester United", "Juventus", "Fransa", "Dünya Kupası Kazandı"]},
+  {name:"Antoine Griezmann", traits:["Atletico Madrid", "Barcelona", "Fransa", "Dünya Kupası Kazandı"]},
+  {name:"Romelu Lukaku", traits:["Chelsea", "Manchester United", "Inter", "AS Roma", "Belçika"]},
+  {name:"Thiago Silva", traits:["AC Milan", "Paris Saint-Germain", "Chelsea", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Dani Alves", traits:["Barcelona", "Juventus", "Paris Saint-Germain", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Marcelo", traits:["Real Madrid", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Casemiro", traits:["Real Madrid", "Manchester United", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Kaká", traits:["AC Milan", "Real Madrid", "Brezilya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Andrea Pirlo", traits:["Inter", "AC Milan", "Juventus", "İtalya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Paolo Maldini", traits:["AC Milan", "İtalya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Gianluigi Buffon", traits:["Juventus", "Paris Saint-Germain", "İtalya", "Dünya Kupası Kazandı"]},
+  {name:"Iker Casillas", traits:["Real Madrid", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Xabi Alonso", traits:["Liverpool", "Real Madrid", "Bayern Münih", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Cesc Fàbregas", traits:["Arsenal", "Barcelona", "Chelsea", "İspanya", "Dünya Kupası Kazandı"]},
+  {name:"Fernando Torres", traits:["Atletico Madrid", "Liverpool", "Chelsea", "AC Milan", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"David Villa", traits:["Barcelona", "Atletico Madrid", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Sergio Agüero", traits:["Atletico Madrid", "Manchester City", "Barcelona", "Arjantin"]},
+  {name:"Gonzalo Higuaín", traits:["Real Madrid", "Napoli", "Juventus", "AC Milan", "Chelsea", "Arjantin"]},
+  {name:"Paulo Dybala", traits:["Juventus", "AS Roma", "Arjantin", "Dünya Kupası Kazandı"]},
+  {name:"Julián Álvarez", traits:["Manchester City", "Atletico Madrid", "Arjantin", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Lautaro Martínez", traits:["Inter", "Arjantin", "Dünya Kupası Kazandı"]},
+  {name:"Ederson", traits:["Manchester City", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Bernardo Silva", traits:["AS Monaco", "Manchester City", "Portekiz", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Rúben Dias", traits:["Manchester City", "Portekiz", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Bruno Fernandes", traits:["Manchester United", "Portekiz"]},
+  {name:"Harry Kane", traits:["Tottenham Hotspur", "Bayern Münih", "İngiltere"]},
+  {name:"Wayne Rooney", traits:["Everton", "Manchester United", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Steven Gerrard", traits:["Liverpool", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Frank Lampard", traits:["Chelsea", "Manchester City", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"John Terry", traits:["Chelsea", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Rio Ferdinand", traits:["Manchester United", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ashley Cole", traits:["Arsenal", "Chelsea", "AS Roma", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"David Beckham", traits:["Manchester United", "Real Madrid", "AC Milan", "Paris Saint-Germain", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Michael Owen", traits:["Liverpool", "Real Madrid", "Manchester United", "İngiltere"]},
+  {name:"Arjen Robben", traits:["Chelsea", "Real Madrid", "Bayern Münih", "Hollanda", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Robin van Persie", traits:["Arsenal", "Manchester United", "Hollanda"]},
+  {name:"Wesley Sneijder", traits:["Ajax", "Real Madrid", "Inter", "Hollanda", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Clarence Seedorf", traits:["Ajax", "Real Madrid", "Inter", "AC Milan", "Hollanda", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Edwin van der Sar", traits:["Ajax", "Juventus", "Manchester United", "Hollanda", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ruud van Nistelrooy", traits:["Manchester United", "Real Madrid", "Hollanda"]},
+  {name:"Frenkie de Jong", traits:["Ajax", "Barcelona", "Hollanda"]},
+  {name:"Matthijs de Ligt", traits:["Ajax", "Juventus", "Bayern Münih", "Manchester United", "Hollanda"]},
+  {name:"Achraf Hakimi", traits:["Real Madrid", "Inter", "Paris Saint-Germain", "Fas", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Sadio Mané", traits:["Liverpool", "Bayern Münih", "Senegal", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Riyad Mahrez", traits:["Leicester City", "Manchester City", "Cezayir", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Pierre-Emerick Aubameyang", traits:["AC Milan", "Borussia Dortmund", "Arsenal", "Barcelona", "Chelsea", "Marseille", "Gabon"]},
+  {name:"Didier Drogba", traits:["Chelsea", "Galatasaray", "Fildişi Sahili", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Yaya Touré", traits:["Barcelona", "Manchester City", "Fildişi Sahili", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Samuel Eto'o", traits:["Real Madrid", "Barcelona", "Inter", "Chelsea", "Everton", "Kamerun", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Marquinhos", traits:["AS Roma", "Paris Saint-Germain", "Brezilya"]},
+  {name:"Alphonso Davies", traits:["Bayern Münih", "Kanada", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Rodrygo", traits:["Real Madrid", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Federico Valverde", traits:["Real Madrid", "Uruguay", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Eduardo Camavinga", traits:["Real Madrid", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Aurélien Tchouaméni", traits:["Real Madrid", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Pedri", traits:["Barcelona", "İspanya"]},
+  {name:"Gavi", traits:["Barcelona", "İspanya"]},
+  {name:"Lamine Yamal", traits:["Barcelona", "İspanya"]},
+  {name:"Bukayo Saka", traits:["Arsenal", "İngiltere"]},
+  {name:"Declan Rice", traits:["West Ham United", "Arsenal", "İngiltere"]},
+  {name:"Martin Ødegaard", traits:["Real Madrid", "Arsenal", "Norveç"]},
+  {name:"William Saliba", traits:["Arsenal", "Fransa"]},
+  {name:"Phil Foden", traits:["Manchester City", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Rodri", traits:["Atletico Madrid", "Manchester City", "İspanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Cole Palmer", traits:["Manchester City", "Chelsea", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Enzo Fernández", traits:["Benfica", "Chelsea", "Arjantin", "Dünya Kupası Kazandı"]},
+  {name:"Alexis Mac Allister", traits:["Brighton", "Liverpool", "Arjantin", "Dünya Kupası Kazandı"]},
+  {name:"Dominik Szoboszlai", traits:["RB Leipzig", "Liverpool", "Macaristan"]},
+  {name:"Jamal Musiala", traits:["Bayern Münih", "Almanya"]},
+  {name:"Florian Wirtz", traits:["Bayer Leverkusen", "Almanya"]},
+  {name:"Victor Osimhen", traits:["Lille", "Napoli", "Galatasaray", "Nijerya"]},
+  {name:"Khvicha Kvaratskhelia", traits:["Napoli", "Gürcistan"]},
+  {name:"Rafael Leão", traits:["Lille", "AC Milan", "Portekiz"]},
+  {name:"Theo Hernández", traits:["Atletico Madrid", "Real Madrid", "AC Milan", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Nicolò Barella", traits:["Inter", "İtalya"]},
+  {name:"Alessandro Bastoni", traits:["Inter", "İtalya"]},
+  {name:"Federico Dimarco", traits:["Inter", "İtalya"]},
+  {name:"Hakan Çalhanoğlu", traits:["Bayer Leverkusen", "AC Milan", "Inter", "Türkiye"]},
+  {name:"Arda Güler", traits:["Fenerbahçe", "Real Madrid", "Türkiye", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Kenan Yıldız", traits:["Juventus", "Türkiye"]},
+  {name:"Ousmane Dembélé", traits:["Borussia Dortmund", "Barcelona", "Paris Saint-Germain", "Fransa", "Dünya Kupası Kazandı"]},
+  {name:"Raphinha", traits:["Leeds United", "Barcelona", "Brezilya"]},
+  {name:"João Félix", traits:["Benfica", "Atletico Madrid", "Chelsea", "Barcelona", "Portekiz"]},
+  {name:"João Cancelo", traits:["Valencia", "Inter", "Juventus", "Manchester City", "Bayern Münih", "Barcelona", "Portekiz"]},
+  {name:"Leroy Sané", traits:["Schalke 04", "Manchester City", "Bayern Münih", "Almanya"]},
+  {name:"Serge Gnabry", traits:["Arsenal", "Bayern Münih", "Almanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Kingsley Coman", traits:["Paris Saint-Germain", "Juventus", "Bayern Münih", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Dayot Upamecano", traits:["RB Leipzig", "Bayern Münih", "Fransa"]},
+  {name:"Kim Min-jae", traits:["Fenerbahçe", "Napoli", "Bayern Münih", "Güney Kore"]},
+  {name:"İlkay Gündoğan", traits:["Borussia Dortmund", "Manchester City", "Barcelona", "Almanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Marco Reus", traits:["Borussia Dortmund", "Almanya"]},
+  {name:"Mats Hummels", traits:["Bayern Münih", "Borussia Dortmund", "AS Roma", "Almanya", "Dünya Kupası Kazandı"]},
+  {name:"Jérôme Boateng", traits:["Manchester City", "Bayern Münih", "Lyon", "Almanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Bastian Schweinsteiger", traits:["Bayern Münih", "Manchester United", "Almanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Philipp Lahm", traits:["Bayern Münih", "Almanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Mario Götze", traits:["Borussia Dortmund", "Bayern Münih", "PSV", "Eintracht Frankfurt", "Almanya", "Dünya Kupası Kazandı"]},
+  {name:"Mesut Özil", traits:["Schalke 04", "Werder Bremen", "Real Madrid", "Arsenal", "Fenerbahçe", "Almanya", "Dünya Kupası Kazandı"]},
+  {name:"Sami Khedira", traits:["VfB Stuttgart", "Real Madrid", "Juventus", "Almanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Álvaro Morata", traits:["Real Madrid", "Juventus", "Chelsea", "Atletico Madrid", "AC Milan", "İspanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Thibaut Courtois", traits:["Genk", "Atletico Madrid", "Chelsea", "Real Madrid", "Belçika", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Jan Oblak", traits:["Benfica", "Atletico Madrid", "Slovenya"]},
+  {name:"Marc-André ter Stegen", traits:["Borussia Mönchengladbach", "Barcelona", "Almanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Emiliano Martínez", traits:["Arsenal", "Aston Villa", "Arjantin", "Dünya Kupası Kazandı"]},
+  {name:"Hugo Lloris", traits:["Lyon", "Tottenham Hotspur", "LAFC", "Fransa", "Dünya Kupası Kazandı"]},
+  {name:"Raphaël Varane", traits:["Lens", "Real Madrid", "Manchester United", "Fransa", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Pepe", traits:["Porto", "Real Madrid", "Beşiktaş", "Portekiz", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Fábio Cannavaro", traits:["Parma", "Inter", "Juventus", "Real Madrid", "İtalya", "Dünya Kupası Kazandı"]},
+  {name:"Alessandro Del Piero", traits:["Juventus", "İtalya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Francesco Totti", traits:["AS Roma", "İtalya", "Dünya Kupası Kazandı"]},
+  {name:"Daniele De Rossi", traits:["AS Roma", "Boca Juniors", "İtalya", "Dünya Kupası Kazandı"]},
+  {name:"Giorgio Chiellini", traits:["Fiorentina", "Juventus", "LAFC", "İtalya"]},
+  {name:"Leonardo Bonucci", traits:["Inter", "Bari", "Juventus", "AC Milan", "Fenerbahçe", "İtalya"]},
+  {name:"Gennaro Gattuso", traits:["Rangers", "AC Milan", "İtalya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Clarence Seedorf", traits:["Ajax", "Real Madrid", "Inter", "AC Milan", "Hollanda", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Cafu", traits:["Zaragoza", "AS Roma", "AC Milan", "Brezilya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Roberto Carlos", traits:["Inter", "Real Madrid", "Fenerbahçe", "Brezilya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Rivaldo", traits:["Deportivo", "Barcelona", "AC Milan", "Olympiakos", "Brezilya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Romário", traits:["PSV", "Barcelona", "Valencia", "Brezilya", "Dünya Kupası Kazandı"]},
+  {name:"Bebeto", traits:["Deportivo", "Sevilla", "Brezilya", "Dünya Kupası Kazandı"]},
+  {name:"Gabriel Batistuta", traits:["River Plate", "Boca Juniors", "Fiorentina", "AS Roma", "Inter", "Arjantin"]},
+  {name:"Hernán Crespo", traits:["River Plate", "Parma", "Lazio", "Inter", "Chelsea", "AC Milan", "Arjantin"]},
+  {name:"Juan Román Riquelme", traits:["Boca Juniors", "Barcelona", "Villarreal", "Arjantin"]},
+  {name:"Javier Zanetti", traits:["Banfield", "Inter", "Arjantin", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Esteban Cambiasso", traits:["Independiente", "River Plate", "Real Madrid", "Inter", "Leicester City", "Arjantin", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Diego Milito", traits:["Racing Club", "Genoa", "Zaragoza", "Inter", "Arjantin", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Carlos Tevez", traits:["Boca Juniors", "Corinthians", "West Ham United", "Manchester United", "Manchester City", "Juventus", "Arjantin", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Sergio Busquets", traits:["Barcelona", "Inter Miami", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Jordi Alba", traits:["Valencia", "Barcelona", "Inter Miami", "İspanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Carles Puyol", traits:["Barcelona", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Víctor Valdés", traits:["Barcelona", "Manchester United", "Standard Liège", "Middlesbrough", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"David de Gea", traits:["Atletico Madrid", "Manchester United", "Fiorentina", "İspanya"]},
+  {name:"César Azpilicueta", traits:["Osasuna", "Marseille", "Chelsea", "Atletico Madrid", "İspanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"David Silva", traits:["Valencia", "Manchester City", "Real Sociedad", "İspanya", "Dünya Kupası Kazandı"]},
+  {name:"Juan Mata", traits:["Valencia", "Chelsea", "Manchester United", "Galatasaray", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Jabi Alonso", traits:["Real Sociedad", "Liverpool", "Real Madrid", "Bayern Münih", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Cesc Fàbregas", traits:["Arsenal", "Barcelona", "Chelsea", "AS Monaco", "Como", "İspanya", "Dünya Kupası Kazandı"]},
+  {name:"Raheem Sterling", traits:["Liverpool", "Manchester City", "Chelsea", "Arsenal", "İngiltere"]},
+  {name:"Jack Grealish", traits:["Aston Villa", "Manchester City", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Mason Mount", traits:["Chelsea", "Manchester United", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Marcus Rashford", traits:["Manchester United", "İngiltere"]},
+  {name:"Jadon Sancho", traits:["Borussia Dortmund", "Manchester United", "Chelsea", "İngiltere"]},
+  {name:"Kyle Walker", traits:["Tottenham Hotspur", "Aston Villa", "Manchester City", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"John Stones", traits:["Everton", "Manchester City", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Jordan Henderson", traits:["Sunderland", "Liverpool", "Al-Ettifaq", "Ajax", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"James Milner", traits:["Leeds United", "Newcastle United", "Aston Villa", "Manchester City", "Liverpool", "Brighton", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Gareth Barry", traits:["Aston Villa", "Manchester City", "Everton", "West Bromwich Albion", "İngiltere"]},
+  {name:"Frank Lampard", traits:["West Ham United", "Chelsea", "Manchester City", "New York City FC", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Steven Gerrard", traits:["Liverpool", "LA Galaxy", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Paul Scholes", traits:["Manchester United", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ryan Giggs", traits:["Manchester United", "Galler", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Roy Keane", traits:["Nottingham Forest", "Manchester United", "Celtic", "İrlanda", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Patrick Vieira", traits:["Cannes", "AC Milan", "Arsenal", "Juventus", "Inter", "Manchester City", "Fransa", "Dünya Kupası Kazandı"]},
+  {name:"Thierry Henry", traits:["AS Monaco", "Juventus", "Arsenal", "Barcelona", "New York Red Bulls", "Fransa", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Robert Pires", traits:["Metz", "Marseille", "Arsenal", "Villarreal", "Aston Villa", "Fransa", "Dünya Kupası Kazandı"]},
+  {name:"Freddie Ljungberg", traits:["Halmstads BK", "Arsenal", "West Ham United", "Seattle Sounders", "Chicago Fire", "Celtic", "Shimizu S-Pulse", "İsveç"]},
+  {name:"Dennis Bergkamp", traits:["Ajax", "Inter", "Arsenal", "Hollanda"]},
+  {name:"Ian Wright", traits:["Crystal Palace", "Arsenal", "West Ham United", "Nottingham Forest", "Celtic", "Burnley", "İngiltere"]},
+  {name:"Tony Adams", traits:["Arsenal", "İngiltere"]},
+  {name:"David Seaman", traits:["Leeds United", "Peterborough United", "Birmingham City", "QPR", "Arsenal", "Manchester City", "İngiltere"]},
+  {name:"Peter Schmeichel", traits:["Hvidovre", "Brøndby", "Manchester United", "Sporting CP", "Aston Villa", "Manchester City", "Danimarka", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Nemanja Vidić", traits:["Spartak Moscow", "Manchester United", "Inter", "Sırbistan", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Rio Ferdinand", traits:["West Ham United", "Leeds United", "Manchester United", "QPR", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Gary Neville", traits:["Manchester United", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Patrice Evra", traits:["Monza", "Nice", "AS Monaco", "Manchester United", "Juventus", "Marseille", "West Ham United", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ashley Cole", traits:["Arsenal", "Crystal Palace", "Chelsea", "AS Roma", "LA Galaxy", "Derby County", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Petr Čech", traits:["Chmel Blšany", "Sparta Prague", "Rennes", "Chelsea", "Arsenal", "Çekya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"John Terry", traits:["Chelsea", "Nottingham Forest", "Aston Villa", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ricardo Carvalho", traits:["Porto", "Chelsea", "Real Madrid", "AS Monaco", "Shanghai SIPG", "Portekiz", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Michael Essien", traits:["Bastia", "Lyon", "Chelsea", "Real Madrid", "AC Milan", "Panathinaikos", "Persib Bandung", "Sabail", "Gana", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Claude Makélélé", traits:["Nantes", "Marseille", "Celta Vigo", "Real Madrid", "Chelsea", "Paris Saint-Germain", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Didier Drogba", traits:["Le Mans", "Guingamp", "Marseille", "Chelsea", "Shanghai Shenhua", "Galatasaray", "Montreal Impact", "Phoenix Rising", "Fildişi Sahili", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Nicolas Anelka", traits:["Paris Saint-Germain", "Arsenal", "Real Madrid", "Liverpool", "Manchester City", "Fenerbahçe", "Bolton Wanderers", "Chelsea", "Shanghai Shenhua", "Juventus", "West Bromwich Albion", "Mumbai City", "Fransa", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Branislav Ivanović", traits:["Srem", "OFK Beograd", "Lokomotiv Moscow", "Chelsea", "Zenit", "West Bromwich Albion", "Sırbistan", "Şampiyonlar Ligi Kazandı"]},
+  {name:"César Azpilicueta", traits:["Osasuna", "Marseille", "Chelsea", "Atletico Madrid", "İspanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"David Luiz", traits:["Vitória", "Benfica", "Chelsea", "Paris Saint-Germain", "Arsenal", "Flamengo", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Gary Cahill", traits:["Aston Villa", "Burnley", "Sheffield United", "Bolton Wanderers", "Chelsea", "Crystal Palace", "Bournemouth", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Willian", traits:["Corinthians", "Shakhtar Donetsk", "Anzhi Makhachkala", "Chelsea", "Arsenal", "Fulham", "Brezilya"]},
+  {name:"Oscar", traits:["São Paulo", "Internacional", "Chelsea", "Shanghai Port", "Brezilya"]},
+  {name:"Ramires", traits:["Joinville", "Cruzeiro", "Benfica", "Chelsea", "Jiangsu Suning", "Palmeiras", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Juan Mata", traits:["Real Madrid Castilla", "Valencia", "Chelsea", "Manchester United", "Galatasaray", "Vissel Kobe", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Fernando Torres", traits:["Atletico Madrid", "Liverpool", "Chelsea", "AC Milan", "Sagan Tosu", "İspanya", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"N'Golo Kanté", traits:["Boulogne", "Caen", "Leicester City", "Chelsea", "Al-Ittihad", "Fransa", "Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Eden Hazard", traits:["Lille", "Chelsea", "Real Madrid", "Belçika", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Diego Costa", traits:["Penafiel", "Braga", "Celta Vigo", "Albacete", "Valladolid", "Atletico Madrid", "Rayo Vallecano", "Chelsea", "Atletico Mineiro", "Wolverhampton Wanderers", "Botafogo", "Grêmio", "İspanya"]},
+  {name:"Thibaut Courtois", traits:["Genk", "Atletico Madrid", "Chelsea", "Real Madrid", "Belçika", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Edouard Mendy", traits:["Cherbourg", "Marseille B", "Reims", "Rennes", "Chelsea", "Al-Ahli", "Senegal", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Thiago Silva", traits:["RS Futebol", "Juventude", "Porto B", "Dynamo Moscow", "Fluminense", "AC Milan", "Paris Saint-Germain", "Chelsea", "Brezilya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Antonio Rüdiger", traits:["VfB Stuttgart", "AS Roma", "Chelsea", "Real Madrid", "Almanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Jorginho", traits:["Hellas Verona", "Sambonifacese", "Napoli", "Chelsea", "Arsenal", "İtalya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Mason Mount", traits:["Vitesse", "Derby County", "Chelsea", "Manchester United", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Kai Havertz", traits:["Bayer Leverkusen", "Chelsea", "Arsenal", "Almanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Mateo Kovačić", traits:["Dinamo Zagreb", "Inter", "Real Madrid", "Chelsea", "Manchester City", "Hırvatistan", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Timo Werner", traits:["VfB Stuttgart", "RB Leipzig", "Chelsea", "Tottenham Hotspur", "Almanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Hakim Ziyech", traits:["Heerenveen", "Twente", "Ajax", "Chelsea", "Galatasaray", "Fas", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Christian Pulisic", traits:["Borussia Dortmund", "Chelsea", "AC Milan", "ABD", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Ben Chilwell", traits:["Leicester City", "Huddersfield Town", "Chelsea", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Reece James", traits:["Wigan Athletic", "Chelsea", "İngiltere", "Şampiyonlar Ligi Kazandı"]},
+  {name:"César Azpilicueta", traits:["Osasuna", "Marseille", "Chelsea", "Atletico Madrid", "İspanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Marcos Alonso", traits:["Real Madrid", "Bolton Wanderers", "Fiorentina", "Sunderland", "Chelsea", "Barcelona", "İspanya", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Andreas Christensen", traits:["Borussia Mönchengladbach", "Chelsea", "Barcelona", "Danimarka", "Şampiyonlar Ligi Kazandı"]},
+  {name:"Edouard Mendy", traits:["Cherbourg", "Marseille B", "Reims", "Rennes", "Chelsea", "Al-Ahli", "Senegal", "Şampiyonlar Ligi Kazandı"]}
+];
+
+// ===== EKSTRA OYUNCULARI YÜKLE (admin static panel -> localStorage 'izgara9_extra') =====
+// Admin panel "IZGARA 9" bölümünden eklenen oyuncular { name, traits:[...] }
+// PLAYERS_DB dizisine eklenir. localStorage erişilemezse sessizce yok sayılır.
+(function () {
+  try {
+    const extra = JSON.parse(localStorage.getItem('izgara9_extra') || '[]') || [];
+    for (const e of extra) {
+      if (!e || !e.name || !Array.isArray(e.traits) || !e.traits.length) continue;
+      const dup = PLAYERS_DB.some(p => norm(p.name) === norm(e.name));
+      if (dup) continue;
+      PLAYERS_DB.push({ name: e.name, traits: e.traits.slice() });
+    }
+    if (extra.length) console.log('[SAHA IZGARA9] ' + extra.length + ' ekstra oyuncu havuzuna eklendi.');
+  } catch (e) { /* localStorage erişilemezse yok say */ }
+})();
+
+const CATEGORY_POOLS = {
+  clubs: ["Real Madrid", "Barcelona", "Manchester United", "Bayern Münih", "Juventus", "Chelsea", "AC Milan", "Paris Saint-Germain", "Manchester City", "Liverpool", "Inter", "Arsenal", "Atletico Madrid"],
+  nations: ["Brezilya", "Arjantin", "Fransa", "Almanya", "İspanya", "İngiltere", "Portekiz", "İtalya", "Hollanda"],
+  achievements: ["Dünya Kupası Kazandı", "Şampiyonlar Ligi Kazandı"]
+};
+
+let currentGrid = null;
+let filled = new Array(9).fill(null);
+let usedNames = new Set();
+let selectedIdx = null;
+let wrongCount = 0;
+
+function norm(s){
+  return s.toLowerCase()
+    .replaceAll('ı','i').replaceAll('İ','i').replaceAll('ş','s').replaceAll('ğ','g')
+    .replaceAll('ü','u').replaceAll('ö','o').replaceAll('ç','c')
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .trim();
+}
+
+function getMatchingPlayers(cat1, cat2) {
+  return PLAYERS_DB.filter(p => p.traits.includes(cat1) && p.traits.includes(cat2)).map(p => p.name);
+}
+
+function shuffle(array) {
+  let currentIndex = array.length, randomIndex;
+  while (currentIndex != 0) {
+    randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
+    [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+  }
+  return array;
+}
+
+function generateValidGrid() {
+  const allCategories = [...CATEGORY_POOLS.clubs, ...CATEGORY_POOLS.nations, ...CATEGORY_POOLS.achievements];
+  let valid = false;
+  let rows = [], cols = [];
+  let cells = [];
+  let attempts = 0;
+  const maxAttempts = 1500;
+
+  while (!valid && attempts < maxAttempts) {
+    let shuffled = shuffle([...allCategories]);
+    
+    // Rastgele kategori türleri seçimi (örn: Satırlar Kulüp, Sütunlar Milliyet vb.)
+    // Basitlik ve çeşitlilik için tamamen rastgele 6 farklı kategori alıyoruz, ama birbirleriyle çakışmamasına dikkat edelim.
+    rows = shuffled.slice(0, 3);
+    cols = shuffled.slice(3, 6);
+    
+    valid = true;
+    cells = [];
+    
+    // Satır ve Sütun kategorileri aynı olamaz (örn: Row 1 = Real Madrid, Col 1 = Real Madrid) - Zaten slice ile farklı seçiyoruz.
+    // Ancak Row 1 = Brezilya, Row 2 = Fransa gibi olmalı.
+
+    for (let r = 0; r < 3; r++) {
+      let rowMatches = [];
+      for (let c = 0; c < 3; c++) {
+        const matches = getMatchingPlayers(rows[r], cols[c]);
+        if (matches.length === 0) {
+          valid = false;
+          break;
+        }
+        rowMatches.push(matches);
+      }
+      if (!valid) break;
+      cells.push(rowMatches);
+    }
+    attempts++;
+  }
+
+  if (valid) {
+    return { rows, cols, cells };
+  } else {
+    // Fallback safe grid
+    return {
+      rows: ['Real Madrid', 'Brezilya', 'Şampiyonlar Ligi Kazandı'],
+      cols: ['Barcelona', 'Manchester United', 'Juventus'],
+      cells: [
+        [getMatchingPlayers('Real Madrid','Barcelona'), getMatchingPlayers('Real Madrid','Manchester United'), getMatchingPlayers('Real Madrid','Juventus')],
+        [getMatchingPlayers('Brezilya','Barcelona'), getMatchingPlayers('Brezilya','Manchester United'), getMatchingPlayers('Brezilya','Juventus')],
+        [getMatchingPlayers('Şampiyonlar Ligi Kazandı','Barcelona'), getMatchingPlayers('Şampiyonlar Ligi Kazandı','Manchester United'), getMatchingPlayers('Şampiyonlar Ligi Kazandı','Juventus')]
+      ]
+    };
+  }
+}
+
+let generatedGrids = [];
+
+function generateRandomGrids() {
+    generatedGrids = [
+        { id: 'grid1', title: 'Zorlu Kesişimler', ...generateValidGrid() },
+        { id: 'grid2', title: 'Taktiksel Seçimler', ...generateValidGrid() },
+        { id: 'grid3', title: 'Efsanelerin Yolu', ...generateValidGrid() }
+    ];
+    buildGridSelect();
+}
+
+function buildGridSelect(){
+  const wrap = document.getElementById('gridSelect');
+  wrap.innerHTML = '';
+  generatedGrids.forEach((g, index) => {
+    const card = document.createElement('div');
+    card.className = 'grid-card';
+    card.innerHTML = `
+      <div class="gc-eyebrow">Izgara ${index + 1}</div>
+      <h3>${g.title}</h3>
+      <div class="gc-mini">
+        ${g.rows.map(r=>`<div>${r}</div>`).join('')}
+        ${g.cols.map(c=>`<div>${c}</div>`).join('')}
+      </div>
+    `;
+    card.addEventListener('click', () => startGrid(g.id));
+    wrap.appendChild(card);
+  });
+}
+
+function startGrid(id){
+  currentGrid = generatedGrids.find(g => g.id === id);
+  filled = new Array(9).fill(null);
+  usedNames = new Set();
+  selectedIdx = null;
+  wrongCount = 0;
+  document.getElementById('gridSelect').style.display = 'none';
+  document.getElementById('refreshWrap').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'flex';
+  document.getElementById('ghTitle').textContent = currentGrid.title;
+  document.getElementById('foundCount').textContent = '0';
+  document.getElementById('wrongCount').textContent = '0';
+  document.getElementById('status').textContent = '';
+  document.getElementById('status').className = 'status';
+  document.getElementById('selectedHint').textContent = 'Başlamak için bir kutuya dokun';
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').disabled = true;
+  renderBoard();
+  hideSuggestions();
+}
+
+function renderBoard(){
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  const corner = document.createElement('div');
+  corner.className = 'hcell corner';
+  board.appendChild(corner);
+  currentGrid.cols.forEach(c => {
+    const h = document.createElement('div');
+    h.className = 'hcell';
+    h.textContent = c;
+    board.appendChild(h);
+  });
+  for(let r=0;r<3;r++){
+    const rh = document.createElement('div');
+    rh.className = 'hcell';
+    rh.textContent = currentGrid.rows[r];
+    board.appendChild(rh);
+    for(let c=0;c<3;c++){
+      const idx = r*3+c;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.id = 'cell-'+idx;
+      cell.innerHTML = `<div class="plus">+</div>`;
+      cell.addEventListener('click', () => selectCell(idx));
+      board.appendChild(cell);
+    }
+  }
+}
+
+function selectCell(idx){
+  if(filled[idx]) return;
+  selectedIdx = idx;
+  document.querySelectorAll('.cell').forEach(c => c.classList.remove('selected'));
+  document.getElementById('cell-'+idx).classList.add('selected');
+  const r = Math.floor(idx/3), c = idx%3;
+  document.getElementById('selectedHint').textContent = `${currentGrid.rows[r]} ∩ ${currentGrid.cols[c]}`;
+  const input = document.getElementById('guessInput');
+  input.disabled = false;
+  input.focus();
+}
+
+function fillCell(idx, name){
+  filled[idx] = name;
+  usedNames.add(norm(name));
+  const cell = document.getElementById('cell-'+idx);
+  cell.classList.remove('selected');
+  cell.classList.add('filled');
+  cell.innerHTML = `<div class="cname">${name}</div>`;
+}
+
+function submitGuess(raw){
+  if(selectedIdx === null) return;
+  const q = norm(raw);
+  if(q.length < 3) return;
+
+  const r = Math.floor(selectedIdx/3);
+  const c = selectedIdx % 3;
+  const accepted = currentGrid.cells[r][c];
+  
+  const match = accepted.find(name => norm(name) === q);
+
+  if(!match){
+    wrongCount++;
+    document.getElementById('wrongCount').textContent = wrongCount;
+    const cell = document.getElementById('cell-'+selectedIdx);
+    cell.classList.remove('shake'); void cell.offsetWidth; cell.classList.add('shake');
+    document.getElementById('guessInput').value = '';
+    hideSuggestions();
+    return;
+  }
+  if(usedNames.has(norm(match))){
+    document.getElementById('selectedHint').textContent = 'Bu isim zaten başka bir kutuda kullanıldı, başka biri gerek';
+    wrongCount++;
+    document.getElementById('wrongCount').textContent = wrongCount;
+    document.getElementById('guessInput').value = '';
+    hideSuggestions();
+    return;
+  }
+
+  fillCell(selectedIdx, match);
+  document.getElementById('foundCount').textContent = filled.filter(Boolean).length;
+  selectedIdx = null;
+  document.getElementById('selectedHint').textContent = 'Başlamak için bir kutuya dokun';
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').disabled = true;
+  hideSuggestions();
+
+  if(filled.every(Boolean)){
+    finishGame(true);
+  }
+}
+
+function calculateIzgara9Points(wrongCount) {
+  const baseScore = 100;
+  const wrongPenalty = wrongCount * 5;
+  return Math.max(20, baseScore - wrongPenalty);
+}
+
+function finishGame(won){
+  document.getElementById('guessInput').disabled = true;
+  const status = document.getElementById('status');
+  if(won){
+    const earnedPoints = calculateIzgara9Points(wrongCount);
+    status.textContent = `Izgarayı tamamladın! ${wrongCount} yanlış tahminle. +${earnedPoints} puan`;
+    status.className = 'status win';
+    SAHA.submitScore('izgara9', earnedPoints, JSON.stringify({ wrongCount, gridTitle: currentGrid.title }));
+  } else {
+    filled.forEach((f,idx) => {
+      if(!f){
+        const r = Math.floor(idx/3);
+        const c = idx % 3;
+        const name = currentGrid.cells[r][c].find(n => !usedNames.has(norm(n))) || currentGrid.cells[r][c][0];
+        fillCell(idx, name);
+      }
+    });
+    document.getElementById('foundCount').textContent = 9;
+    status.textContent = `Izgara açıklandı.`;
+    status.className = 'status';
+    selectedIdx = null;
+    document.getElementById('selectedHint').textContent = '';
+  }
+}
+
+const input = document.getElementById('guessInput');
+const suggBox = document.getElementById('suggestions');
+let activeIdx = -1;
+
+function allCandidateNames(){
+  const set = new Map();
+  PLAYERS_DB.forEach(p => set.set(norm(p.name), p.name));
+  return [...set.values()];
+}
+
+function showSuggestions(list){
+  if(list.length === 0){ hideSuggestions(); return; }
+  suggBox.innerHTML = '';
+  list.slice(0,7).forEach(name => {
+    const d = document.createElement('div');
+    d.textContent = name;
+    d.addEventListener('click', () => submitGuess(name));
+    suggBox.appendChild(d);
+  });
+  suggBox.style.display = 'block';
+  activeIdx = -1;
+}
+function hideSuggestions(){ suggBox.style.display = 'none'; suggBox.innerHTML = ''; activeIdx = -1; }
+
+input.addEventListener('input', () => {
+  const q = norm(input.value);
+  if(q.length < 2 || !currentGrid){ hideSuggestions(); return; }
+  const candidates = allCandidateNames().filter(n => !usedNames.has(norm(n)));
+  const matches = candidates.filter(n => {
+    const words = norm(n).split(' ');
+    return words.some(w => w.startsWith(q));
+  });
+  showSuggestions(matches);
+});
+
+input.addEventListener('keydown', (e) => {
+  const items = suggBox.querySelectorAll('div');
+  if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    activeIdx = Math.min(activeIdx+1, items.length-1);
+    items.forEach((it,i)=>it.classList.toggle('active', i===activeIdx));
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    activeIdx = Math.max(activeIdx-1, 0);
+    items.forEach((it,i)=>it.classList.toggle('active', i===activeIdx));
+  } else if(e.key === 'Enter'){
+    e.preventDefault();
+    if(activeIdx >= 0 && items[activeIdx]){
+      items[activeIdx].click();
+    } else {
+      submitGuess(input.value);
+    }
+  } else if(e.key === 'Escape'){
+    hideSuggestions();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if(!e.target.closest('.search-wrap')) hideSuggestions();
+});
+
+document.getElementById('backBtn').addEventListener('click', () => {
+  document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('gridSelect').style.display = 'grid';
+  document.getElementById('refreshWrap').style.display = 'flex';
+  currentGrid = null;
+});
+
+document.getElementById('giveUpBtn').addEventListener('click', () => {
+  if(!currentGrid) return;
+  finishGame(false);
+});
+
+// İlk açılışta rastgele ızgaraları üret
+generateRandomGrids();
+</script>
+<script src="js/saha-core.js"></script>
+<script>SAHA.applyTheme();</script>
+</body>
+</html>

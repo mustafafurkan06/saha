@@ -1,0 +1,13 @@
+draft.html -> keys=['draft_extra'] | consts=['TRANSFERS', 'MAX_PICKS']
+kariyer-yolu.html -> keys=['kariyer_extra'] | consts=['CAREERS']
+izgara9.html -> keys=['izgara9_extra'] | consts=['PLAYERS_DB', 'CATEGORY_POOLS']
+anagram.html -> keys=['anagram_extra'] | consts=['PLAYER_POOL']
+kayip11.html -> keys=['kayip11_extra'] | consts=[]
+rota.html -> keys=['rota_extra'] | consts=['COORDS', 'F']
+ortak-futbolcu.html -> keys=['common_extra'] | consts=['G', 'MAX_LIVES', 'DIFF_LABELS']
+38-0.html -> keys=['teams_era_extra', 'teams_era_edits', 'teams_era_renames'] | consts=['__MERGE_TEAMS', 'DB_TEAMS', 'LIG_TAKIMLARI', 'FORMATIONS', 'MANAGERS_POOL', 'POS_DB', 'POS_MAP', 'S']
+
+players.js length=72972
+has corruption text: True
+player objects {id: count = 454
+tail: ..."\n            }\n          }\n        }\n      }\n    }\n\n    if (added > 0) {\n      window.PLAYERS = basePool;\n      console.log('[SAHA] 38-0 yeni oyuncular havuza eklendi: ' + added + ' oyuncu (toplam: ' + basePool.length + ')');\n    }\n  } catch (e) {\n    console.warn('[SAHA] 38-0 oyuncu entegrasyonu çalışamadı:', e.message);\n  }\n})();\n\nconsole.log(`[SAHA] ${window.PLAYERS.length} oyuncu yüklendi`);\n\n"

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LİDERLİK — SAHA Liderlik Tablosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  /* ===== TEMA SİSTEMİ ===== */
+  /* Tema CSS'i ortak dosyada: css/themes.css (taktik, tribun, retro, maestro) */
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(244,185,66,0.3); }
+  h1 span{ color:var(--amber); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+
+  .tab-bar{ z-index:1; display:flex; gap:0; margin-top:18px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .tab{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; padding:10px 24px; text-transform:uppercase; cursor:pointer; background:var(--navy-2); color:var(--grey); transition: all .15s; border:none; border-right:1px solid var(--line); }
+  .tab:last-child{ border-right:none; }
+  .tab.active{ background:rgba(244,185,66,0.1); color:var(--amber); }
+  .tab:hover{ background:rgba(63,163,77,0.1); }
+
+  .leaderboard{ width:100%; max-width:640px; z-index:1; margin-top:20px; }
+  .lb-row{ display:grid; grid-template-columns: 40px 40px 1fr 80px 30px; gap:6px; align-items:center; padding:12px 14px; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; margin-bottom:6px; transition: all .15s; animation: fadeIn 0.3s ease; }
+  .lb-row.me{ border-color:var(--amber); background:rgba(244,185,66,0.05); }
+  .lb-rank{ font-family:'Oswald',sans-serif; font-size:18px; font-weight:700; color:var(--grey); text-align:center; }
+  .lb-rank.top1{ color:var(--amber); } .lb-rank.top2{ color:var(--grey); } .lb-rank.top3{ color:#cd7f32; }
+  .lb-avatar{ width:32px; height:32px; border-radius:50%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; font-size:13px; color:#08160b; }
+  .lb-name{ font-family:'Inter',sans-serif; font-size:14px; font-weight:600; }
+  .lb-score{ font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:var(--amber); text-align:right; }
+  .lb-badges{ font-size:12px; color:var(--grey); text-align:center; }
+
+  .lb-header{ display:grid; grid-template-columns: 40px 40px 1fr 80px 30px; gap:6px; padding:0 14px 8px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--grey); text-transform:uppercase; }
+  .lb-empty{ text-align:center; padding:40px; color:var(--grey); font-size:14px; }
+
+  .user-stats{ z-index:1; margin-top:20px; width:100%; max-width:640px; background:var(--navy-2); border:1px solid var(--line); border-radius:10px; padding:20px; display:flex; justify-content:center; gap:32px; flex-wrap:wrap; }
+  .us-item{ text-align:center; }
+  .us-value{ font-family:'Oswald',sans-serif; font-size:28px; font-weight:700; color:var(--chalk); }
+  .us-label{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.05em; color:var(--grey); text-transform:uppercase; margin-top:4px; }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Sıralama</div>
+  <h1>LİDER<span>LİK</span></h1>
+  <div class="sub">En çok puan toplayan futbol bilginleri gör, rekabet et!</div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab active" data-tab="daily">GÜNLÜK</button>
+  <button class="tab" data-tab="alltime">TÜM ZAMANLAR</button>
+  <button class="tab" data-tab="teams">⚽ TAKIMLAR</button>
+</div>
+
+<div id="leaderboardContainer" class="leaderboard"></div>
+
+<div class="user-stats" id="userStats" style="display:none;">
+  <div class="us-item"><div class="us-value" id="usRank">-</div><div class="us-label">Sıran</div></div>
+  <div class="us-item"><div class="us-value" id="usScore">0</div><div class="us-label">Puan</div></div>
+  <div class="us-item"><div class="us-value" id="usBadges">0</div><div class="us-label">Rozet</div></div>
+</div>
+
+<script src="js/saha-core.js"></script>
+<script>
+  let currentTab = 'daily';
+
+  function renderLeaderboard(entries) {
+    const container = document.getElementById('leaderboardContainer');
+    if (!entries || entries.length === 0) {
+      container.innerHTML = `
+        <div class="lb-header"></div>
+        <div class="lb-empty">Henüz puan yok. İlk oyununu oyna ve liderlikte yerini al!</div>
+      `;
+      document.getElementById('userStats').style.display = 'none';
+      return;
+    }
+
+    const user = SAHA.getLocalUser();
+    let html = `<div class="lb-header"><div></div><div></div><div>Oyuncu</div><div>Puan</div><div>🎖️</div></div>`;
+    
+    let userRank = '-';
+    let userScore = 0;
+
+    entries.forEach((entry, i) => {
+      const rank = i + 1;
+      const rankClass = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
+      const isMe = user && (entry.id === user.id || entry.username === user.username);
+      const initial = (entry.username || '?').charAt(0).toUpperCase();
+      
+      if(isMe) { userRank = rank; userScore = entry.total_score; }
+
+      html += `
+        <div class="lb-row${isMe ? ' me' : ''}">
+          <div class="lb-rank ${rankClass}">${rank}</div>
+          <div class="lb-avatar">${initial}</div>
+          <div class="lb-name">${entry.username}${isMe ? ' (sen)' : ''}</div>
+          <div class="lb-score">${entry.total_score || 0}</div>
+          <div class="lb-badges">${entry.badge_count || 0}</div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+    
+    if(user && userScore > 0) {
+        document.getElementById('userStats').style.display = 'flex';
+        document.getElementById('usRank').textContent = userRank;
+        document.getElementById('usScore').textContent = userScore;
+    } else {
+        document.getElementById('userStats').style.display = 'none';
+    }
+  }
+
+  function renderTeamLeaderboard() {
+    const container = document.getElementById('leaderboardContainer');
+    const teams = SAHA.getTeamLeaderboard();
+    document.getElementById('userStats').style.display = 'none';
+
+    if (!teams || teams.length === 0) {
+      container.innerHTML = `
+        <div class="lb-empty">Henüz takım yok. Ana sayfadan ilk takımı sen kur!</div>
+      `;
+      return;
+    }
+
+    const user = SAHA.getLocalUser();
+    const myTeam = SAHA.getMyTeam();
+    let html = `<div class="lb-header"><div></div><div></div><div>Takım</div><div>Puan</div><div>👥</div></div>`;
+
+    teams.forEach((team, i) => {
+      const rank = i + 1;
+      const rankClass = rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
+      const isMine = myTeam && (team.id === myTeam.id);
+      const teamInitial = team.name.charAt(0).toUpperCase();
+      html += `
+        <div class="lb-row${isMine ? ' me' : ''}">
+          <div class="lb-rank ${rankClass}">${rank}</div>
+          <div class="lb-avatar">${teamInitial}</div>
+          <div class="lb-name">⚽ ${team.name}${isMine ? ' (sen)' : ''}<div style="font-size:10px; color:var(--grey); font-weight:400;">${team.ownerName}</div></div>
+          <div class="lb-score">${team.totalScore || 0}</div>
+          <div class="lb-badges">${team.memberCount}</div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  }
+
+  function loadTab() {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelector(`.tab[data-tab="${currentTab}"]`).classList.add('active');
+    
+    document.getElementById('leaderboardContainer').innerHTML = `<div class="lb-empty">Yükleniyor...</div>`;
+    
+    if (currentTab === 'teams') {
+      renderTeamLeaderboard();
+      return;
+    }
+    if (currentTab === 'daily') {
+      SAHA.getLeaderboardDaily().then(entries => {
+        // Backend'den data geldiyse kullan, yoksa localstorage fallback
+        if (entries && entries.length > 0) {
+          renderLeaderboard(entries);
+        } else {
+          // Fallback: localStorage'dan al
+          document.getElementById('leaderboardContainer').innerHTML = `<div class="lb-empty">Henüz puan yok. İlk oyununu oyna ve liderlikte yerini al!</div>`;
+          document.getElementById('userStats').style.display = 'none';
+        }
+      });
+    } else {
+      SAHA.getLeaderboardAllTime().then(entries => {
+        if (entries && entries.length > 0) {
+          renderLeaderboard(entries);
+        } else {
+          document.getElementById('leaderboardContainer').innerHTML = `<div class="lb-empty">Henüz puan yok. İlk oyununu oyna ve liderlikte yerini al!</div>`;
+          document.getElementById('userStats').style.display = 'none';
+        }
+      });
+    }
+  }
+
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => { currentTab = tab.dataset.tab; loadTab(); });
+  });
+
+  SAHA.applyTheme();
+  loadTab();
+</script>
+<footer>
+  <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+  </div>
+  <div>SAHA · LİDERLİK · Tüm veriler yaklaşıktır · v1.0</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,190 @@
+/* =========================================================
+   SAHA — MERKEZİ TEMA SİSTEMİ (css/themes.css)
+   5 Tema: klasik, taktik, tribun, retro, maestro
+   body.theme-XXX sınıfı <body> üzerine uygulanır.
+   ========================================================= */
+
+/* ---------- 0) KLASİK STADYUM (Orijinal / Varsayılan Tema) ---------- */
+body.theme-klasik{
+  --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38;
+  --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a;
+  --line: rgba(245,245,240,0.08); --glow:rgba(63,163,77,0.45);
+  --amb-a:#123448; --amb-b:#081420;
+}
+body.theme-klasik{
+  background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%);
+}
+/* Gece stadyumu: üstte loş tribün silueti + altta çim şeritleri (orijinal atmosfer) */
+body.theme-klasik .pitch-bg::before{
+  content:''; position:absolute; left:0; right:0; top:0; height:34vh;
+  background: repeating-linear-gradient(90deg, rgba(245,245,240,0.018) 0 60px, transparent 60px 64px);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);
+}
+body.theme-klasik .pitch-bg::after{
+  content:''; position:absolute; left:-10%; right:-10%; bottom:0; height:46vh;
+  background:
+    radial-gradient(38% 60% at 50% 100%, rgba(244,185,66,0.16), transparent 70%),
+    repeating-linear-gradient(90deg,
+      rgba(63,163,77,0.16) 0 90px,
+      rgba(44,122,56,0.10) 90px 180px,
+      rgba(63,163,77,0.05) 180px 270px,
+      rgba(44,122,56,0.13) 270px 360px);
+  transform: perspective(600px) rotateX(14deg);
+  transform-origin: bottom center;
+  border-radius: 50% 50% 0 0 / 12% 12% 0 0;
+  mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 96%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 96%);
+  filter: drop-shadow(0 -8px 24px rgba(8,20,32,0.55));
+}
+body.theme-klasik .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); }
+body.theme-klasik h1{ text-shadow: 0 0 40px rgba(63,163,77,0.4); }
+body.theme-klasik h1 span{ color:var(--pitch); }
+body.theme-klasik .game-card:hover{ border-color:var(--pitch); transform:translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
+body.theme-klasik .game-card::before{ background: linear-gradient(160deg, rgba(63,163,77,0.06), transparent 60%); }
+body.theme-klasik .login-btn:hover, body.theme-klasik .invite-btn:hover{ box-shadow: 0 8px 20px rgba(63,163,77,0.3); }
+body.theme-klasik .lb-row.me{ border-color:var(--amber); background:rgba(244,185,66,0.05); }
+
+/* ---------- 1) TAKTİK TAHTASI (Manager Modu) ---------- */
+body.theme-taktik{
+  --navy:#16261a; --navy-2:#1e3322; --pitch:#e8e6d8; --pitch-dim:#c9c5ad;
+  --amber:#d9c97a; --chalk:#f5f3e6; --grey:#a3b39b; --red:#d97f6a;
+  --line:rgba(233,229,205,0.12); --glow:rgba(232,230,216,0.35);
+  --amb-a:#1a2d1e; --amb-b:#0d1710;
+}
+body.theme-taktik{
+  background: radial-gradient(1200px 620px at 50% -8%, #24382a 0%, var(--navy) 55%, #0b150e 100%);
+}
+/* Tebeşir tozu dokusu + ince taktik tahtası çizgileri (saydam katman) */
+body.theme-taktik::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 22% 28%, rgba(232,230,216,0.045) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 68% 55%, rgba(232,230,216,0.035) 0 1px, transparent 1.4px),
+    radial-gradient(circle at 42% 82%, rgba(232,230,216,0.04) 0 1px, transparent 1.4px),
+    repeating-linear-gradient(0deg, rgba(232,230,216,0.02) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(232,230,216,0.014) 0 1px, transparent 1px 4px);
+}
+body.theme-taktik .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(240,235,210,0.14), transparent 42%, transparent 62%, rgba(217,201,122,0.10)); }
+body.theme-taktik h1{ text-shadow: 0 0 40px rgba(232,230,216,0.35); }
+body.theme-taktik .pitch-bg::after{ background:
+  radial-gradient(38% 60% at 50% 100%, rgba(232,230,216,0.06), transparent 70%),
+  repeating-linear-gradient(90deg, rgba(232,230,216,0.05) 0 90px, rgba(201,197,173,0.03) 90px 180px, rgba(232,230,216,0.02) 180px 270px, rgba(201,197,173,0.04) 270px 360px); }
+body.theme-taktik .game-card:hover{ box-shadow: 0 16px 42px rgba(232,230,216,0.14); }
+body.theme-taktik .game-card::before{ background: linear-gradient(160deg, rgba(232,230,216,0.05), transparent 60%); }
+body.theme-taktik .login-btn:hover, body.theme-taktik .invite-btn:hover{ box-shadow: 0 8px 22px rgba(232,230,216,0.2); }
+
+/* ---------- 2) TRIBÜN ATEŞİ (Sarı-Lacivert) ---------- */
+body.theme-tribun{
+  --navy:#101c3d; --navy-2:#182a5a; --pitch:#ffd21a; --pitch-dim:#e6b800;
+  --amber:#ffc400; --chalk:#fff7cf; --grey:#9fb0d8; --red:#ff7a5c;
+  --line:rgba(255,214,0,0.16); --glow:rgba(255,210,26,0.55);
+  --amb-a:#1a2c63; --amb-b:#070c1d;
+}
+body.theme-tribun{
+  background: radial-gradient(1300px 640px at 50% -10%, #1d3373 0%, var(--navy) 52%, #060a18 100%);
+}
+/* Alttan yukarı sızan meşale (flare) dumanı efekti — saydam katman */
+@keyframes sahaFlare{
+  0%{ opacity:0.5; }
+  50%{ opacity:0.95; }
+  100%{ opacity:0.5; }
+}
+body.theme-tribun::after{
+  content:''; position:fixed; left:0; right:0; bottom:0; height:62vh; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(85% 70% at 30% 100%, rgba(255,180,40,0.22), transparent 60%),
+    radial-gradient(70% 60% at 72% 100%, rgba(255,120,20,0.18), transparent 60%),
+    radial-gradient(110% 85% at 50% 112%, rgba(255,210,26,0.14), transparent 65%);
+  animation: sahaFlare 4s ease-in-out infinite;
+}
+body.theme-tribun .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(255,200,0,0.28), transparent 38%, transparent 62%, rgba(255,120,20,0.18)); }
+body.theme-tribun h1{ text-shadow: 0 0 50px rgba(255,210,26,0.6); }
+body.theme-tribun .pitch-bg::after{ background:
+  radial-gradient(38% 60% at 50% 100%, rgba(255,210,26,0.14), transparent 70%),
+  repeating-linear-gradient(90deg, rgba(255,210,26,0.10) 0 90px, rgba(230,184,0,0.06) 90px 180px, rgba(255,210,26,0.04) 180px 270px, rgba(230,184,0,0.08) 270px 360px); }
+body.theme-tribun .game-card:hover{ border-color: rgba(255,210,26,0.55); box-shadow: 0 16px 42px rgba(255,210,26,0.20); }
+body.theme-tribun .game-card::before{ background: linear-gradient(160deg, rgba(255,210,26,0.10), transparent 60%); }
+body.theme-tribun .login-btn:hover, body.theme-tribun .invite-btn:hover{ box-shadow: 0 8px 22px rgba(255,210,26,0.4); }
+body.theme-tribun .lb-row.me{ border-color:var(--amber); background:rgba(255,210,26,0.06); }
+
+/* ---------- 3) ARŞİV / RETRO (Nostalji Modu) ---------- */
+body.theme-retro{
+  --navy:#2a2418; --navy-2:#372f1e; --pitch:#c9b458; --pitch-dim:#a08a3e;
+  --amber:#d8c07a; --chalk:#efe6c8; --grey:#a89a76; --red:#a8563f;
+  --line:rgba(230,214,160,0.12); --glow:rgba(201,180,88,0.4);
+  --amb-a:#241e10; --amb-b:#120e07;
+  font-family:'Courier New','JetBrains Mono',monospace;
+}
+body.theme-retro{
+  background:
+    radial-gradient(1200px 620px at 50% -8%, #3d3420 0%, var(--navy) 55%, #0f0b05 100%);
+}
+/* Solmuş gazete kağıdı / CRT scanlines overlay */
+body.theme-retro::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 6px);
+}
+body.theme-retro::after{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background: radial-gradient(120% 100% at 50% 0%, transparent 55%, rgba(0,0,0,0.28) 100%);
+}
+body.theme-retro .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(216,192,122,0.14), transparent 40%, transparent 60%, rgba(160,138,62,0.12)); }
+body.theme-retro h1{ text-shadow: 3px 3px 0 rgba(0,0,0,0.45); }
+body.theme-retro .pitch-bg::after{ background:
+  radial-gradient(38% 60% at 50% 100%, rgba(201,180,88,0.10), transparent 70%),
+  repeating-linear-gradient(90deg, rgba(201,180,88,0.10) 0 90px, rgba(160,138,62,0.07) 90px 180px, rgba(201,180,88,0.04) 180px 270px, rgba(160,138,62,0.09) 270px 360px); }
+body.theme-retro .game-card:hover{ box-shadow: 6px 6px 0 rgba(0,0,0,0.35); border-color: rgba(230,214,160,0.35); }
+body.theme-retro .game-card::before{ background: linear-gradient(160deg, rgba(201,180,88,0.06), transparent 60%); }
+body.theme-retro .card-icon, body.theme-retro .invite-btn, body.theme-retro .login-btn,
+body.theme-retro .primary-btn, body.theme-retro .submit-btn{ box-shadow: 3px 3px 0 rgba(0,0,0,0.3); }
+body.theme-retro .card-title, body.theme-retro h1, body.theme-retro .eyebrow,
+body.theme-retro .tname, body.theme-retro .sub, body.theme-retro .lb-name,
+body.theme-retro .form-title, body.theme-retro .dh-title{ font-family:'Courier New','JetBrains Mono',monospace; }
+body.theme-retro .lb-row.me{ border-color:var(--amber); background:rgba(216,192,122,0.07); }
+
+/* ---------- 4) MAESTRO / ŞAMPİYONLAR GECESİ ---------- */
+body.theme-maestro{
+  --navy:#070707; --navy-2:#121212; --pitch:#d4af37; --pitch-dim:#b8942f;
+  --amber:#ffd700; --chalk:#fff8e1; --grey:#c9b98a; --red:#ff6b6b;
+  --line:rgba(255,215,0,0.18); --glow:rgba(212,175,55,0.6);
+  --amb-a:#1a1404; --amb-b:#000000;
+}
+body.theme-maestro{
+  background:
+    radial-gradient(1100px 560px at 50% -6%, rgba(255,215,0,0.16), transparent 60%),
+    radial-gradient(900px 520px at 50% 0%, #2a2206 0%, var(--navy) 45%, #000000 100%);
+}
+/* Yukarıdan inen tek zarif altın spot ışığı */
+body.theme-maestro::before{
+  content:''; position:fixed; top:-140px; left:50%; transform:translateX(-50%);
+  width:920px; height:580px; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(50% 62% at 50% 0%, rgba(255,215,0,0.22), transparent 70%),
+    conic-gradient(from 180deg at 50% 0%, rgba(255,215,0,0.16), transparent 34%, transparent 66%, rgba(255,215,0,0.10));
+  filter: blur(8px);
+}
+body.theme-maestro .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(255,215,0,0.24), transparent 42%, transparent 62%, rgba(212,175,55,0.16)); }
+body.theme-maestro h1{ text-shadow: 0 0 46px rgba(212,175,55,0.6); }
+body.theme-maestro h1 span{ text-shadow: 0 0 22px rgba(255,215,0,0.65); }
+body.theme-maestro .pitch-bg::after{ background:
+  radial-gradient(38% 60% at 50% 100%, rgba(255,215,0,0.10), transparent 70%),
+  repeating-linear-gradient(90deg, rgba(212,175,55,0.10) 0 90px, rgba(184,148,47,0.06) 90px 180px, rgba(212,175,55,0.04) 180px 270px, rgba(184,148,47,0.08) 270px 360px); }
+body.theme-maestro .game-card{ border-color: rgba(212,175,55,0.28); }
+body.theme-maestro .game-card:hover{ border-color: rgba(255,215,0,0.6); box-shadow: 0 18px 48px rgba(212,175,55,0.28); }
+body.theme-maestro .game-card::before{ background: linear-gradient(160deg, rgba(212,175,55,0.14), transparent 60%); }
+body.theme-maestro .card-icon{ box-shadow: 0 0 0 1px rgba(255,215,0,0.4), 0 4px 14px rgba(212,175,55,0.35); }
+body.theme-maestro .login-btn, body.theme-maestro .invite-btn{ box-shadow: 0 4px 16px rgba(212,175,55,0.3); }
+body.theme-maestro .login-box, body.theme-maestro .today, body.theme-maestro .theme-toggle{ border-color: rgba(255,215,0,0.45); }
+body.theme-maestro .lb-row{ border-color: rgba(212,175,55,0.28); }
+body.theme-maestro .lb-row.me{ border-color:var(--amber); background:rgba(255,215,0,0.07); }
+
+/* ===== PROFİL TEMA ÖNİZLEME KARTLARI (profil.html) ===== */
+.theme-preview.klasik{ background: radial-gradient(120% 160% at 20% 0%, #3fa34d 0%, #0b1e2d 60%, #081420 100%); }
+.theme-preview.taktik{ background: radial-gradient(120% 160% at 20% 0%, #3a4f3d 0%, #16261a 60%, #0b150e 100%); }
+.theme-preview.tribun{ background: radial-gradient(120% 160% at 20% 0%, #ffd21a 0%, #101c3d 60%, #060a18 100%); }
+.theme-preview.retro{ background: radial-gradient(120% 160% at 20% 0%, #8a7a4a 0%, #2a2418 60%, #120e07 100%); }
+.theme-preview.maestro{ background: radial-gradient(120% 160% at 20% 0%, #8a6d1a 0%, #070707 60%, #000000 100%); }
+
