@@ -1,5 +1,10 @@
 // ===== BACKEND API =====
-window.SAHA_API = 'http://localhost:3001';
+// NOT: Boş bırakılırsa fetch() istekleri otomatik olarak sitenin
+// kendi adresine gider (örn. https://saha-xxxx.onrender.com/api/...).
+// Daha önce burada 'http://localhost:3001' sabit yazılıydı, bu yüzden
+// gerçek sunucuda hiçbir zaman çalışmıyor, sessizce yerel depolamaya
+// (localStorage) düşülüyordu.
+window.SAHA_API = '';
 
 async function apiFetch(path, options = {}) {
   try {

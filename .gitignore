@@ -3,6 +3,7 @@ backend/node_modules/
 backend/.env
 backend/api-cache.json
 backend/data/players-data.json
+backend/data/users-data.json
 backend/out/*.json
 .DS_Store
 *.log

@@ -10,6 +10,7 @@ const FootballData = require('./football-data');
 const SquadCache = require('./squad-cache');
 const PlayersStore = require('./players-store');
 const AdminAuth = require('./admin-auth');
+const UsersStore = require('./users-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -148,6 +149,65 @@ router.post('/admin/players/reset', AdminAuth.requireAdmin, (req, res) => {
   try {
     const restored = PlayersStore.resetToSeed();
     res.json({ ok: true, count: restored.length });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---------------- Kullanıcı, Puan, Liderlik, Rozet ----------------
+// (js/saha-core.js tarafından beklenen uçlar)
+
+router.post('/login', (req, res) => {
+  try {
+    const { username } = req.body || {};
+    const user = UsersStore.findOrCreateUser(username);
+    if (!user) return res.status(400).json({ error: 'Kullanıcı adı gerekli' });
+    res.json(user);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/score', (req, res) => {
+  try {
+    const { user_id, game_type, score, details } = req.body || {};
+    if (user_id == null || !game_type || typeof score !== 'number') {
+      return res.status(400).json({ error: 'Eksik alanlar (user_id, game_type, score gerekli)' });
+    }
+    const entry = UsersStore.addScore({ user_id, game_type, score, details });
+    res.json({ ok: true, entry });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/leaderboard/daily', (req, res) => {
+  try {
+    res.json(UsersStore.getLeaderboard('daily'));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/leaderboard/alltime', (req, res) => {
+  try {
+    res.json(UsersStore.getLeaderboard('alltime'));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/badges/definitions', (req, res) => {
+  try {
+    res.json(UsersStore.BADGE_DEFINITIONS);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/badges/:id', (req, res) => {
+  try {
+    res.json(UsersStore.getBadgesForUser(req.params.id));
   } catch (err) {
     handleError(res, err);
   }
