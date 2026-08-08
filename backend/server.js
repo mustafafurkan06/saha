@@ -12,6 +12,7 @@ const cors = require('cors');
 
 const apiRoutes = require('./api-routes');
 const SquadCache = require('./squad-cache');
+const PlayersStore = require('./players-store');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,6 +23,20 @@ app.use(express.json());
 
 // ---- API uçları ----
 app.use('/api', apiRoutes);
+
+// ---- js/players.js'i sunucudaki güncel veriden dinamik üret ----
+// Statik dosya sunulmadan ÖNCE burada yakalanır ki admin panelinden
+// yapılan değişiklikler tüm ziyaretçilere yansısın.
+app.get('/js/players.js', (req, res) => {
+  const players = PlayersStore.getAll();
+  res.type('application/javascript');
+  res.send(
+    `// Bu dosya sunucu tarafından dinamik üretilir (backend/players-store.js)\n` +
+    `const PLAYERS = ${JSON.stringify(players)};\n` +
+    `window.PLAYERS = PLAYERS;\n` +
+    `console.log('[SAHA] ' + window.PLAYERS.length + ' oyuncu yüklendi (sunucudan)');\n`
+  );
+});
 
 // ---- Admin paneli (statik) ----
 app.use('/admin', express.static(path.join(ROOT_DIR, 'admin', 'public')));

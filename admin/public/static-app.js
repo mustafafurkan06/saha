@@ -38,27 +38,53 @@
   }
 
   function loadAll() {
-    var saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try { players = JSON.parse(saved); return; } catch (e) {}
-    }
+    // window.PLAYERS zaten sunucudan (backend/players-store.js) dinamik
+    // olarak üretilen js/players.js dosyasından geliyor — güncel veri budur.
     var source = window['PLAYERS'] || [];
     players = source.map(function (p, i) {
       return Object.assign({}, p, { id: p.id != null ? p.id : i + 1 });
     });
-    saveAll();
   }
 
   function saveAll() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) {
+      toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error');
+      return;
+    }
+    fetch('/api/admin/players', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+      body: JSON.stringify({ players: players })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Sunucu hatası (' + res.status + ')');
+      return res.json();
+    }).catch(function (err) {
+      toast('Sunucuya kaydedilemedi: ' + err.message, 'error');
+    });
   }
 
   function resetData() {
-    localStorage.removeItem(STORAGE_KEY);
-    loadAll();
-    currentPage = 1;
-    renderAll();
-    toast('Veri sifirlandi.', 'success');
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) {
+      toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error');
+      return;
+    }
+    fetch('/api/admin/players/reset', {
+      method: 'POST',
+      headers: { 'x-admin-token': token }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Sıfırlama başarısız (' + res.status + ')');
+      return fetch('/api/players');
+    }).then(function (res) { return res.json(); })
+      .then(function (data) {
+        players = data.players || [];
+        currentPage = 1;
+        renderAll();
+        toast('Veri sifirlandi.', 'success');
+      }).catch(function (err) {
+        toast('Sıfırlama hatası: ' + err.message, 'error');
+      });
   }
 
   function loadStats() {
@@ -1249,12 +1275,10 @@
   function hideModal(id) { var m = $(id); if (m) m.classList.add('hidden'); }
 
   function resetAllData() {
-    var keys = [STORAGE_KEY, 'kayip11_extra', 'teams_era_extra', 'teams_era_edits', 'teams_era_renames',
+    var keys = ['kayip11_extra', 'teams_era_extra', 'teams_era_edits', 'teams_era_renames',
       'rota_extra', 'common_extra', 'draft_extra', 'kariyer_extra', 'izgara9_extra', 'anagram_extra'];
     keys.forEach(function (k) { localStorage.removeItem(k); });
-    loadAll();
-    currentPage = 1;
-    renderAll();
+    resetData(); // sunucudaki oyuncu verisini de sıfırlar, kendi toast'ını gösterir
     renderK11List();
     renderT38List();
     renderRotaList();
@@ -1263,7 +1287,6 @@
     renderKariyerList();
     renderIzgaraList();
     renderAnagramList();
-    toast('Tum veriler sifirlandi.', 'success');
   }
 
   function setupActionButtons() {

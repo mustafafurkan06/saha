@@ -67,6 +67,46 @@ body {
   text-rendering: optimizeLegibility;
 }
 .hidden { display: none !important; }
+
+/* ===== Admin Giriş Ekranı ===== */
+.admin-login-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+.admin-login-box {
+  width: 320px;
+  max-width: 90vw;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 32px 28px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.admin-login-logo { font-size: 40px; margin-bottom: 6px; }
+.admin-login-box h2 { font-size: 18px; font-weight: 800; color: var(--text-strong); margin: 0 0 4px; }
+.admin-login-box p { font-size: 13px; margin: 0 0 18px; }
+.admin-login-box input[type="password"] {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-3);
+  color: var(--text-strong);
+  font-size: 14px;
+  outline: none;
+}
+.admin-login-box input[type="password"]:focus { border-color: var(--pitch); }
+.admin-login-error {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--red);
+}
 .full { width: 100%; }
 .pad { padding: 16px 0; }
 .text-muted { color: var(--text-muted); font-size: 13px; }
