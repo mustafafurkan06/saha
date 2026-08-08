@@ -1,92 +1,98 @@
 // ============================================================
-// SquadCache — SQLite tabanlı, TTL (süre dolumu) destekli önbellek
+// SquadCache — JSON dosyası tabanlı, TTL (süre dolumu) destekli önbellek
 // ============================================================
-// Katmanlar:
-//   1. In-memory Map    -> aynı process içinde anlık erişim
-//   2. SQLite (api-cache.db) -> sunucu yeniden başlasa da kalıcı
-// ============================================================
-
+const fs = require('fs');
 const path = require('path');
-const Database = require('better-sqlite3');
 
-const DB_PATH = path.join(__dirname, 'api-cache.db');
-const db = new Database(DB_PATH);
-
-db.pragma('journal_mode = WAL');
-db.exec(`
-  CREATE TABLE IF NOT EXISTS cache (
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL,
-    expires_at INTEGER NOT NULL
-  )
-`);
+const DB_PATH = path.join(__dirname, 'api-cache.json');
 
 const memory = new Map();
 
 const TTL = {
-  SQUAD: 24 * 60 * 60 * 1000,        // 24 saat
-  PLAYER: 7 * 24 * 60 * 60 * 1000,    // 7 gün
-  PLAYER_SEARCH: 7 * 24 * 60 * 60 * 1000, // 7 gün
-  TEAM: 30 * 24 * 60 * 60 * 1000,     // 30 gün
+  SQUAD: 24 * 60 * 60 * 1000,
+  PLAYER: 7 * 24 * 60 * 60 * 1000,
+  PLAYER_SEARCH: 7 * 24 * 60 * 60 * 1000,
+  TEAM: 30 * 24 * 60 * 60 * 1000,
 };
+
+function loadFromDisk() {
+  try {
+    if (!fs.existsSync(DB_PATH)) return;
+    const raw = fs.readFileSync(DB_PATH, 'utf-8');
+    const parsed = JSON.parse(raw);
+    for (const [key, entry] of Object.entries(parsed)) {
+      memory.set(key, entry);
+    }
+  } catch (e) {
+    console.warn('[SquadCache] Disk\'ten okuma atlandı:', e.message);
+  }
+}
+
+let saveScheduled = false;
+function scheduleSave() {
+  if (saveScheduled) return;
+  saveScheduled = true;
+  setImmediate(() => {
+    saveScheduled = false;
+    try {
+      const obj = Object.fromEntries(memory.entries());
+      fs.writeFileSync(DB_PATH, JSON.stringify(obj), 'utf-8');
+    } catch (e) {
+      console.warn('[SquadCache] Diske yazma atlandı:', e.message);
+    }
+  });
+}
+
+loadFromDisk();
 
 function set(key, value, ttlMs = TTL.SQUAD) {
   const expiresAt = Date.now() + ttlMs;
-  const serialized = JSON.stringify(value);
-
   memory.set(key, { value, expiresAt });
-
-  db.prepare(
-    'INSERT INTO cache (key, value, expires_at) VALUES (?, ?, ?) ' +
-    'ON CONFLICT(key) DO UPDATE SET value = excluded.value, expires_at = excluded.expires_at'
-  ).run(key, serialized, expiresAt);
-
+  scheduleSave();
   return value;
 }
 
 function get(key) {
   const now = Date.now();
+  const entry = memory.get(key);
+  if (!entry) return null;
 
-  // 1. in-memory'de var mı ve süresi dolmamış mı?
-  const mem = memory.get(key);
-  if (mem) {
-    if (mem.expiresAt > now) return mem.value;
+  if (entry.expiresAt <= now) {
     memory.delete(key);
-  }
-
-  // 2. SQLite'a bak
-  const row = db.prepare('SELECT value, expires_at FROM cache WHERE key = ?').get(key);
-  if (!row) return null;
-
-  if (row.expires_at <= now) {
-    db.prepare('DELETE FROM cache WHERE key = ?').run(key);
+    scheduleSave();
     return null;
   }
 
-  const value = JSON.parse(row.value);
-  memory.set(key, { value, expiresAt: row.expires_at });
-  return value;
+  return entry.value;
 }
 
 function clearExpired() {
   const now = Date.now();
-  const result = db.prepare('DELETE FROM cache WHERE expires_at <= ?').run(now);
+  let removed = 0;
   for (const [key, entry] of memory.entries()) {
-    if (entry.expiresAt <= now) memory.delete(key);
+    if (entry.expiresAt <= now) {
+      memory.delete(key);
+      removed++;
+    }
   }
-  return result.changes;
+  if (removed) scheduleSave();
+  return removed;
 }
 
 function clearAll() {
+  const removed = memory.size;
   memory.clear();
-  const result = db.prepare('DELETE FROM cache').run();
-  return result.changes;
+  scheduleSave();
+  return removed;
 }
 
 function stats() {
   const now = Date.now();
-  const total = db.prepare('SELECT COUNT(*) AS c FROM cache').get().c;
-  const active = db.prepare('SELECT COUNT(*) AS c FROM cache WHERE expires_at > ?').get(now).c;
+  let active = 0;
+  for (const entry of memory.values()) {
+    if (entry.expiresAt > now) active++;
+  }
+  const total = memory.size;
   return { total, active, expired: total - active };
 }
 
