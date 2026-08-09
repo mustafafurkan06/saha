@@ -71,6 +71,7 @@ window.SAHA = {
         
         const payload = {
             user_id: typeof user.id === 'number' ? user.id : Date.now(),
+            username: user.username,
             game_type: gameId,
             score: score,
             details: metadata ? JSON.stringify(metadata) : null

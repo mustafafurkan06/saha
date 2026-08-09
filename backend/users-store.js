@@ -60,9 +60,21 @@ function findOrCreateUser(username) {
 
 function addScore(record) {
   const data = ensureLoaded();
+
+  // Kullanıcı adı geldiyse, puanı HER ZAMAN o kullanıcı adına ait "resmi"
+  // (sunucu tarafında kayıtlı) hesaba bağla. Bu sayede istemci tarafında
+  // (örn. bağlantı sorunu yüzünden) üretilmiş geçici/tutarsız bir id
+  // gelse bile, liderlik tablosunda doğru kullanıcı adı görünür ve
+  // aynı kullanıcının farklı cihazlardan gönderdiği puanlar birleşir.
+  let userId = record.user_id;
+  if (record.username) {
+    const canonical = findOrCreateUser(record.username);
+    if (canonical) userId = canonical.id;
+  }
+
   const entry = {
     id: Date.now(),
-    user_id: record.user_id,
+    user_id: userId,
     game: record.game_type,
     score: Number(record.score) || 0,
     date: new Date().toISOString().split('T')[0],
@@ -141,4 +153,11 @@ function getLeaderboard(period) {
   return list;
 }
 
-module.exports = { findOrCreateUser, addScore, getLeaderboard, getBadgesForUser, BADGE_DEFINITIONS };
+function resetScores() {
+  const data = ensureLoaded();
+  data.scores = [];
+  persist();
+  return true;
+}
+
+module.exports = { findOrCreateUser, addScore, getLeaderboard, getBadgesForUser, resetScores, BADGE_DEFINITIONS };

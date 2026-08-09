@@ -1330,6 +1330,21 @@
       if (!confirm('Tum degisiklikler silinip js/players.js verisi yeniden yuklenecek. Tum oyun verileri de sifirlanacak. Emin misiniz?')) return;
       resetAllData();
     });
+    var lbResetBtn = $('leaderboard-reset-btn');
+    if (lbResetBtn) lbResetBtn.addEventListener('click', function () {
+      if (!confirm('Tum puanlar ve rozetler silinecek (kullanici hesaplari kalir). Bu islem geri alinamaz. Emin misiniz?')) return;
+      var token = window.getAdminToken ? window.getAdminToken() : null;
+      if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
+      fetch('/api/admin/scores/reset', {
+        method: 'POST',
+        headers: { 'x-admin-token': token }
+      }).then(function (res) {
+        if (!res.ok) throw new Error('Sunucu hatası (' + res.status + ')');
+        toast('Liderlik tablosu sıfırlandı.', 'success');
+      }).catch(function (err) {
+        toast('Sıfırlanamadı: ' + err.message, 'error');
+      });
+    });
     var aiBtn = $('ai-btn');
     if (aiBtn) aiBtn.addEventListener('click', function () { showModal('ai-modal'); });
     var aiClose = $('ai-modal-close');

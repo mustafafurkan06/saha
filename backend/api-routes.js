@@ -171,11 +171,11 @@ router.post('/login', (req, res) => {
 
 router.post('/score', (req, res) => {
   try {
-    const { user_id, game_type, score, details } = req.body || {};
+    const { user_id, username, game_type, score, details } = req.body || {};
     if (user_id == null || !game_type || typeof score !== 'number') {
       return res.status(400).json({ error: 'Eksik alanlar (user_id, game_type, score gerekli)' });
     }
-    const entry = UsersStore.addScore({ user_id, game_type, score, details });
+    const entry = UsersStore.addScore({ user_id, username, game_type, score, details });
     res.json({ ok: true, entry });
   } catch (err) {
     handleError(res, err);
@@ -209,6 +209,17 @@ router.get('/badges/definitions', (req, res) => {
 router.get('/badges/:id', (req, res) => {
   try {
     res.json(UsersStore.getBadgesForUser(req.params.id));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// Korumalı: liderlik tablosunu sıfırla (kullanıcı adı gönderilmeden kaydedilmiş
+// eski/bozuk puanları temizlemek için)
+router.post('/admin/scores/reset', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    UsersStore.resetScores();
+    res.json({ ok: true });
   } catch (err) {
     handleError(res, err);
   }
