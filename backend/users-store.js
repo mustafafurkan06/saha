@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'users-data.json');
@@ -40,22 +41,71 @@ function persist() {
   });
 }
 
+function hashPin(pin) {
+  return crypto.createHash('sha256').update(String(pin)).digest('hex');
+}
+
+function findUserByUsername(username) {
+  const data = ensureLoaded();
+  const lower = String(username).toLowerCase();
+  for (const id of Object.keys(data.users)) {
+    if (data.users[id].username.toLowerCase() === lower) return data.users[id];
+  }
+  return null;
+}
+
+// Bu fonksiyon SADECE dahili kullanım içindir (örn. puan gönderirken
+// kullanıcı adını hesaba bağlamak için) — PIN doğrulaması YAPMAZ.
+// Gerçek giriş/kimlik doğrulama için loginUser() kullanılmalı.
 function findOrCreateUser(username) {
   const data = ensureLoaded();
   username = String(username || '').trim();
   if (!username) return null;
 
-  for (const id of Object.keys(data.users)) {
-    if (data.users[id].username.toLowerCase() === username.toLowerCase()) {
-      return data.users[id];
-    }
-  }
+  const existing = findUserByUsername(username);
+  if (existing) return existing;
 
   const id = data.nextId++;
-  const user = { id, username, avatar: 'default' };
+  const user = { id, username, avatar: 'default', pinHash: null };
   data.users[id] = user;
   persist();
   return user;
+}
+
+// Gerçek giriş: kullanıcı adı + PIN doğrulaması yapar.
+// - Kullanıcı adı yoksa: yeni hesap oluşturur, PIN'i kaydeder (PIN zorunlu).
+// - Kullanıcı adı varsa ve daha önce hiç PIN belirlenmemişse (eski hesap):
+//   girilen PIN o hesaba atanır (bir daha bu şekilde ele geçirilemez).
+// - Kullanıcı adı varsa ve PIN belirlenmişse: PIN eşleşmezse reddedilir.
+function loginUser(username, pin) {
+  username = String(username || '').trim();
+  pin = String(pin || '').trim();
+  if (!username) return { error: 'Kullanıcı adı gerekli.' };
+  if (!pin || pin.length < 4) return { error: 'PIN en az 4 haneli olmalı.' };
+
+  const data = ensureLoaded();
+  let user = findUserByUsername(username);
+
+  if (!user) {
+    const id = data.nextId++;
+    user = { id, username, avatar: 'default', pinHash: hashPin(pin) };
+    data.users[id] = user;
+    persist();
+    return { user: { id: user.id, username: user.username, avatar: user.avatar } };
+  }
+
+  if (!user.pinHash) {
+    // Eski hesap, hiç PIN'i yok — şimdi bu PIN'i ona ata.
+    user.pinHash = hashPin(pin);
+    persist();
+    return { user: { id: user.id, username: user.username, avatar: user.avatar } };
+  }
+
+  if (user.pinHash !== hashPin(pin)) {
+    return { error: 'Kullanıcı adı ve PIN eşleşmiyor.' };
+  }
+
+  return { user: { id: user.id, username: user.username, avatar: user.avatar } };
 }
 
 function addScore(record) {
@@ -160,4 +210,4 @@ function resetScores() {
   return true;
 }
 
-module.exports = { findOrCreateUser, addScore, getLeaderboard, getBadgesForUser, resetScores, BADGE_DEFINITIONS };
+module.exports = { findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, BADGE_DEFINITIONS };

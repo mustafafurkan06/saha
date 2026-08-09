@@ -94,4 +94,17 @@ function clearEra(teamId, era) {
   return true;
 }
 
-module.exports = { getAll, addPlayers, removePlayer, clearEra };
+function updatePlayer(teamId, era, oldName, newData) {
+  const data = ensureLoaded();
+  const key = teamId + '::' + era;
+  if (!Array.isArray(data[key])) return false;
+  const item = data[key].find((p) => String(p.name).toLowerCase().trim() === String(oldName).toLowerCase().trim());
+  if (!item) return false;
+  if (newData.name) item.name = String(newData.name).trim();
+  if (newData.pos !== undefined) item.pos = newData.pos || null;
+  if (newData.ovr !== undefined) item.ovr = (newData.ovr != null && !isNaN(newData.ovr)) ? Number(newData.ovr) : null;
+  persist();
+  return true;
+}
+
+module.exports = { getAll, addPlayers, removePlayer, updatePlayer, clearEra };

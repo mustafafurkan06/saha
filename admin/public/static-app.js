@@ -1525,11 +1525,52 @@
           return;
         }
         listBox.innerHTML = list.map(function (p) {
-          return '<div class="mini-stat" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-            '<span>' + escapeHtml(p.name) + (p.pos ? ' · ' + escapeHtml(p.pos) : '') + (p.ovr ? ' · ' + p.ovr : '') + '</span>' +
+          var safeName = escapeHtml(p.name).replace(/"/g, '&quot;');
+          return '<div class="mini-stat" data-teraRow="' + encodeURIComponent(p.name) + '" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">' +
+            '<span class="tera-view" style="flex:1;min-width:140px;">' + safeName + (p.pos ? ' · ' + escapeHtml(p.pos) : ' · —') + (p.ovr ? ' · ' + p.ovr : '') + '</span>' +
+            '<span class="tera-edit hidden" style="display:none;gap:6px;flex:1;min-width:220px;">' +
+              '<input type="text" class="tera-edit-pos" placeholder="Mevki" value="' + (p.pos ? escapeHtml(p.pos) : '') + '" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--chalk);font-size:12px;">' +
+              '<input type="number" class="tera-edit-ovr" placeholder="Güç" value="' + (p.ovr || '') + '" style="width:60px;padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--chalk);font-size:12px;">' +
+            '</span>' +
+            '<span style="display:flex;gap:6px;">' +
+            '<button class="btn btn-ghost btn-sm" data-teraEditToggle="' + encodeURIComponent(p.name) + '">✏️</button>' +
+            '<button class="btn btn-success btn-sm hidden" data-teraSave="' + encodeURIComponent(p.name) + '" style="display:none;">💾</button>' +
             '<button class="btn btn-danger btn-sm" data-teraDel="' + encodeURIComponent(p.name) + '">🗑</button>' +
+            '</span>' +
             '</div>';
         }).join('');
+
+        // Düzenle / kaydet toggle
+        var editBtns = listBox.querySelectorAll('[data-teraEditToggle]');
+        for (var e = 0; e < editBtns.length; e++) {
+          editBtns[e].addEventListener('click', function () {
+            var row = this.closest('[data-teraRow]');
+            row.querySelector('.tera-view').style.display = 'none';
+            row.querySelector('.tera-edit').style.display = 'flex';
+            this.style.display = 'none';
+            row.querySelector('[data-teraSave]').style.display = 'inline-block';
+          });
+        }
+        var saveBtns = listBox.querySelectorAll('[data-teraSave]');
+        for (var s = 0; s < saveBtns.length; s++) {
+          (function (name) {
+            saveBtns[s].addEventListener('click', function () {
+              var row = this.closest('[data-teraRow]');
+              var newPos = row.querySelector('.tera-edit-pos').value.trim();
+              var newOvr = row.querySelector('.tera-edit-ovr').value.trim();
+              fetch('/api/admin/team-eras/' + teamSel.value + '/' + eraSel.value + '/player', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+                body: JSON.stringify({ oldName: name, pos: newPos || null, ovr: newOvr ? parseInt(newOvr, 10) : null })
+              }).then(function (res) {
+                if (!res.ok) throw new Error('Güncellenemedi');
+                renderList();
+                toast('Oyuncu güncellendi.', 'success');
+              }).catch(function (err) { toast(err.message, 'error'); });
+            });
+          })(decodeURIComponent(saveBtns[s].dataset.terasave));
+        }
+
         var delBtns = listBox.querySelectorAll('[data-teraDel]');
         for (var i = 0; i < delBtns.length; i++) {
           (function (name) {
@@ -1561,21 +1602,30 @@
       var lines = (pasteBox.value || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
       if (!lines.length) { statusEl.textContent = '⚠️ En az bir oyuncu satırı girin.'; return; }
 
+      var eraChecks = document.querySelectorAll('.tera-era-check:checked');
+      var selectedEras = Array.prototype.map.call(eraChecks, function (c) { return c.value; });
+      if (!selectedEras.length) { statusEl.textContent = '⚠️ En az bir dönem seçin.'; return; }
+
       var players = lines.map(function (line) {
         var parts = line.split('|').map(function (s) { return s.trim(); });
         return { name: parts[0] || '', pos: parts[1] || null, ovr: parts[2] ? parseInt(parts[2], 10) : null };
       }).filter(function (p) { return p.name; });
 
       statusEl.textContent = 'Ekleniyor...';
-      fetch('/api/admin/team-eras', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
-        body: JSON.stringify({ teamId: teamSel.value, era: eraSel.value, players: players })
-      }).then(function (res) {
-        if (!res.ok) throw new Error('Sunucu hatası (' + res.status + ')');
-        return res.json();
-      }).then(function (data) {
-        statusEl.textContent = '✅ ' + data.added + ' yeni oyuncu eklendi (' + (players.length - data.added) + ' tanesi zaten vardı, atlandı).';
+      var requests = selectedEras.map(function (era) {
+        return fetch('/api/admin/team-eras', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+          body: JSON.stringify({ teamId: teamSel.value, era: era, players: players })
+        }).then(function (res) {
+          if (!res.ok) throw new Error('Sunucu hatası (' + era + ')');
+          return res.json();
+        }).then(function (data) { return { era: era, added: data.added }; });
+      });
+
+      Promise.all(requests).then(function (results) {
+        var summary = results.map(function (r) { return r.era + ': ' + r.added + ' eklendi'; }).join(', ');
+        statusEl.textContent = '✅ ' + summary;
         pasteBox.value = '';
         renderList();
         toast('Oyuncular eklendi. Sitedeki oyuncu havuzuna da yansıdı.', 'success');

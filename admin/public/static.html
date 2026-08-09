@@ -499,13 +499,22 @@ Filan Fistik</code>
             <select id="tera-team" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-3);color:var(--chalk);"></select>
           </div>
           <div>
-            <label class="text-muted" style="font-size:12px;">Dönem</label>
+            <label class="text-muted" style="font-size:12px;">Görüntülenen dönem (aşağıdaki liste için)</label>
             <select id="tera-era" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-3);color:var(--chalk);">
               <option value="1990lar">1990lar</option>
               <option value="2000ler">2000ler</option>
               <option value="2010lar">2010lar</option>
               <option value="2020ler">2020ler</option>
             </select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label class="text-muted" style="font-size:12px;">Bu oyuncular hangi dönem(ler)e eklensin? (birden fazla seçebilirsiniz — örn. hem 2010lar hem 2020lerde oynamışsa ikisini de işaretleyin)</label>
+          <div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="1990lar"> 1990lar</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="2000ler"> 2000ler</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="2010lar" checked> 2010lar</label>
+            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="2020ler" checked> 2020ler</label>
           </div>
         </div>
         <textarea id="tera-paste" rows="8" style="width:100%;margin-top:10px;background:var(--surface-3);color:var(--chalk);border:1px solid var(--border-strong);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:13px;" placeholder="Cristiano Ronaldo | Forvet | 91&#10;Kaka | Orta Saha | 88"></textarea>

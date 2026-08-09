@@ -179,6 +179,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   <h2>🏟️ SAHA'ya Hoş Geldin</h2>
   <p>Liderlik tablosuna katılmak için kullanıcı adı belirle</p>
   <input class="login-input" id="usernameInput" type="text" placeholder="Kullanıcı adın (2-20 karakter)" maxlength="20" autocomplete="off">
+  <input class="login-input" id="pinInput" type="password" inputmode="numeric" placeholder="PIN (4 haneli, ilk girişte belirlersin)" maxlength="8" autocomplete="off" style="margin-top:8px;">
   <button class="login-btn" id="loginBtn">GİRİŞ YAP</button>
   <div class="login-error" id="loginError"></div>
   <div class="skip-link" id="skipLogin">Misafir olarak devam et →</div>
@@ -299,7 +300,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">v2.1</span>
   </div>
 </footer>
-<script src="js/saha-core.js?v=3"></script>
+<script src="js/saha-core.js?v=4"></script>
 <script>
   const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -309,6 +310,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   const userInfo = document.getElementById('userInfo');
   const gameGrid = document.getElementById('gameGrid');
   const usernameInput = document.getElementById('usernameInput');
+  const pinInput = document.getElementById('pinInput');
   const loginBtn = document.getElementById('loginBtn');
   const loginError = document.getElementById('loginError');
   const skipLogin = document.getElementById('skipLogin');
@@ -521,14 +523,19 @@ function showUserDashboard() {
   }
   loginBtn.addEventListener('click', async () => {
     const username = usernameInput.value.trim();
+    const pin = pinInput.value.trim();
     if (username.length < 2 || username.length > 20) {
       loginError.textContent = 'Kullanıcı adı 2-20 karakter arası olmalıdır.';
+      return;
+    }
+    if (pin.length < 4) {
+      loginError.textContent = 'PIN en az 4 haneli olmalıdır. İlk girişinde kendin belirlersin, sonraki girişlerde aynısını kullanman gerekir.';
       return;
     }
     loginBtn.disabled = true;
     loginBtn.textContent = 'Giriş yapılıyor...';
     try {
-      const user = await SAHA.login(username);
+      const user = await SAHA.login(username, pin);
       loginError.textContent = '';
       showUserDashboard();
     } catch (e) {
@@ -538,11 +545,15 @@ function showUserDashboard() {
     loginBtn.textContent = 'GİRİŞ YAP';
   });
   usernameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') pinInput.focus();
+  });
+  pinInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') loginBtn.click();
   });
   skipLogin.addEventListener('click', () => {
     const tempName = 'Misafir_' + Math.floor(Math.random() * 10000);
-    SAHA.login(tempName).then(() => showUserDashboard()).catch(() => {
+    const tempPin = String(Math.floor(1000 + Math.random() * 9000));
+    SAHA.login(tempName, tempPin).then(() => showUserDashboard()).catch(() => {
       const localUser = { id: Date.now(), username: tempName, avatar: 'default' };
       SAHA.setLocalUser(localUser);
       showUserDashboard();

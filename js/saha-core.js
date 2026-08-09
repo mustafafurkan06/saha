@@ -12,9 +12,19 @@ async function apiFetch(path, options = {}) {
       ...options,
       headers: { 'Content-Type': 'application/json', ...options.headers }
     });
+    if (res.status === 401) {
+      // Yetkilendirme reddi (örn. yanlış PIN) — bu bir ağ hatası DEĞİL,
+      // yukarı fırlatılmalı ki çağıran taraf sessizce "çevrimdışı oturum"
+      // açmasın (yoksa PIN koruması anlamsız kalır).
+      const data = await res.json().catch(() => ({}));
+      const err = new Error(data.error || 'Yetkisiz erişim.');
+      err.status = 401;
+      throw err;
+    }
     if (!res.ok) return null;
     return await res.json();
   } catch (e) {
+    if (e && e.status === 401) throw e;
     console.warn('Backend bağlantı hatası, localStorage kullanılıyor:', e.message);
     return null;
   }
@@ -27,15 +37,37 @@ window.SAHA = {
     setLocalUser: function(user) {
         localStorage.setItem('saha_current_user', JSON.stringify(user));
     },
-    login: async function(username) {
-        const apiUser = await apiFetch('/api/login', {
-            method: 'POST',
-            body: JSON.stringify({ username })
-        });
+    getSavedPin: function() {
+        return localStorage.getItem('saha_pin') || '';
+    },
+    login: async function(username, pin) {
+        // Aynı cihazda daha önce PIN belirlenmişse ve şimdi PIN verilmemişse
+        // (örn. otomatik/sessiz giriş), önceki PIN'i kullan.
+        if (!pin) pin = this.getSavedPin();
+
+        let apiUser;
+        try {
+            apiUser = await apiFetch('/api/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, pin })
+            });
+        } catch (e) {
+            if (e && e.status === 401) {
+                // PIN yanlış / kullanıcı adı başkasına ait — ÇEVRİMDIŞI
+                // OTURUM AÇMA, hatayı yukarı fırlat ki giriş ekranı
+                // reddedildiğini göstersin.
+                throw e;
+            }
+            apiUser = null; // gerçek bir ağ hatası, çevrimdışına düş
+        }
+
         if (apiUser) {
             this.setLocalUser(apiUser);
+            if (pin) localStorage.setItem('saha_pin', pin);
             return apiUser;
         }
+        // Sunucuya hiç ulaşılamadıysa (bağlantı sorunu) sadece bu cihazda
+        // geçerli, çevrimdışı bir oturum aç.
         const user = { id: Date.now(), username: username, avatar: 'default' };
         this.setLocalUser(user);
         return user;
@@ -68,15 +100,35 @@ window.SAHA = {
     submitScoreAPI: async function(gameId, score, metadata) {
         const user = this.getLocalUser();
         if (!user || !user.id) return;
-        
+
+        const numericScore = Number(score);
+        if (isNaN(numericScore)) {
+            console.warn('[SAHA] Geçersiz puan, gönderilmedi:', score);
+            return;
+        }
+
         const payload = {
             user_id: typeof user.id === 'number' ? user.id : Date.now(),
             username: user.username,
             game_type: gameId,
-            score: score,
+            score: numericScore,
             details: metadata ? JSON.stringify(metadata) : null
         };
-        
+
+        // ÖNEMLİ: navigator.sendBeacon kullanıyoruz çünkü fetch() isteği,
+        // kullanıcı sonucu görüp hemen sayfadan ayrılırsa (başka sayfaya
+        // geçerse / sekmeyi kapatırsa) yarıda kesilebiliyor — özellikle
+        // sunucu "uyku modundan" uyanırken (Render ücretsiz plan) bu süre
+        // uzayabiliyor. sendBeacon, sayfa kapansa bile isteği arka planda
+        // güvenilir şekilde tamamlamaya çalışır.
+        try {
+            if (navigator.sendBeacon) {
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                const ok = navigator.sendBeacon((window.SAHA_API || '') + '/api/score', blob);
+                if (ok) return;
+            }
+        } catch (e) { /* sendBeacon desteklenmiyorsa fetch'e düş */ }
+
         await apiFetch('/api/score', {
             method: 'POST',
             body: JSON.stringify(payload)

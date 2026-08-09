@@ -161,10 +161,10 @@ router.post('/admin/players/reset', AdminAuth.requireAdmin, (req, res) => {
 
 router.post('/login', (req, res) => {
   try {
-    const { username } = req.body || {};
-    const user = UsersStore.findOrCreateUser(username);
-    if (!user) return res.status(400).json({ error: 'Kullanıcı adı gerekli' });
-    res.json(user);
+    const { username, pin } = req.body || {};
+    const result = UsersStore.loginUser(username, pin);
+    if (result.error) return res.status(401).json({ error: result.error });
+    res.json(result.user);
   } catch (err) {
     handleError(res, err);
   }
@@ -173,10 +173,11 @@ router.post('/login', (req, res) => {
 router.post('/score', (req, res) => {
   try {
     const { user_id, username, game_type, score, details } = req.body || {};
-    if (user_id == null || !game_type || typeof score !== 'number') {
-      return res.status(400).json({ error: 'Eksik alanlar (user_id, game_type, score gerekli)' });
+    const numericScore = Number(score);
+    if (user_id == null || !game_type || isNaN(numericScore)) {
+      return res.status(400).json({ error: 'Eksik alanlar (user_id, game_type, geçerli bir score gerekli)' });
     }
-    const entry = UsersStore.addScore({ user_id, username, game_type, score, details });
+    const entry = UsersStore.addScore({ user_id, username, game_type, score: numericScore, details });
     res.json({ ok: true, entry });
   } catch (err) {
     handleError(res, err);
@@ -292,6 +293,18 @@ router.post('/admin/team-eras', AdminAuth.requireAdmin, (req, res) => {
     }
     const result = TeamErasStore.addPlayers(teamId, era, players);
     res.json({ ok: true, added: result.added, list: result.list });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.put('/admin/team-eras/:teamId/:era/player', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { oldName, name, pos, ovr } = req.body || {};
+    if (!oldName) return res.status(400).json({ error: 'oldName gerekli' });
+    const ok = TeamErasStore.updatePlayer(req.params.teamId, req.params.era, oldName, { name, pos, ovr });
+    if (!ok) return res.status(404).json({ error: 'Bulunamadı' });
+    res.json({ ok: true });
   } catch (err) {
     handleError(res, err);
   }
