@@ -357,41 +357,35 @@ html, body { display: flex; flex-direction: column; }
   </div>
 </div>
 
-<script src="js/saha-core.js?v=2"></script>
+<script src="js/saha-core.js?v=3"></script>
 <script src="data/teams.js"></script>
 <script>
 SAHA.applyTheme();
 // ===== VERITABANI =====
-// Admin statik panelden yapılan DÜZENLEMELERİ (teams_era_edits) ve
-// EKSTRA takımları (teams_era_extra) DB_TEAMS'a uygula.
-// localStorage yoksa (ör. dosya protokolü kısıtlaması) normal veri kullanılır.
+// Admin panelden yapılan DÜZENLEMELERİ (teams_era_edits, sunucuda saklı) ve
+// EKSTRA takımları (teams_era_extra, hâlâ yerel) DB_TEAMS'a uygular.
+// Önce temel veriyle hemen başlar, sunucudan gelen ekler hazır olunca
+// DB_TEAMS nesnesi YERİNDE güncellenir (referans aynı kaldığı için oyun
+// kodu ekstra bir şey yapmadan güncel veriyi görür).
 const __MERGE_TEAMS = (function () {
   const base = (typeof TEAMS_ERA !== 'undefined' ? TEAMS_ERA : []);
-  // Ekstra takımlar (admin panel "Ekle" bölümü)
   let extra = [];
-  let edits = {};
   let renames = {};
   try {
     extra = JSON.parse(localStorage.getItem('teams_era_extra') || '[]') || [];
-    edits = JSON.parse(localStorage.getItem('teams_era_edits') || '{}') || {};
-    // Takım adı yeniden adlandırmaları: { "takimId": "Yeni Ad" }
     renames = JSON.parse(localStorage.getItem('teams_era_renames') || '{}') || {};
   } catch (e) { /* localStorage erişilemezse yok say */ }
 
-  // Düzenlemeleri mevcut takımlara uygula (dönem kadrolarını değiştir)
   const merged = base.map(t => {
     const eras = {};
     for (const eraKey in (t.eras || {})) {
       if (!Object.prototype.hasOwnProperty.call(t.eras, eraKey)) continue;
-      const k = t.id + '::' + eraKey;
-      eras[eraKey] = edits[k] ? edits[k].slice() : t.eras[eraKey].slice();
+      eras[eraKey] = t.eras[eraKey].slice();
     }
-    // Takım adı: yeniden adlandırma varsa onu kullan
     const teamName = renames[t.id] ? renames[t.id] : t.name;
     return { id: t.id, name: teamName, eras };
   });
 
-  // Ekstra takımları ekle
   for (const t of extra) {
     merged.push({ id: t.id, name: t.name, eras: t.eras || {} });
   }
@@ -399,6 +393,34 @@ const __MERGE_TEAMS = (function () {
 })();
 
 const DB_TEAMS = __MERGE_TEAMS;
+
+// Sunucudaki admin dönem eklerini (backend/team-eras-store.js) çek ve
+// DB_TEAMS'e uygula (eklenen oyuncular, temel kadronun ÜZERİNE eklenir).
+(function () {
+  fetch('/api/team-eras').then(function (res) {
+    return res.ok ? res.json() : {};
+  }).then(function (edits) {
+    for (const key in edits) {
+      if (!Object.prototype.hasOwnProperty.call(edits, key)) continue;
+      const parts = key.split('::');
+      const teamId = parts[0], era = parts[1];
+      const team = DB_TEAMS.find(function (t) { return t.id === teamId; });
+      if (!team || !team.eras[era]) continue;
+      const existingNames = {};
+      team.eras[era].forEach(function (n) { existingNames[String(n).toLowerCase().trim()] = true; });
+      (edits[key] || []).forEach(function (p) {
+        var name = p && p.name;
+        if (!name) return;
+        var k = String(name).toLowerCase().trim();
+        if (existingNames[k]) return;
+        existingNames[k] = true;
+        team.eras[era].push(name);
+      });
+    }
+  }).catch(function (e) {
+    console.warn('[SAHA] 38-0 sunucu ekleri alınamadı:', e.message);
+  });
+})();
 
 const LIG_TAKIMLARI = ['Fenerbahçe', 'Galatasaray', 'Beşiktaş', 'Trabzonspor', 'Bursaspor', 'Antalyaspor', 'Samsunspor', 'Göztepe', 'Kasımpaşa', 'Konyaspor', 'Sivasspor', 'Alanyaspor', 'Kayserispor', 'Rizespor', 'Gaziantep FK', 'Başakşehir', 'Ankaragücü', 'Adana Demirspor', 'Hatayspor', 'Eyüpspor', 'Bodrumspor'];
 

@@ -39,6 +39,7 @@
       <button class="nav-item" data-page="backup"><span class="nav-ico">💾</span><span>Yedekleme</span></button>
 <div class="nav-group-label">Oyunlar</div>
       <button class="nav-item" data-page="about"><span class="nav-ico">🎮</span><span>Oyun Yönetimi</span></button>
+      <button class="nav-item" data-page="teameras"><span class="nav-ico">📜</span><span>38-0 Dönem Oyuncuları</span></button>
       <div class="nav-group-label">Geribildirim</div>
       <button class="nav-item" data-page="feedback"><span class="nav-ico">📬</span><span>Geri Bildirimler</span></button>
     </nav>
@@ -472,6 +473,51 @@
           <div class="card-head" style="margin-top:14px;"><h4>📋 Oyuncu Listesi</h4></div>
           <div id="anagram-list" class="empty-cards">Yükleniyor...</div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ 38-0 DÖNEM OYUNCULARI ============ -->
+    <section class="page" id="page-teameras">
+      <div class="page-head">
+        <div>
+          <h1>38-0 Dönem Oyuncuları</h1>
+          <span class="page-sub">Bir takım + dönem seçip, oyuncuları toplu yapıştırarak ekleyin</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>➕ Toplu Oyuncu Ekle</h3></div>
+        <p class="text-muted">
+          Format: her satıra bir oyuncu, <b>İsim Soyisim | Mevki | Güç</b> şeklinde (mevki ve güç opsiyonel).<br>
+          Örnek:<br>
+          <code style="display:block;background:var(--surface-3);padding:8px;border-radius:8px;margin-top:6px;white-space:pre-line;">Cristiano Ronaldo | Forvet | 91
+Kaka | Orta Saha | 88
+Filan Fistik</code>
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+          <div>
+            <label class="text-muted" style="font-size:12px;">Takım</label>
+            <select id="tera-team" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-3);color:var(--chalk);"></select>
+          </div>
+          <div>
+            <label class="text-muted" style="font-size:12px;">Dönem</label>
+            <select id="tera-era" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-3);color:var(--chalk);">
+              <option value="1990lar">1990lar</option>
+              <option value="2000ler">2000ler</option>
+              <option value="2010lar">2010lar</option>
+              <option value="2020ler">2020ler</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="tera-paste" rows="8" style="width:100%;margin-top:10px;background:var(--surface-3);color:var(--chalk);border:1px solid var(--border-strong);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:13px;" placeholder="Cristiano Ronaldo | Forvet | 91&#10;Kaka | Orta Saha | 88"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button id="tera-add-btn" class="btn btn-success">➕ Ekle</button>
+          <button id="tera-clear-era-btn" class="btn btn-danger">🗑 Bu Dönemin Eklerini Temizle</button>
+        </div>
+        <div id="tera-status" class="text-muted pad"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>📋 Seçili Takım/Dönem — Eklenen Oyuncular</h3></div>
+        <div id="tera-list" class="empty-cards">Bir takım ve dönem seçin.</div>
       </div>
     </section>
 

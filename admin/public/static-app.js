@@ -1495,6 +1495,113 @@
     loadFeedback();
   }
 
+  // ===== 38-0 DÖNEM OYUNCULARI (sunucu API üzerinden) =====
+  function setupTeamEras() {
+    var teamSel = $('tera-team');
+    var eraSel = $('tera-era');
+    var pasteBox = $('tera-paste');
+    var addBtn = $('tera-add-btn');
+    var clearBtn = $('tera-clear-era-btn');
+    var statusEl = $('tera-status');
+    var listBox = $('tera-list');
+    if (!teamSel || typeof TEAMS_ERA === 'undefined') return;
+
+    // Takım listesini doldur
+    teamSel.innerHTML = TEAMS_ERA.map(function (t) {
+      return '<option value="' + t.id + '">' + escapeHtml(t.name) + '</option>';
+    }).join('');
+
+    function currentKey() {
+      return teamSel.value + '::' + eraSel.value;
+    }
+
+    function renderList() {
+      var token = window.getAdminToken ? window.getAdminToken() : null;
+      if (!token) return;
+      fetch('/api/team-eras').then(function (res) { return res.json(); }).then(function (data) {
+        var list = data[currentKey()] || [];
+        if (!list.length) {
+          listBox.innerHTML = '<div class="empty-msg">Bu takım/dönem için admin panelinden eklenmiş oyuncu yok. (Temel kadro data/teams.js dosyasında, burada sadece EK oyuncular görünür.)</div>';
+          return;
+        }
+        listBox.innerHTML = list.map(function (p) {
+          return '<div class="mini-stat" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<span>' + escapeHtml(p.name) + (p.pos ? ' · ' + escapeHtml(p.pos) : '') + (p.ovr ? ' · ' + p.ovr : '') + '</span>' +
+            '<button class="btn btn-danger btn-sm" data-teraDel="' + encodeURIComponent(p.name) + '">🗑</button>' +
+            '</div>';
+        }).join('');
+        var delBtns = listBox.querySelectorAll('[data-teraDel]');
+        for (var i = 0; i < delBtns.length; i++) {
+          (function (name) {
+            delBtns[i].addEventListener('click', function () {
+              fetch('/api/admin/team-eras/' + teamSel.value + '/' + eraSel.value + '/player', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+                body: JSON.stringify({ name: name })
+              }).then(function (res) {
+                if (!res.ok) throw new Error('Silinemedi');
+                renderList();
+                toast('Oyuncu silindi.', 'success');
+              }).catch(function (err) { toast(err.message, 'error'); });
+            });
+          })(decodeURIComponent(delBtns[i].dataset.teradel));
+        }
+      }).catch(function () {
+        listBox.innerHTML = '<div class="empty-msg">Liste alınamadı.</div>';
+      });
+    }
+
+    teamSel.addEventListener('change', renderList);
+    eraSel.addEventListener('change', renderList);
+
+    if (addBtn) addBtn.addEventListener('click', function () {
+      var token = window.getAdminToken ? window.getAdminToken() : null;
+      if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
+
+      var lines = (pasteBox.value || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      if (!lines.length) { statusEl.textContent = '⚠️ En az bir oyuncu satırı girin.'; return; }
+
+      var players = lines.map(function (line) {
+        var parts = line.split('|').map(function (s) { return s.trim(); });
+        return { name: parts[0] || '', pos: parts[1] || null, ovr: parts[2] ? parseInt(parts[2], 10) : null };
+      }).filter(function (p) { return p.name; });
+
+      statusEl.textContent = 'Ekleniyor...';
+      fetch('/api/admin/team-eras', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+        body: JSON.stringify({ teamId: teamSel.value, era: eraSel.value, players: players })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('Sunucu hatası (' + res.status + ')');
+        return res.json();
+      }).then(function (data) {
+        statusEl.textContent = '✅ ' + data.added + ' yeni oyuncu eklendi (' + (players.length - data.added) + ' tanesi zaten vardı, atlandı).';
+        pasteBox.value = '';
+        renderList();
+        toast('Oyuncular eklendi. Sitedeki oyuncu havuzuna da yansıdı.', 'success');
+      }).catch(function (err) {
+        statusEl.textContent = '⚠️ Hata: ' + err.message;
+      });
+    });
+
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      if (!confirm('Bu takımın bu dönemine admin panelinden eklenmiş TÜM oyuncular silinecek (temel kadro etkilenmez). Emin misiniz?')) return;
+      var token = window.getAdminToken ? window.getAdminToken() : null;
+      if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
+      fetch('/api/admin/team-eras/' + teamSel.value + '/' + eraSel.value, {
+        method: 'DELETE',
+        headers: { 'x-admin-token': token }
+      }).then(function (res) {
+        if (!res.ok) throw new Error('Sunucu hatası');
+        renderList();
+        toast('Dönemin ekleri temizlendi.', 'success');
+      }).catch(function (err) { toast(err.message, 'error'); });
+    });
+
+    renderList();
+    window.__reloadTeamEras = renderList;
+  }
+
   loadAll();
   renderAll();
   setupK11();
@@ -1510,10 +1617,12 @@
   setupNavigation();
   setupActionButtons();
   setupFeedback();
+  setupTeamEras();
 
   // Giriş yapıldıktan sonra (token o an hazır olduğunda) geri bildirimleri
   // tekrar yükle — sayfa ilk açıldığında henüz giriş yapılmamış olabilir.
   window.onAdminAuthenticated = function () {
     loadFeedback();
+    if (window.__reloadTeamEras) window.__reloadTeamEras();
   };
 })();

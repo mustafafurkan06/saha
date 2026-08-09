@@ -7,12 +7,14 @@
 require('dotenv').config();
 
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 
 const apiRoutes = require('./api-routes');
 const SquadCache = require('./squad-cache');
 const PlayersStore = require('./players-store');
+const TeamErasStore = require('./team-eras-store');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -24,25 +26,103 @@ app.use(express.json());
 // ---- API uçları ----
 app.use('/api', apiRoutes);
 
+// TEAMS_ERA verisini (takım id -> isim eşleşmesi için) bir kez oku ve önbelleğe al
+let _teamsEraCache = null;
+function getTeamsEra() {
+  if (_teamsEraCache) return _teamsEraCache;
+  try {
+    const vm = require('vm');
+    const code = fs.readFileSync(path.join(ROOT_DIR, 'data', 'teams.js'), 'utf-8');
+    const sandbox = {};
+    vm.createContext(sandbox);
+    vm.runInContext(code + '\nthis.__TEAMS_ERA__ = TEAMS_ERA;', sandbox);
+    _teamsEraCache = sandbox.__TEAMS_ERA__ || [];
+  } catch (e) {
+    console.warn('[SAHA] data/teams.js okunamadı:', e.message);
+    _teamsEraCache = [];
+  }
+  return _teamsEraCache;
+}
+
+function makeEraPlayer(nextId, name, teamName, pos, ovr) {
+  const mevki = pos || 'Orta Saha';
+  const guc = (ovr != null && ovr > 0) ? Math.max(55, Math.min(99, parseInt(ovr, 10))) : 75;
+  const zorluk = guc >= 90 ? 1 : guc >= 82 ? 2 : 3;
+  const deger = Math.max(1, Math.round(Math.pow(guc / 100, 3) * 220));
+  return {
+    id: nextId, name, uyruk: '', lig: 'Süper Lig', kulup: teamName || 'Bilinmiyor',
+    mevki, yas: 25, no: 0, ayak: 'Sağ', zorluk, deger, guc, _from38: true,
+  };
+}
+
 // ---- js/players.js'i sunucudaki güncel veriden dinamik üret ----
 // Statik dosya sunulmadan ÖNCE burada yakalanır ki admin panelinden
-// yapılan değişiklikler tüm ziyaretçilere yansısın.
+// yapılan değişiklikler (oyuncular + 38-0 dönem ekleri) tüm ziyaretçilere yansısın.
 app.get('/js/players.js', (req, res) => {
-  const players = PlayersStore.getAll();
+  const basePlayers = PlayersStore.getAll().slice();
+
+  // 38-0 dönem ekleri, isim çakışmadıkça havuza eklenir (aynı mantık eskiden
+  // tarayıcıda localStorage üzerinden çalışıyordu, artık sunucuda ve herkes
+  // için ortak).
+  const seen = {};
+  let maxId = 0;
+  for (const p of basePlayers) {
+    if (p && p.name) seen[String(p.name).toLowerCase().trim()] = true;
+    if (p && typeof p.id === 'number' && p.id > maxId) maxId = p.id;
+  }
+
+  const teamsEra = getTeamsEra();
+  const eraEdits = TeamErasStore.getAll();
+  const enriched = basePlayers.slice();
+
+  for (const key of Object.keys(eraEdits)) {
+    const parts = key.split('::');
+    const teamId = parts[0];
+    const team = teamsEra.find((t) => t.id === teamId);
+    const teamName = team ? team.name : '';
+    const list = eraEdits[key] || [];
+    for (const p of list) {
+      const name = p && p.name;
+      if (!name) continue;
+      const k = String(name).toLowerCase().trim();
+      if (seen[k]) continue;
+      seen[k] = true;
+      maxId++;
+      enriched.push(makeEraPlayer(maxId, name, teamName, p.pos, p.ovr));
+    }
+  }
+
   res.type('application/javascript');
   res.send(
-    `// Bu dosya sunucu tarafından dinamik üretilir (backend/players-store.js)\n` +
-    `const PLAYERS = ${JSON.stringify(players)};\n` +
+    `// Bu dosya sunucu tarafından dinamik üretilir (backend/players-store.js + team-eras-store.js)\n` +
+    `const PLAYERS = ${JSON.stringify(enriched)};\n` +
     `window.PLAYERS = PLAYERS;\n` +
     `console.log('[SAHA] ' + window.PLAYERS.length + ' oyuncu yüklendi (sunucudan)');\n`
   );
 });
 
 // ---- Admin paneli (statik) ----
-app.use('/admin', express.static(path.join(ROOT_DIR, 'admin', 'public')));
+app.use('/admin', express.static(path.join(ROOT_DIR, 'admin', 'public'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 // ---- Oyunun statik dosyaları (HTML, CSS, JS, data) ----
-app.use(express.static(ROOT_DIR, { extensions: ['html'] }));
+// JS/CSS dosyaları için "no-cache" gönderiyoruz: tarayıcı dosyayı hâlâ
+// önbellekte tutar ama HER İSTEKTE sunucuya "değişmiş mi?" diye sorar
+// (304 Not Modified / yeni içerik). Bu, admin panelinden yapılan kod
+// güncellemelerinin tarayıcılarda "takılı kalmasını" önler.
+app.use(express.static(ROOT_DIR, {
+  extensions: ['html'],
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 // ---- Basit sağlık kontrolü ----
 app.get('/healthz', (req, res) => res.json({ status: 'ok', uptime: process.uptime() }));

@@ -12,6 +12,7 @@ const PlayersStore = require('./players-store');
 const AdminAuth = require('./admin-auth');
 const UsersStore = require('./users-store');
 const FeedbackStore = require('./feedback-store');
+const TeamErasStore = require('./team-eras-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -265,6 +266,51 @@ router.delete('/admin/feedback/:id', AdminAuth.requireAdmin, (req, res) => {
   try {
     const ok = FeedbackStore.remove(req.params.id);
     if (!ok) return res.status(404).json({ error: 'Bulunamadı' });
+    res.json({ ok: true });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---------------- 38-0 Dönem Oyuncuları (Takım/Dönem Kadroları) ----------------
+
+// Herkese açık: 38-0.html ve js/players.js bu veriyi okur
+router.get('/team-eras', (req, res) => {
+  try {
+    res.json(TeamErasStore.getAll());
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// Korumalı: admin panelinden toplu oyuncu ekleme
+router.post('/admin/team-eras', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { teamId, era, players } = req.body || {};
+    if (!teamId || !era || !Array.isArray(players)) {
+      return res.status(400).json({ error: 'teamId, era ve players (dizi) gerekli' });
+    }
+    const result = TeamErasStore.addPlayers(teamId, era, players);
+    res.json({ ok: true, added: result.added, list: result.list });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.delete('/admin/team-eras/:teamId/:era/player', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { name } = req.body || {};
+    if (!name) return res.status(400).json({ error: 'name gerekli' });
+    const ok = TeamErasStore.removePlayer(req.params.teamId, req.params.era, name);
+    res.json({ ok });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.delete('/admin/team-eras/:teamId/:era', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    TeamErasStore.clearEra(req.params.teamId, req.params.era);
     res.json({ ok: true });
   } catch (err) {
     handleError(res, err);
