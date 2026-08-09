@@ -492,15 +492,29 @@
   }
 
   // 38-0
-  var T38_EDIT_KEY = 'teams_era_edits';
-  var T38_RENAME_KEY = 'teams_era_renames';
-  function getT38Edits() { try { return JSON.parse(localStorage.getItem(T38_EDIT_KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function saveT38Edits(edits) { localStorage.setItem(T38_EDIT_KEY, JSON.stringify(edits)); }
-  function getT38Renames() { try { return JSON.parse(localStorage.getItem(T38_RENAME_KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function saveT38Renames(renames) { localStorage.setItem(T38_RENAME_KEY, JSON.stringify(renames)); }
+  // 38-0 dönem düzenlemeleri artık SUNUCUDA saklanıyor (herkes için ortak).
+  // Aşağıdaki fonksiyonlar sunucudan okuyup sunucuya yazıyor.
+  var _teamErasCache = null; // { "takimId::donem": [...] }
+  var _teamRenamesCache = null; // { "takimId": "Yeni Ad" }
+
+  function fetchTeamErasEdits() {
+    return fetch('/api/team-eras').then(function (res) { return res.json(); }).then(function (data) {
+      _teamErasCache = data || {};
+      return _teamErasCache;
+    });
+  }
+  function fetchTeamRenames() {
+    return fetch('/api/team-renames').then(function (res) { return res.json(); }).then(function (data) {
+      _teamRenamesCache = data || {};
+      return _teamRenamesCache;
+    });
+  }
   function getExistingTeams() {
     var src = window['TEAMS_ERA'] || [];
-    var result = src.map(function (t) { return { id: t.id, name: t.name, eras: t.eras || {} }; });
+    var renames = _teamRenamesCache || {};
+    var result = src.map(function (t) {
+      return { id: t.id, name: renames[t.id] || t.name, eras: t.eras || {} };
+    });
     var extras = getJSON('teams_era_extra') || [];
     for (var i = 0; i < extras.length; i++) {
       var t = extras[i];
@@ -518,9 +532,9 @@
     for (var i = 0; i < teams.length; i++) if (teams[i].id === teamId) { t = teams[i]; break; }
     if (!t) return [];
     var base = (t.eras[era] || []);
-    var edits = getT38Edits();
+    var edits = _teamErasCache || {};
     var key = teamId + '::' + era;
-    if (edits[key]) return edits[key];
+    if (edits[key]) return edits[key].slice();
     return base.slice();
   }
   function entryName(e) { return (e && typeof e === 'object') ? e.name : String(e); }
@@ -538,6 +552,20 @@
       if (entryName(list[i]).trim().toLowerCase() === target.toLowerCase()) return true;
     }
     return false;
+  }
+  function saveEffectiveSquad(teamId, era, squad) {
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return Promise.reject(new Error('no token')); }
+    var key = teamId + '::' + era;
+    if (!_teamErasCache) _teamErasCache = {};
+    _teamErasCache[key] = squad;
+    return fetch('/api/admin/team-eras/' + teamId + '/' + era, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+      body: JSON.stringify({ players: squad })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Sunucuya kaydedilemedi (' + res.status + ')');
+    });
   }
 
   var _t38TeamSel = null;
@@ -568,12 +596,21 @@
     var saveBtn = $('t38-edit-save');
     var statusEl = $('t38-edit-status');
     if (!teamSel || !eraSel) return;
-    _t38TeamSel = teamSel;
-    _t38EraSel = eraSel;
-    _t38Teams = getExistingTeams();
-    var teams = _t38Teams;
-    teamSel.innerHTML = '<option value="">Takim secin...</option>' +
-      _t38Teams.map(function (t) { return '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>'; }).join('');
+    if (statusEl) statusEl.textContent = 'Yükleniyor...';
+
+    Promise.all([fetchTeamErasEdits(), fetchTeamRenames()]).then(function () {
+      _t38TeamSel = teamSel;
+      _t38EraSel = eraSel;
+      _t38Teams = getExistingTeams();
+      var teams = _t38Teams;
+      teamSel.innerHTML = '<option value="">Takim secin...</option>' +
+        _t38Teams.map(function (t) { return '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>'; }).join('');
+      if (statusEl) statusEl.textContent = '';
+      syncRenameField();
+    }).catch(function (err) {
+      if (statusEl) statusEl.textContent = '⚠️ Veri alınamadı: ' + err.message;
+    });
+
     function fillEras() {
       eraSel.innerHTML = '<option value="">Donem secin...</option>';
       var t = null;
@@ -614,12 +651,14 @@
       if (isNaN(ovr)) ovr = 75;
       ovr = Math.max(40, Math.min(99, ovr));
       cur.push({ name: name, pos: mevki, ovr: ovr });
-      var edits = getT38Edits();
-      edits[teamId + '::' + era] = cur;
-      saveT38Edits(edits);
-      renderEditPlayers();
-      if (statusEl) statusEl.textContent = 'Basarili: Eklendi. Kaydetmeyi unutmayin.';
-      toast('Oyuncu eklendi.', 'success');
+      if (statusEl) statusEl.textContent = 'Kaydediliyor...';
+      saveEffectiveSquad(teamId, era, cur).then(function () {
+        renderEditPlayers();
+        if (statusEl) statusEl.textContent = '✅ Eklendi ve kaydedildi.';
+        toast('Oyuncu eklendi.', 'success');
+      }).catch(function (err) {
+        if (statusEl) statusEl.textContent = '⚠️ Hata: ' + err.message;
+      });
     }
     function renderEditPlayers() {
       var teamId = teamSel.value;
@@ -640,11 +679,13 @@
             var teamId2 = teamSel.value, era2 = eraSel.value;
             var cur = getEffectiveSquad(teamId2, era2);
             cur.splice(idx, 1);
-            var edits = getT38Edits();
-            edits[teamId2 + '::' + era2] = cur;
-            saveT38Edits(edits);
-            renderEditPlayers();
-            if (statusEl) statusEl.textContent = 'Oyuncu cikarildi. Kaydetmeyi unutmayin.';
+            if (statusEl) statusEl.textContent = 'Kaydediliyor...';
+            saveEffectiveSquad(teamId2, era2, cur).then(function () {
+              renderEditPlayers();
+              if (statusEl) statusEl.textContent = '✅ Çıkarıldı ve kaydedildi.';
+            }).catch(function (err) {
+              if (statusEl) statusEl.textContent = '⚠️ Hata: ' + err.message;
+            });
           });
         })(parseInt(rems[r].dataset.t38rem, 10));
       }
@@ -657,7 +698,7 @@
     var renameStatus = $('t38-rename-status');
     function syncRenameField() {
       if (!nameInput || !teamSel.value) return;
-      var renames = getT38Renames();
+      var renames = _teamRenamesCache || {};
       if (renames[teamSel.value]) { nameInput.value = renames[teamSel.value]; }
       else {
         var t = null;
@@ -668,36 +709,54 @@
     }
     function updateRenameStatus() {
       if (!renameStatus) return;
-      var renames = getT38Renames();
+      var renames = _teamRenamesCache || {};
       renameStatus.textContent = renames[teamSel.value] ? 'Bu takim icin yeniden adlandirma aktif.' : '';
     }
+    var token = function () { return window.getAdminToken ? window.getAdminToken() : null; };
     if (renameBtn) {
       renameBtn.addEventListener('click', function () {
         if (!teamSel.value) { if (renameStatus) renameStatus.textContent = 'Uyari: Once takim secin.'; return; }
         var newName = (nameInput.value || '').trim();
         if (!newName) { if (renameStatus) renameStatus.textContent = 'Uyari: Takim adi bos olamaz.'; return; }
-        var renames = getT38Renames();
-        renames[teamSel.value] = newName;
-        saveT38Renames(renames);
-        var opt = teamSel.querySelector('option[value="' + teamSel.value + '"]');
-        if (opt) opt.textContent = newName;
-        updateRenameStatus();
-        if (renameStatus) renameStatus.textContent = 'Takim adi kaydedildi.';
-        toast('Takim adi yenilendi.', 'success');
+        var tk = token();
+        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
+        fetch('/api/admin/team-renames/' + teamSel.value, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'x-admin-token': tk },
+          body: JSON.stringify({ name: newName })
+        }).then(function (res) {
+          if (!res.ok) throw new Error('Kaydedilemedi');
+          if (!_teamRenamesCache) _teamRenamesCache = {};
+          _teamRenamesCache[teamSel.value] = newName;
+          var opt = teamSel.querySelector('option[value="' + teamSel.value + '"]');
+          if (opt) opt.textContent = newName;
+          updateRenameStatus();
+          if (renameStatus) renameStatus.textContent = 'Takim adi kaydedildi.';
+          toast('Takim adi yenilendi.', 'success');
+        }).catch(function (err) {
+          if (renameStatus) renameStatus.textContent = '⚠️ Hata: ' + err.message;
+        });
       });
     }
     if (renameClear) {
       renameClear.addEventListener('click', function () {
         if (!teamSel.value) return;
-        var renames = getT38Renames();
-        delete renames[teamSel.value];
-        saveT38Renames(renames);
-        syncRenameField();
-        if (renameStatus) renameStatus.textContent = 'Yeniden adlandirma kaldirildi.';
-        toast('Yeniden adlandirma kaldirildi.', 'success');
+        var tk = token();
+        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
+        fetch('/api/admin/team-renames/' + teamSel.value, {
+          method: 'DELETE',
+          headers: { 'x-admin-token': tk }
+        }).then(function (res) {
+          if (!res.ok) throw new Error('Kaldırılamadı');
+          if (_teamRenamesCache) delete _teamRenamesCache[teamSel.value];
+          syncRenameField();
+          if (renameStatus) renameStatus.textContent = 'Yeniden adlandirma kaldirildi.';
+          toast('Yeniden adlandirma kaldirildi.', 'success');
+        }).catch(function (err) {
+          if (renameStatus) renameStatus.textContent = '⚠️ Hata: ' + err.message;
+        });
       });
     }
-    syncRenameField();
     if (addBtn) {
       addBtn.addEventListener('click', function () {
         var teamId = teamSel.value, era = eraSel.value;
@@ -721,11 +780,19 @@
         var teamId = teamSel.value, era = eraSel.value;
         if (!teamId || !era) { if (statusEl) statusEl.textContent = 'Uyari: Once takim ve donem secin.'; return; }
         if (!confirm('Bu doneme ait tum duzenlemeler silinip orijinal kadro geri gelecek. Emin misiniz?')) return;
-        var edits = getT38Edits();
-        delete edits[teamId + '::' + era];
-        saveT38Edits(edits);
-        renderEditPlayers();
-        if (statusEl) statusEl.textContent = 'Donem sifirlandi.';
+        var tk = token();
+        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
+        fetch('/api/admin/team-eras/' + teamId + '/' + era, {
+          method: 'DELETE',
+          headers: { 'x-admin-token': tk }
+        }).then(function (res) {
+          if (!res.ok) throw new Error('Sıfırlanamadı');
+          if (_teamErasCache) delete _teamErasCache[teamId + '::' + era];
+          renderEditPlayers();
+          if (statusEl) statusEl.textContent = 'Donem sifirlandi.';
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = '⚠️ Hata: ' + err.message;
+        });
       });
     }
     if (saveBtn) {
@@ -733,11 +800,13 @@
         var teamId = teamSel.value, era = eraSel.value;
         if (!teamId || !era) { if (statusEl) statusEl.textContent = 'Uyari: Once takim ve donem secin.'; return; }
         var cur = getEffectiveSquad(teamId, era);
-        var edits = getT38Edits();
-        edits[teamId + '::' + era] = cur;
-        saveT38Edits(edits);
-        if (statusEl) statusEl.textContent = 'Donem kadrosu kaydedildi.';
-        toast('Donem kadrosu kaydedildi.', 'success');
+        if (statusEl) statusEl.textContent = 'Kaydediliyor...';
+        saveEffectiveSquad(teamId, era, cur).then(function () {
+          if (statusEl) statusEl.textContent = 'Donem kadrosu kaydedildi.';
+          toast('Donem kadrosu kaydedildi.', 'success');
+        }).catch(function (err) {
+          if (statusEl) statusEl.textContent = '⚠️ Hata: ' + err.message;
+        });
       });
     }
     renderEditPlayers();
@@ -1495,105 +1564,18 @@
     loadFeedback();
   }
 
-  // ===== 38-0 DÖNEM OYUNCULARI (sunucu API üzerinden) =====
+  // ===== 38-0 DÖNEM OYUNCULARI — SADECE TOPLU EKLEME (sunucu API üzerinden) =====
+  // Düzenleme/silme/görüntüleme "Oyun Yönetimi > 38-0" sekmesinde yapılır (setupT38Edit).
   function setupTeamEras() {
     var teamSel = $('tera-team');
-    var eraSel = $('tera-era');
     var pasteBox = $('tera-paste');
     var addBtn = $('tera-add-btn');
-    var clearBtn = $('tera-clear-era-btn');
     var statusEl = $('tera-status');
-    var listBox = $('tera-list');
     if (!teamSel || typeof TEAMS_ERA === 'undefined') return;
 
-    // Takım listesini doldur
     teamSel.innerHTML = TEAMS_ERA.map(function (t) {
       return '<option value="' + t.id + '">' + escapeHtml(t.name) + '</option>';
     }).join('');
-
-    function currentKey() {
-      return teamSel.value + '::' + eraSel.value;
-    }
-
-    function renderList() {
-      var token = window.getAdminToken ? window.getAdminToken() : null;
-      if (!token) return;
-      fetch('/api/team-eras').then(function (res) { return res.json(); }).then(function (data) {
-        var list = data[currentKey()] || [];
-        if (!list.length) {
-          listBox.innerHTML = '<div class="empty-msg">Bu takım/dönem için admin panelinden eklenmiş oyuncu yok. (Temel kadro data/teams.js dosyasında, burada sadece EK oyuncular görünür.)</div>';
-          return;
-        }
-        listBox.innerHTML = list.map(function (p) {
-          var safeName = escapeHtml(p.name).replace(/"/g, '&quot;');
-          return '<div class="mini-stat" data-teraRow="' + encodeURIComponent(p.name) + '" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">' +
-            '<span class="tera-view" style="flex:1;min-width:140px;">' + safeName + (p.pos ? ' · ' + escapeHtml(p.pos) : ' · —') + (p.ovr ? ' · ' + p.ovr : '') + '</span>' +
-            '<span class="tera-edit hidden" style="display:none;gap:6px;flex:1;min-width:220px;">' +
-              '<input type="text" class="tera-edit-pos" placeholder="Mevki" value="' + (p.pos ? escapeHtml(p.pos) : '') + '" style="width:90px;padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--chalk);font-size:12px;">' +
-              '<input type="number" class="tera-edit-ovr" placeholder="Güç" value="' + (p.ovr || '') + '" style="width:60px;padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--chalk);font-size:12px;">' +
-            '</span>' +
-            '<span style="display:flex;gap:6px;">' +
-            '<button class="btn btn-ghost btn-sm" data-teraEditToggle="' + encodeURIComponent(p.name) + '">✏️</button>' +
-            '<button class="btn btn-success btn-sm hidden" data-teraSave="' + encodeURIComponent(p.name) + '" style="display:none;">💾</button>' +
-            '<button class="btn btn-danger btn-sm" data-teraDel="' + encodeURIComponent(p.name) + '">🗑</button>' +
-            '</span>' +
-            '</div>';
-        }).join('');
-
-        // Düzenle / kaydet toggle
-        var editBtns = listBox.querySelectorAll('[data-teraEditToggle]');
-        for (var e = 0; e < editBtns.length; e++) {
-          editBtns[e].addEventListener('click', function () {
-            var row = this.closest('[data-teraRow]');
-            row.querySelector('.tera-view').style.display = 'none';
-            row.querySelector('.tera-edit').style.display = 'flex';
-            this.style.display = 'none';
-            row.querySelector('[data-teraSave]').style.display = 'inline-block';
-          });
-        }
-        var saveBtns = listBox.querySelectorAll('[data-teraSave]');
-        for (var s = 0; s < saveBtns.length; s++) {
-          (function (name) {
-            saveBtns[s].addEventListener('click', function () {
-              var row = this.closest('[data-teraRow]');
-              var newPos = row.querySelector('.tera-edit-pos').value.trim();
-              var newOvr = row.querySelector('.tera-edit-ovr').value.trim();
-              fetch('/api/admin/team-eras/' + teamSel.value + '/' + eraSel.value + '/player', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
-                body: JSON.stringify({ oldName: name, pos: newPos || null, ovr: newOvr ? parseInt(newOvr, 10) : null })
-              }).then(function (res) {
-                if (!res.ok) throw new Error('Güncellenemedi');
-                renderList();
-                toast('Oyuncu güncellendi.', 'success');
-              }).catch(function (err) { toast(err.message, 'error'); });
-            });
-          })(decodeURIComponent(saveBtns[s].dataset.terasave));
-        }
-
-        var delBtns = listBox.querySelectorAll('[data-teraDel]');
-        for (var i = 0; i < delBtns.length; i++) {
-          (function (name) {
-            delBtns[i].addEventListener('click', function () {
-              fetch('/api/admin/team-eras/' + teamSel.value + '/' + eraSel.value + '/player', {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
-                body: JSON.stringify({ name: name })
-              }).then(function (res) {
-                if (!res.ok) throw new Error('Silinemedi');
-                renderList();
-                toast('Oyuncu silindi.', 'success');
-              }).catch(function (err) { toast(err.message, 'error'); });
-            });
-          })(decodeURIComponent(delBtns[i].dataset.teradel));
-        }
-      }).catch(function () {
-        listBox.innerHTML = '<div class="empty-msg">Liste alınamadı.</div>';
-      });
-    }
-
-    teamSel.addEventListener('change', renderList);
-    eraSel.addEventListener('change', renderList);
 
     if (addBtn) addBtn.addEventListener('click', function () {
       var token = window.getAdminToken ? window.getAdminToken() : null;
@@ -1625,31 +1607,13 @@
 
       Promise.all(requests).then(function (results) {
         var summary = results.map(function (r) { return r.era + ': ' + r.added + ' eklendi'; }).join(', ');
-        statusEl.textContent = '✅ ' + summary;
+        statusEl.textContent = '✅ ' + summary + '. Düzeltme/kontrol için "Oyun Yönetimi → 38-0" sekmesine bakabilirsiniz.';
         pasteBox.value = '';
-        renderList();
         toast('Oyuncular eklendi. Sitedeki oyuncu havuzuna da yansıdı.', 'success');
       }).catch(function (err) {
         statusEl.textContent = '⚠️ Hata: ' + err.message;
       });
     });
-
-    if (clearBtn) clearBtn.addEventListener('click', function () {
-      if (!confirm('Bu takımın bu dönemine admin panelinden eklenmiş TÜM oyuncular silinecek (temel kadro etkilenmez). Emin misiniz?')) return;
-      var token = window.getAdminToken ? window.getAdminToken() : null;
-      if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
-      fetch('/api/admin/team-eras/' + teamSel.value + '/' + eraSel.value, {
-        method: 'DELETE',
-        headers: { 'x-admin-token': token }
-      }).then(function (res) {
-        if (!res.ok) throw new Error('Sunucu hatası');
-        renderList();
-        toast('Dönemin ekleri temizlendi.', 'success');
-      }).catch(function (err) { toast(err.message, 'error'); });
-    });
-
-    renderList();
-    window.__reloadTeamEras = renderList;
   }
 
   loadAll();
@@ -1673,6 +1637,5 @@
   // tekrar yükle — sayfa ilk açıldığında henüz giriş yapılmamış olabilir.
   window.onAdminAuthenticated = function () {
     loadFeedback();
-    if (window.__reloadTeamEras) window.__reloadTeamEras();
   };
 })();

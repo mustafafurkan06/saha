@@ -13,6 +13,7 @@ const AdminAuth = require('./admin-auth');
 const UsersStore = require('./users-store');
 const FeedbackStore = require('./feedback-store');
 const TeamErasStore = require('./team-eras-store');
+const TeamRenamesStore = require('./team-renames-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -175,11 +176,14 @@ router.post('/score', (req, res) => {
     const { user_id, username, game_type, score, details } = req.body || {};
     const numericScore = Number(score);
     if (user_id == null || !game_type || isNaN(numericScore)) {
+      console.warn('[SCORE-RED] Geçersiz istek:', JSON.stringify(req.body));
       return res.status(400).json({ error: 'Eksik alanlar (user_id, game_type, geçerli bir score gerekli)' });
     }
     const entry = UsersStore.addScore({ user_id, username, game_type, score: numericScore, details });
+    console.log('[SCORE-OK]', username || user_id, game_type, numericScore);
     res.json({ ok: true, entry });
   } catch (err) {
+    console.error('[SCORE-HATA]', err.message);
     handleError(res, err);
   }
 });
@@ -321,9 +325,51 @@ router.delete('/admin/team-eras/:teamId/:era/player', AdminAuth.requireAdmin, (r
   }
 });
 
+// Korumalı: bir dönemin TÜM kadrosunu değiştir (Oyun Yönetimi > 38-0 editörü)
+router.put('/admin/team-eras/:teamId/:era', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { players } = req.body || {};
+    if (!Array.isArray(players)) return res.status(400).json({ error: 'players (dizi) gerekli' });
+    const clean = TeamErasStore.setEra(req.params.teamId, req.params.era, players);
+    res.json({ ok: true, list: clean });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
 router.delete('/admin/team-eras/:teamId/:era', AdminAuth.requireAdmin, (req, res) => {
   try {
     TeamErasStore.clearEra(req.params.teamId, req.params.era);
+    res.json({ ok: true });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---------------- Takım Yeniden Adlandırma (38-0) ----------------
+
+router.get('/team-renames', (req, res) => {
+  try {
+    res.json(TeamRenamesStore.getAll());
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.put('/admin/team-renames/:teamId', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { name } = req.body || {};
+    if (!name || !String(name).trim()) return res.status(400).json({ error: 'name gerekli' });
+    TeamRenamesStore.setName(req.params.teamId, String(name).trim());
+    res.json({ ok: true });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.delete('/admin/team-renames/:teamId', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    TeamRenamesStore.clearName(req.params.teamId);
     res.json({ ok: true });
   } catch (err) {
     handleError(res, err);

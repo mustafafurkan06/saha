@@ -107,4 +107,22 @@ function updatePlayer(teamId, era, oldName, newData) {
   return true;
 }
 
-module.exports = { getAll, addPlayers, removePlayer, updatePlayer, clearEra };
+function setEra(teamId, era, players) {
+  const data = ensureLoaded();
+  const key = teamId + '::' + era;
+  const clean = [];
+  for (const p of players) {
+    const name = String((p && p.name) || (typeof p === 'string' ? p : '')).trim();
+    if (!name) continue;
+    clean.push({
+      name,
+      pos: (p && p.pos) || null,
+      ovr: (p && p.ovr != null && !isNaN(p.ovr)) ? Number(p.ovr) : null,
+    });
+  }
+  data[key] = clean;
+  persist();
+  return clean;
+}
+
+module.exports = { getAll, addPlayers, removePlayer, updatePlayer, setEra, clearEra };
