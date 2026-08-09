@@ -14,6 +14,9 @@
   function showApp() {
     document.getElementById('admin-login-screen').classList.add('hidden');
     document.getElementById('admin-layout').style.display = '';
+    if (typeof window.onAdminAuthenticated === 'function') {
+      window.onAdminAuthenticated();
+    }
   }
 
   function showLogin(message) {

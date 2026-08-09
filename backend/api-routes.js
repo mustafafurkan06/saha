@@ -11,6 +11,7 @@ const SquadCache = require('./squad-cache');
 const PlayersStore = require('./players-store');
 const AdminAuth = require('./admin-auth');
 const UsersStore = require('./users-store');
+const FeedbackStore = require('./feedback-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -208,6 +209,52 @@ router.get('/badges/definitions', (req, res) => {
 router.get('/badges/:id', (req, res) => {
   try {
     res.json(UsersStore.getBadgesForUser(req.params.id));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---------------- Geri Bildirim ----------------
+
+// Herkese açık: kullanıcı iletisim.html üzerinden gönderir
+router.post('/feedback', (req, res) => {
+  try {
+    const { type, game, message } = req.body || {};
+    if (!message || !String(message).trim()) {
+      return res.status(400).json({ error: 'Mesaj gerekli' });
+    }
+    const entry = FeedbackStore.add({ type, game, message });
+    res.json({ ok: true, entry });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// Korumalı: admin panelinin listelemesi
+router.get('/admin/feedback', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    res.json({ feedback: FeedbackStore.getAll() });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.put('/admin/feedback/:id', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { status } = req.body || {};
+    const updated = FeedbackStore.updateStatus(req.params.id, status);
+    if (!updated) return res.status(404).json({ error: 'Bulunamadı' });
+    res.json({ ok: true, entry: updated });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.delete('/admin/feedback/:id', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const ok = FeedbackStore.remove(req.params.id);
+    if (!ok) return res.status(404).json({ error: 'Bulunamadı' });
+    res.json({ ok: true });
   } catch (err) {
     handleError(res, err);
   }

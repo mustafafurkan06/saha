@@ -109,12 +109,6 @@
 <script>
 (function () {
   'use strict';
-  var FEEDBACK_KEY = 'saha_feedback';
-
-  function getFeedback() {
-    try { return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || '[]') || []; }
-    catch (e) { return []; }
-  }
 
   var submit = document.getElementById('fbSubmit');
   var status = document.getElementById('fbStatus');
@@ -131,29 +125,28 @@
       return;
     }
 
-    var list = getFeedback();
-    list.push({
-      id: Date.now(),
-      type: type,
-      game: game || 'Genel',
-      message: message,
-      date: new Date().toISOString(),
-      status: 'yeni'
-    });
-    try { localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list)); }
-    catch (e) {
-      status.textContent = '⚠️ Veri kaydedilemedi.';
+    submit.disabled = true;
+    fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: type, game: game || 'Genel', message: message })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Sunucu hatası');
+      return res.json();
+    }).then(function () {
+      document.getElementById('fbMessage').value = '';
+      status.textContent = '✅ Geri bildiriminiz alındı. Teşekkürler!';
+      status.className = 'form-status ok';
+    }).catch(function () {
+      status.textContent = '⚠️ Gönderilemedi, lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
       status.className = 'form-status err';
-      return;
-    }
-
-    document.getElementById('fbMessage').value = '';
-    status.textContent = '✅ Geri bildiriminiz alındı. Teşekkürler!';
-    status.className = 'form-status ok';
+    }).finally(function () {
+      submit.disabled = false;
+    });
   });
 })();
 </script>
-<script src="js/saha-core.js"></script>
+<script src="js/saha-core.js?v=2"></script>
 <script>SAHA.applyTheme();</script>
 </body>
 </html>

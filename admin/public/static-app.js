@@ -1384,15 +1384,26 @@
     });
   }
 
-  // ===== GERİ BİLDİRİM YÖNETİMİ (localStorage 'saha_feedback') =====
-  var FEEDBACK_KEY = 'saha_feedback';
-  function getFeedback() {
-    try { return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || '[]') || []; }
-    catch (e) { return []; }
+  // ===== GERİ BİLDİRİM YÖNETİMİ (sunucu API üzerinden) =====
+  var feedbackCache = [];
+
+  function loadFeedback() {
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) return Promise.resolve();
+    return fetch('/api/admin/feedback', { headers: { 'x-admin-token': token } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Sunucu hatası (' + res.status + ')');
+        return res.json();
+      })
+      .then(function (data) {
+        feedbackCache = data.feedback || [];
+        renderFeedback();
+      })
+      .catch(function (err) {
+        toast('Geri bildirimler alınamadı: ' + err.message, 'error');
+      });
   }
-  function saveFeedback(list) {
-    try { localStorage.setItem(FEEDBACK_KEY, JSON.stringify(list)); } catch (e) {}
-  }
+
   function fmtDate(iso) {
     try {
       var d = new Date(iso);
@@ -1402,15 +1413,14 @@
   function renderFeedback() {
     var box = $('feedback-list');
     if (!box) return;
-    var list = getFeedback();
+    var list = feedbackCache;
     if (!list.length) {
       box.innerHTML = '<div class="empty-msg">Henüz geri bildirim yok. Kullanıcılar iletisim.html üzerinden gönderdiğinde burada görünür.</div>';
       return;
     }
     var typeLabels = { opinion: '💡 Öneri', bug: '🐞 Hata', other: '💬 Diğer' };
     var statusLabels = { yeni: '🆕 Yeni', okundu: '📖 Okundu' };
-    var html = list.slice().reverse().map(function (fb, i) {
-      var origIdx = list.length - 1 - i;
+    var html = list.slice().reverse().map(function (fb) {
       return '<div class="mini-stat" style="border-left:3px solid ' + (fb.status === 'okundu' ? 'var(--pitch)' : 'var(--amber)') + ';padding-left:10px;margin-bottom:10px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
         '<div class="m-label">' + escapeHtml(fb.game || 'Genel') + ' · ' + escapeHtml(typeLabels[fb.type] || fb.type) + '</div>' +
@@ -1418,44 +1428,56 @@
         '</div>' +
         '<div style="font-size:13px;color:var(--chalk);margin-top:6px;white-space:pre-wrap;">' + escapeHtml(fb.message) + '</div>' +
         '<div style="margin-top:8px;display:flex;gap:8px;">' +
-        '<button class="btn btn-ghost btn-sm" data-fbdone="' + origIdx + '">' + (fb.status === 'okundu' ? '↺ Yeni yap' : '✓ Okundu işaretle') + '</button>' +
-        '<button class="btn btn-danger btn-sm" data-fbdel="' + origIdx + '">🗑 Sil</button>' +
+        '<button class="btn btn-ghost btn-sm" data-fbdone="' + fb.id + '">' + (fb.status === 'okundu' ? '↺ Yeni yap' : '✓ Okundu işaretle') + '</button>' +
+        '<button class="btn btn-danger btn-sm" data-fbdel="' + fb.id + '">🗑 Sil</button>' +
         '</div>' +
         '</div>';
     }).join('');
     box.innerHTML = html;
 
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+
     var doneBtns = box.querySelectorAll('[data-fbdone]');
     for (var a = 0; a < doneBtns.length; a++) {
-      (function (idx) {
+      (function (id) {
         doneBtns[a].addEventListener('click', function () {
-          var arr = getFeedback();
-          if (arr[idx]) {
-            arr[idx].status = (arr[idx].status === 'okundu') ? 'yeni' : 'okundu';
-            saveFeedback(arr);
+          var item = feedbackCache.find(function (f) { return String(f.id) === String(id); });
+          if (!item) return;
+          var newStatus = item.status === 'okundu' ? 'yeni' : 'okundu';
+          fetch('/api/admin/feedback/' + id, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+            body: JSON.stringify({ status: newStatus })
+          }).then(function (res) {
+            if (!res.ok) throw new Error('Sunucu hatası');
+            item.status = newStatus;
             renderFeedback();
-          }
+          }).catch(function (err) { toast('Güncellenemedi: ' + err.message, 'error'); });
         });
-      })(parseInt(doneBtns[a].dataset.fbdone, 10));
+      })(doneBtns[a].dataset.fbdone);
     }
     var delBtns = box.querySelectorAll('[data-fbdel]');
     for (var b = 0; b < delBtns.length; b++) {
-      (function (idx) {
+      (function (id) {
         delBtns[b].addEventListener('click', function () {
           if (!confirm('Bu geri bildirimi silmek istediğinize emin misiniz?')) return;
-          var arr = getFeedback();
-          arr.splice(idx, 1);
-          saveFeedback(arr);
-          renderFeedback();
-          toast('Geri bildirim silindi.', 'success');
+          fetch('/api/admin/feedback/' + id, {
+            method: 'DELETE',
+            headers: { 'x-admin-token': token }
+          }).then(function (res) {
+            if (!res.ok) throw new Error('Sunucu hatası');
+            feedbackCache = feedbackCache.filter(function (f) { return String(f.id) !== String(id); });
+            renderFeedback();
+            toast('Geri bildirim silindi.', 'success');
+          }).catch(function (err) { toast('Silinemedi: ' + err.message, 'error'); });
         });
-      })(parseInt(delBtns[b].dataset.fbdel, 10));
+      })(delBtns[b].dataset.fbdel);
     }
   }
   function setupFeedback() {
     var refresh = $('fb-refresh');
-    if (refresh) refresh.addEventListener('click', function () { renderFeedback(); toast('Geri bildirimler yenilendi.', 'success'); });
-    renderFeedback();
+    if (refresh) refresh.addEventListener('click', function () { loadFeedback().then(function () { toast('Geri bildirimler yenilendi.', 'success'); }); });
+    loadFeedback();
   }
 
   loadAll();
@@ -1473,4 +1495,10 @@
   setupNavigation();
   setupActionButtons();
   setupFeedback();
+
+  // Giriş yapıldıktan sonra (token o an hazır olduğunda) geri bildirimleri
+  // tekrar yükle — sayfa ilk açıldığında henüz giriş yapılmamış olabilir.
+  window.onAdminAuthenticated = function () {
+    loadFeedback();
+  };
 })();
