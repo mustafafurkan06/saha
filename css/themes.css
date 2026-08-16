@@ -188,3 +188,9 @@ body.theme-maestro .lb-row.me{ border-color:var(--amber); background:rgba(255,21
 .theme-preview.retro{ background: radial-gradient(120% 160% at 20% 0%, #8a7a4a 0%, #2a2418 60%, #120e07 100%); }
 .theme-preview.maestro{ background: radial-gradient(120% 160% at 20% 0%, #8a6d1a 0%, #070707 60%, #000000 100%); }
 
+/* ===== ORTAK FOOTER STİLİ (tüm sayfalarda tutarlı görünüm) ===== */
+footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; }
+.footer-copy{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.footer-copy .sep{ color:var(--line); }
+.version-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--pitch); background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); padding:2px 10px; border-radius:12px; text-transform:uppercase; }
+

@@ -330,7 +330,7 @@ function finishGame() {
   $('finalDetail').innerHTML = `<b>${grade}</b><br>${G.totalScore} puan topladın (${pct}% başarı)${pct >= 60 ? ' 🎉' : ''}`;
   let summaryHtml = '<div style="font-family:JetBrains Mono;font-size:10px;color:var(--grey);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">TUR ÖZETİ</div>';
   G.results.forEach(r => {
-    summaryHtml += `<div class="rs-row ${r.correct ? 'rs-correct' : 'rs-wrong'}"><div><b>Tur ${r.round}</b>: ${r.team1} vs ${r.team2}</div><div style="text-align:right;"><div style="color:var(--pitch);font-weight:700;">${r.player}</div><div class="rs-diff" style="color:${r.correct ? 'var(--amber)' : 'var(--red)'};">${r.correct ? '+' + r.score : '0'}</div></div>`;
+    summaryHtml += `<div class="rs-row ${r.correct ? 'rs-correct' : 'rs-wrong'}"><div><b>Tur ${r.round}</b>: ${r.team1} vs ${r.team2}</div><div style="text-align:right;"><div style="color:var(--pitch);font-weight:700;">${r.player}</div><div class="rs-diff" style="color:${r.correct ? 'var(--amber)' : 'var(--red)'};">${r.correct ? '+' + r.score : '0'}</div></div></div>`;
   });
   $('roundSummary').innerHTML = summaryHtml;
   if (window.SAHA) SAHA.submitScore('ortak-futbolcu', G.totalScore, JSON.stringify({ rounds: G.results, percentage: pct }));
