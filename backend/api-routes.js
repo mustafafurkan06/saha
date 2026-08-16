@@ -14,6 +14,7 @@ const UsersStore = require('./users-store');
 const FeedbackStore = require('./feedback-store');
 const TeamErasStore = require('./team-eras-store');
 const TeamRenamesStore = require('./team-renames-store');
+const SocialStore = require('./social-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -371,6 +372,83 @@ router.delete('/admin/team-renames/:teamId', AdminAuth.requireAdmin, (req, res) 
   try {
     TeamRenamesStore.clearName(req.params.teamId);
     res.json({ ok: true });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---------------- Sosyal: Arkadaş Davet Sistemi ----------------
+
+router.post('/invite/generate', (req, res) => {
+  try {
+    const { user_id, username } = req.body || {};
+    const result = SocialStore.generateInviteCode(user_id, username);
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/invite/accept', (req, res) => {
+  try {
+    const { user_id, username, code } = req.body || {};
+    const result = SocialStore.acceptInvite(code, user_id, username);
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/invite/info', (req, res) => {
+  try {
+    const userId = req.query.user_id;
+    res.json(SocialStore.getInviteInfo(userId));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---------------- Sosyal: Takım Sistemi ----------------
+
+router.post('/team/create', (req, res) => {
+  try {
+    const { user_id, username, name } = req.body || {};
+    res.json(SocialStore.createTeam(user_id, username, name));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/team/join', (req, res) => {
+  try {
+    const { user_id, username, teamNameOrId } = req.body || {};
+    res.json(SocialStore.joinTeam(user_id, username, teamNameOrId));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/team/leave', (req, res) => {
+  try {
+    const { user_id } = req.body || {};
+    res.json(SocialStore.leaveTeam(user_id));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/team/mine', (req, res) => {
+  try {
+    const userId = req.query.user_id;
+    res.json(SocialStore.getMyTeam(userId));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/team/leaderboard', (req, res) => {
+  try {
+    res.json(SocialStore.getTeamLeaderboard());
   } catch (err) {
     handleError(res, err);
   }

@@ -6,6 +6,8 @@ backend/data/players-data.json
 backend/data/users-data.json
 backend/data/feedback-data.json
 backend/data/team-eras-data.json
+backend/data/team-renames-data.json
+backend/data/social-data.json
 backend/out/*.json
 .DS_Store
 *.log

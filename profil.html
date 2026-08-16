@@ -104,9 +104,9 @@
 
 <footer>SAHA · İstatistikler ve rozetler</footer>
 
-<script src="js/saha-core.js?v=4"></script>
+<script src="js/saha-core.js?v=5"></script>
 <script>
-  function renderProfile() {
+  async function renderProfile() {
     const container = document.getElementById('profileContent');
     const user = SAHA.getLocalUser();
     
@@ -207,10 +207,10 @@
     }).join('');
 
     // Davet bilgisi
-    const inviteInfo = SAHA.getInviteInfo();
+    const inviteInfo = await SAHA.getInviteInfo();
 
     // Takım bilgisi
-    const myTeam = SAHA.getMyTeam();
+    const myTeam = await SAHA.getMyTeam();
     let teamHtml = '<p style="color:var(--grey); font-size:13px; margin:0;">Henüz bir takıma katılmadın. Ana sayfadan takım kurabilir veya katılabilirsin.</p>';
     if (myTeam) {
       const teamScore = SAHA.getTeamScore(myTeam);

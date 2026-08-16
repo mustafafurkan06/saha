@@ -304,7 +304,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">v2.1</span>
   </div>
 </footer>
-<script src="js/saha-core.js?v=4"></script>
+<script src="js/saha-core.js?v=5"></script>
 <script>
   const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -436,8 +436,8 @@ function showUserDashboard() {
   });
 
   // ===== DAVET PANELİ =====
-  function renderInvitePanel() {
-    const info = SAHA.getInviteInfo();
+  async function renderInvitePanel() {
+    const info = await SAHA.getInviteInfo();
     const out = document.getElementById('inviteOut');
     const stats = document.getElementById('inviteStats');
     if (info.myCodes.length > 0) {
@@ -447,30 +447,30 @@ function showUserDashboard() {
     }
     stats.innerHTML = `<span>🎁 Bonus: <b>+${info.bonusEarned || 0}p</b> (${info.bonusCount || 0} davet)</span>`;
   }
-  document.getElementById('generateInviteBtn').addEventListener('click', () => {
-    const res = SAHA.generateInviteCode();
+  document.getElementById('generateInviteBtn').addEventListener('click', async () => {
+    const res = await SAHA.generateInviteCode();
     if (!res.ok) { SAHA.showNotification(res.msg, 'error'); return; }
-    renderInvitePanel();
+    await renderInvitePanel();
     SAHA.showNotification('Davet kodun oluşturuldu: ' + res.code, 'success');
   });
-  document.getElementById('acceptInviteBtn').addEventListener('click', () => {
+  document.getElementById('acceptInviteBtn').addEventListener('click', async () => {
     const input = document.getElementById('inviteCodeInput');
     const code = input.value.trim();
     if (!code) { SAHA.showNotification('Davet kodu girmelisin', 'error'); return; }
-    const res = SAHA.acceptInvite(code);
+    const res = await SAHA.acceptInvite(code);
     if (!res.ok) { SAHA.showNotification(res.msg, 'error'); return; }
     input.value = '';
     SAHA.showNotification(res.msg, 'success', 3000);
-    renderInvitePanel();
+    await renderInvitePanel();
     showUserDashboard();
   });
 
   // ===== TAKIM PANELİ =====
-  function renderTeamPanel() {
+  async function renderTeamPanel() {
     const box = document.getElementById('teamBox');
     const title = document.getElementById('teamPanelTitle');
     const user = SAHA.getLocalUser();
-    const myTeam = SAHA.getMyTeam();
+    const myTeam = await SAHA.getMyTeam();
     if (title) title.textContent = myTeam ? '⚽ Takımım' : '⚽ Takım Kur';
     if (myTeam) {
       const score = SAHA.getTeamScore(myTeam);
@@ -488,8 +488,8 @@ function showUserDashboard() {
             <button class="invite-btn lr-cta" style="width:100%;" id="leaveTeamBtn">🚪 Takımdan Ayrıl</button>
           </div>
         </div>`;
-      document.getElementById('leaveTeamBtn').addEventListener('click', () => {
-        const res = SAHA.leaveTeam();
+      document.getElementById('leaveTeamBtn').addEventListener('click', async () => {
+        const res = await SAHA.leaveTeam();
         SAHA.showNotification(res.msg, res.ok ? 'success' : 'error');
         renderTeamPanel();
       });
@@ -511,15 +511,15 @@ function showUserDashboard() {
         <div style="margin-top:10px; font-size:11px; color:var(--grey); font-family:'JetBrains Mono',monospace;">
           <a href="liderlik.html" style="color:var(--pitch);">Takım sıralamasını gör →</a>
         </div>`;
-      document.getElementById('createTeamBtn').addEventListener('click', () => {
+      document.getElementById('createTeamBtn').addEventListener('click', async () => {
         const name = document.getElementById('teamNameInput').value.trim();
-        const res = SAHA.createTeam(name);
+        const res = await SAHA.createTeam(name);
         SAHA.showNotification(res.msg, res.ok ? 'success' : 'error');
         renderTeamPanel();
       });
-      document.getElementById('joinTeamBtn').addEventListener('click', () => {
+      document.getElementById('joinTeamBtn').addEventListener('click', async () => {
         const q = document.getElementById('teamJoinInput').value.trim();
-        const res = SAHA.joinTeam(q);
+        const res = await SAHA.joinTeam(q);
         SAHA.showNotification(res.msg, res.ok ? 'success' : 'error');
         renderTeamPanel();
       });

@@ -72,7 +72,7 @@
   <div class="us-item"><div class="us-value" id="usBadges">0</div><div class="us-label">Rozet</div></div>
 </div>
 
-<script src="js/saha-core.js?v=4"></script>
+<script src="js/saha-core.js?v=5"></script>
 <script>
   let currentTab = 'daily';
 
@@ -122,9 +122,9 @@
     }
   }
 
-  function renderTeamLeaderboard() {
+  async function renderTeamLeaderboard() {
     const container = document.getElementById('leaderboardContainer');
-    const teams = SAHA.getTeamLeaderboard();
+    const teams = await SAHA.getTeamLeaderboard();
     document.getElementById('userStats').style.display = 'none';
 
     if (!teams || teams.length === 0) {
@@ -135,7 +135,7 @@
     }
 
     const user = SAHA.getLocalUser();
-    const myTeam = SAHA.getMyTeam();
+    const myTeam = await SAHA.getMyTeam();
     let html = `<div class="lb-header"><div></div><div></div><div>Takım</div><div>Puan</div><div>👥</div></div>`;
 
     teams.forEach((team, i) => {

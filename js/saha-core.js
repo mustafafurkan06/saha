@@ -411,197 +411,76 @@ window.SAHA = {
         this.checkThemeUnlocks();
     },
 
-    // ===== SOSYAL: ARKADAŞ DAVET SİSTEMİ =====
+    // ===== SOSYAL: ARKADAŞ DAVET SİSTEMİ (sunucuda saklı, herkes için ortak) =====
     INVITE_BONUS: 50,
-    generateInviteCode: function() {
+    generateInviteCode: async function() {
         const user = this.getLocalUser();
         if (!user) return { ok: false, msg: 'Giriş yapmalısın' };
-        let code = 'SAHA' + Math.random().toString(36).slice(2, 8).toUpperCase();
-        const invites = JSON.parse(localStorage.getItem('saha_invites') || '{}');
-        invites[code] = { hostId: user.id, hostName: user.username, createdAt: Date.now() };
-        localStorage.setItem('saha_invites', JSON.stringify(invites));
-        return { ok: true, code: code };
+        const res = await apiFetch('/api/invite/generate', {
+            method: 'POST',
+            body: JSON.stringify({ user_id: user.id, username: user.username })
+        });
+        return res || { ok: false, msg: 'Sunucuya ulaşılamadı, lütfen tekrar dene.' };
     },
-    acceptInvite: function(code) {
+    acceptInvite: async function(code) {
         const user = this.getLocalUser();
         if (!user) return { ok: false, msg: 'Giriş yapmalısın' };
-        code = String(code || '').trim().toUpperCase();
-        const invites = JSON.parse(localStorage.getItem('saha_invites') || '{}');
-        if (!invites[code]) return { ok: false, msg: 'Geçersiz davet kodu' };
-        if (invites[code].hostId === user.id) return { ok: false, msg: 'Kendi kodunu kullanamazsın' };
-
-        // Kabul edene bonus puan kaydet (yerel sayaç)
-        const usedKey = 'saha_invite_used';
-        const used = JSON.parse(localStorage.getItem(usedKey) || '{}');
-        if (used[code]) return { ok: false, msg: 'Bu kod zaten kullanıldı' };
-        used[code] = { invitedId: user.id, invitedName: user.username, at: Date.now() };
-        localStorage.setItem(usedKey, JSON.stringify(used));
-
-        // Davet eden kişiye de bonus ekle (host)
-        const host = invites[code];
-        const hostBonusKey = 'saha_invite_host_bonus';
-        const hostBonus = JSON.parse(localStorage.getItem(hostBonusKey) || '{}');
-        if (!hostBonus[host.hostId]) hostBonus[host.hostId] = [];
-        hostBonus[host.hostId].push({ code: code, invitedName: user.username, at: Date.now(), points: this.INVITE_BONUS });
-        localStorage.setItem(hostBonusKey, JSON.stringify(hostBonus));
-
-        // Kabul eden kişiye bonus (yerel olarak ekler, sunucu üzerinden de gider)
-        this.submitScore('invite', this.INVITE_BONUS, JSON.stringify({ type: 'invite', inviteCode: code }));
-
-        return { ok: true, msg: host.hostName + ' davetini kabul ettin +' + this.INVITE_BONUS + ' bonus. Davet eden de +' + this.INVITE_BONUS + ' kazandı!' };
+        const res = await apiFetch('/api/invite/accept', {
+            method: 'POST',
+            body: JSON.stringify({ user_id: user.id, username: user.username, code: code })
+        });
+        return res || { ok: false, msg: 'Sunucuya ulaşılamadı, lütfen tekrar dene.' };
     },
-    getInviteInfo: function() {
+    getInviteInfo: async function() {
         const user = this.getLocalUser();
-        const invites = JSON.parse(localStorage.getItem('saha_invites') || '{}');
-        // Bu kullanıcının oluşturduğu kodları bul
-        const myCodes = [];
-        if (user) {
-            for (const code of Object.keys(invites)) {
-                if (invites[code].hostId === user.id) myCodes.push(code);
-            }
-        }
-        const used = JSON.parse(localStorage.getItem('saha_invite_used') || '{}');
-        let usedCount = 0;
-        myCodes.forEach(c => { if (used[c]) usedCount++; });
-
-        // Davet edenin kazandığı bonus toplamı
-        const hostBonusKey = 'saha_invite_host_bonus';
-        const hostBonus = JSON.parse(localStorage.getItem(hostBonusKey) || '{}');
-        const myBonus = user ? (hostBonus[user.id] || []) : [];
-        const bonusTotal = myBonus.reduce((sum, b) => sum + (b.points || 0), 0);
-
-        return { myCodes: myCodes, usedCount: usedCount, bonusEarned: bonusTotal, bonusCount: myBonus.length };
-    },
-    getInviteBonus: function(username) {
-        // Bir kullanıcının davetlerden kazandığı toplam bonusu hesapla
-        const hostBonusKey = 'saha_invite_host_bonus';
-        const hostBonus = JSON.parse(localStorage.getItem(hostBonusKey) || '{}');
-        const user = this.getLocalUser();
-        let total = 0;
-        let count = 0;
-        if (user && hostBonus[user.id]) {
-            hostBonus[user.id].forEach(b => { total += (b.points || 0); count++; });
-        }
-        // Kabul ettiği davetten aldığı bonuslar zaten saha_local_scores içinde 'invite' tipiyle kayıtlı
-        return { total: total, count: count };
+        const empty = { myCodes: [], usedCount: 0, bonusEarned: 0, bonusCount: 0 };
+        if (!user) return empty;
+        const res = await apiFetch('/api/invite/info?user_id=' + encodeURIComponent(user.id));
+        return res || empty;
     },
 
-    // ===== SOSYAL: TAKIM SİSTEMİ =====
-    createTeam: function(name) {
+    // ===== SOSYAL: TAKIM SİSTEMİ (sunucuda saklı, herkes için ortak) =====
+    createTeam: async function(name) {
         const user = this.getLocalUser();
         if (!user) return { ok: false, msg: 'Giriş yapmalısın' };
-        name = String(name || '').trim();
-        if (name.length < 2 || name.length > 20) return { ok: false, msg: 'Takım adı 2-20 karakter olmalı' };
-
-        const teams = JSON.parse(localStorage.getItem('saha_teams') || '{}');
-        for (const key of Object.keys(teams)) {
-            if (teams[key].name.toLowerCase() === name.toLowerCase()) return { ok: false, msg: 'Bu takım adı zaten alınmış' };
-        }
-        const id = 'team_' + Date.now();
-        teams[id] = {
-            id: id,
-            name: name,
-            ownerId: user.id,
-            ownerName: user.username,
-            members: [{ id: user.id, username: user.username, joinedAt: Date.now() }],
-            createdAt: Date.now()
-        };
-        localStorage.setItem('saha_teams', JSON.stringify(teams));
-        return { ok: true, team: teams[id] };
+        const res = await apiFetch('/api/team/create', {
+            method: 'POST',
+            body: JSON.stringify({ user_id: user.id, username: user.username, name: name })
+        });
+        return res || { ok: false, msg: 'Sunucuya ulaşılamadı, lütfen tekrar dene.' };
     },
-    joinTeam: function(teamNameOrId) {
+    joinTeam: async function(teamNameOrId) {
         const user = this.getLocalUser();
         if (!user) return { ok: false, msg: 'Giriş yapmalısın' };
-        const q = String(teamNameOrId || '').trim();
-
-        const teams = JSON.parse(localStorage.getItem('saha_teams') || '{}');
-        // Mevcut takımından ayrıl
-        for (const key of Object.keys(teams)) {
-            const t = teams[key];
-            if (t.members.some(m => m.id === user.id)) {
-                if (t.ownerId === user.id) return { ok: false, msg: 'Kendi takımından ayrılıp başkasına katılamazsın. Önce takımı sil.' };
-                t.members = t.members.filter(m => m.id !== user.id);
-            }
-        }
-
-        let target = null;
-        for (const key of Object.keys(teams)) {
-            const t = teams[key];
-            if (t.id === q || t.name.toLowerCase() === q.toLowerCase()) { target = t; break; }
-        }
-        if (!target) return { ok: false, msg: 'Takım bulunamadı. Takım adı veya ID ile dene.' };
-        if (target.members.some(m => m.id === user.id)) return { ok: false, msg: 'Zaten bu takımdasın' };
-
-        target.members.push({ id: user.id, username: user.username, joinedAt: Date.now() });
-        localStorage.setItem('saha_teams', JSON.stringify(teams));
-        return { ok: true, team: target };
+        const res = await apiFetch('/api/team/join', {
+            method: 'POST',
+            body: JSON.stringify({ user_id: user.id, username: user.username, teamNameOrId: teamNameOrId })
+        });
+        return res || { ok: false, msg: 'Sunucuya ulaşılamadı, lütfen tekrar dene.' };
     },
-    leaveTeam: function() {
+    leaveTeam: async function() {
         const user = this.getLocalUser();
         if (!user) return { ok: false, msg: 'Giriş yapmalısın' };
-        const teams = JSON.parse(localStorage.getItem('saha_teams') || '{}');
-        for (const key of Object.keys(teams)) {
-            const t = teams[key];
-            if (t.members.some(m => m.id === user.id)) {
-                if (t.ownerId === user.id) {
-                    // Kurucu takımdan ayrılırsa takım silinir
-                    delete teams[key];
-                    localStorage.setItem('saha_teams', JSON.stringify(teams));
-                    return { ok: true, msg: 'Takımın silindi' };
-                }
-                t.members = t.members.filter(m => m.id !== user.id);
-                localStorage.setItem('saha_teams', JSON.stringify(teams));
-                return { ok: true, msg: 'Takımdan ayrıldın' };
-            }
-        }
-        return { ok: false, msg: 'Bir takımda değilsin' };
+        const res = await apiFetch('/api/team/leave', {
+            method: 'POST',
+            body: JSON.stringify({ user_id: user.id })
+        });
+        return res || { ok: false, msg: 'Sunucuya ulaşılamadı, lütfen tekrar dene.' };
     },
-    getMyTeam: function() {
+    getMyTeam: async function() {
         const user = this.getLocalUser();
         if (!user) return null;
-        const teams = JSON.parse(localStorage.getItem('saha_teams') || '{}');
-        for (const key of Object.keys(teams)) {
-            const t = teams[key];
-            if (t.members.some(m => m.id === user.id)) return t;
-        }
-        return null;
-    },
-    getTeamMembers: function(teamId) {
-        const teams = JSON.parse(localStorage.getItem('saha_teams') || '{}');
-        const team = teams[teamId];
-        if (!team) return [];
-        return team.members;
+        const res = await apiFetch('/api/team/mine?user_id=' + encodeURIComponent(user.id));
+        return res || null;
     },
     getTeamScore: function(team) {
-        // Takım üyelerinin toplam puanı (davet bonusu dahil)
-        const localScores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
-        const hostBonusKey = 'saha_invite_host_bonus';
-        const hostBonus = JSON.parse(localStorage.getItem(hostBonusKey) || '{}');
-        let total = 0;
-        const memberIds = new Set(team.members.map(m => String(m.id)));
-        localScores.forEach(s => {
-            if (memberIds.has(String(s.user_id))) total += (s.score || 0);
-        });
-        team.members.forEach(m => {
-            const bonus = hostBonus[m.id] || [];
-            bonus.forEach(b => { total += (b.points || 0); });
-        });
-        return total;
+        // Sunucu getTeamLeaderboard/getMyTeam yanıtlarında totalScore zaten
+        // hesaplanmış geliyor; bu fonksiyon geriye dönük uyumluluk için var.
+        return team && team.totalScore != null ? team.totalScore : 0;
     },
-    getTeamLeaderboard: function() {
-        const teams = JSON.parse(localStorage.getItem('saha_teams') || '{}');
-        const list = Object.keys(teams).map(key => {
-            const t = teams[key];
-            return {
-                id: t.id,
-                name: t.name,
-                ownerName: t.ownerName,
-                memberCount: t.members.length,
-                totalScore: this.getTeamScore(t),
-                members: t.members
-            };
-        });
-        return list.sort((a, b) => b.totalScore - a.totalScore);
+    getTeamLeaderboard: async function() {
+        const res = await apiFetch('/api/team/leaderboard');
+        return res || [];
     },
 
     showNotification: function(msg, type, time) {

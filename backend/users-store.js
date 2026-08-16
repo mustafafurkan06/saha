@@ -210,4 +210,13 @@ function resetScores() {
   return true;
 }
 
-module.exports = { findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, BADGE_DEFINITIONS };
+function getUserScores(userId) {
+  const data = ensureLoaded();
+  return data.scores.filter((s) => String(s.user_id) === String(userId));
+}
+
+function getUserTotalScore(userId) {
+  return getUserScores(userId).reduce((sum, s) => sum + (s.score || 0), 0);
+}
+
+module.exports = { findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, BADGE_DEFINITIONS };
