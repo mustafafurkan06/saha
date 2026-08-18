@@ -221,8 +221,6 @@ window.SAHA = {
                 total += (s.score || 0);
             }
         });
-        const bonus = this.getInviteBonus(user.username);
-        total += bonus.total;
         return total;
     },
 
@@ -429,6 +427,19 @@ window.SAHA = {
             method: 'POST',
             body: JSON.stringify({ user_id: user.id, username: user.username, code: code })
         });
+        if (res && res.ok) {
+            // Sunucu bonusu zaten kaydetti (hem bana hem davet edene); burada
+            // sadece BENİM yerel seviye/tema hesaplamam güncel kalsın diye
+            // yerel önbelleğe de bir kopya ekliyoruz (sunucuya tekrar GÖNDERMİYORUZ).
+            let scores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
+            scores.push({
+                id: Date.now(), user_id: user.id, username: user.username,
+                game: 'invite', score: this.INVITE_BONUS,
+                date: new Date().toISOString().split('T')[0], meta: JSON.stringify({ type: 'invite', inviteCode: code })
+            });
+            localStorage.setItem('saha_local_scores', JSON.stringify(scores));
+            this.checkAllUnlocks();
+        }
         return res || { ok: false, msg: 'Sunucuya ulaşılamadı, lütfen tekrar dene.' };
     },
     getInviteInfo: async function() {
