@@ -115,24 +115,26 @@ window.SAHA = {
             details: metadata ? JSON.stringify(metadata) : null
         };
 
-        // ÖNEMLİ: navigator.sendBeacon kullanıyoruz çünkü fetch() isteği,
-        // kullanıcı sonucu görüp hemen sayfadan ayrılırsa (başka sayfaya
-        // geçerse / sekmeyi kapatırsa) yarıda kesilebiliyor — özellikle
-        // sunucu "uyku modundan" uyanırken (Render ücretsiz plan) bu süre
-        // uzayabiliyor. sendBeacon, sayfa kapansa bile isteği arka planda
-        // güvenilir şekilde tamamlamaya çalışır.
+        // ÖNEMLİ: normal fetch() + keepalive:true kullanıyoruz. Bunun
+        // sebebi: navigator.sendBeacon bazı reklam engelleyici / gizlilik
+        // eklentileri tarafından (analiz/takip amaçlı kullanıldığı
+        // düşünülerek) SESSİZCE ENGELLENEBİLİYOR — hiçbir hata vermeden
+        // isteği hiç göndermiyor. fetch({keepalive:true}) aynı "sayfa
+        // kapansa bile isteği tamamla" davranışını sağlıyor ama normal
+        // bir istek olduğu için engellenme ihtimali çok daha düşük.
         try {
-            if (navigator.sendBeacon) {
-                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-                const ok = navigator.sendBeacon((window.SAHA_API || '') + '/api/score', blob);
-                if (ok) return;
+            const res = await fetch((window.SAHA_API || '') + '/api/score', {
+                method: 'POST',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+                console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status);
             }
-        } catch (e) { /* sendBeacon desteklenmiyorsa fetch'e düş */ }
-
-        await apiFetch('/api/score', {
-            method: 'POST',
-            body: JSON.stringify(payload)
-        });
+        } catch (e) {
+            console.warn('[SAHA] Puan gönderilemedi (bağlantı sorunu):', e.message);
+        }
     },
     getAggregatedLeaderboard: function(period) {
         let scores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
