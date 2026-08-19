@@ -1,47 +1,38 @@
 // ============================================================
 // PlayersStore — Oyuncu veritabanını sunucuda saklar.
 // İlk çalıştırmada data/players-seed.json'dan başlangıç verisini
-// alır, sonraki değişiklikler data/players-data.json'a yazılır.
-//
-// NOT: Render'ın ücretsiz planında disk, her yeni deploy'da
-// (git push sonrası) sıfırlanır. Yani admin panelinden yapılan
-// değişiklikler bir sonraki kod güncellemesine kadar kalıcıdır,
-// ama kalıcı bir veritabanı (Postgres vb.) değildir.
+// alır, sonraki değişiklikler kalıcı depolamaya (DB varsa Postgres,
+// yoksa dosya) yazılır.
 // ============================================================
 
 const fs = require('fs');
 const path = require('path');
+const Persist = require('./persist');
 
-const DATA_DIR = path.join(__dirname, 'data');
-const DATA_FILE = path.join(DATA_DIR, 'players-data.json');
-const SEED_FILE = path.join(DATA_DIR, 'players-seed.json');
+const SEED_FILE = path.join(__dirname, 'data', 'players-seed.json');
+const KEY = 'players';
+const FILENAME = 'players-data.json';
 
 let cache = null;
 
-function ensureLoaded() {
-  if (cache) return cache;
-
-  if (fs.existsSync(DATA_FILE)) {
-    try {
-      cache = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
-      return cache;
-    } catch (e) {
-      console.warn('[PlayersStore] players-data.json okunamadı, seed kullanılıyor:', e.message);
-    }
-  }
-
-  // Henüz hiç kaydedilmemiş, seed'den başla
+function loadSeed() {
   try {
-    cache = JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8'));
+    return JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8'));
   } catch (e) {
     console.warn('[PlayersStore] seed dosyası okunamadı:', e.message);
-    cache = [];
+    return [];
   }
+}
+
+async function init() {
+  cache = await Persist.load(KEY, FILENAME, null);
+  if (cache === null) cache = loadSeed();
   return cache;
 }
 
 function getAll() {
-  return ensureLoaded();
+  if (cache === null) cache = loadSeed(); // init() henüz çalışmadıysa (beklenmeyen durum) geçici geri dönüş
+  return cache;
 }
 
 function saveAll(players) {
@@ -49,14 +40,12 @@ function saveAll(players) {
     throw new Error('Oyuncu listesi bir dizi (array) olmalı.');
   }
   cache = players;
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(DATA_FILE, JSON.stringify(players), 'utf-8');
+  Persist.save(KEY, FILENAME, cache);
   return cache;
 }
 
 function resetToSeed() {
-  const seed = JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8'));
-  return saveAll(seed);
+  return saveAll(loadSeed());
 }
 
-module.exports = { getAll, saveAll, resetToSeed };
+module.exports = { init, getAll, saveAll, resetToSeed };

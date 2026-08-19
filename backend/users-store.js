@@ -3,42 +3,26 @@
 // Dosya tabanlı kalıcı depolama (data/users-data.json).
 // ============================================================
 
-const fs = require('fs');
-const path = require('path');
 const crypto = require('crypto');
+const Persist = require('./persist');
 
-const DATA_DIR = path.join(__dirname, 'data');
-const DATA_FILE = path.join(DATA_DIR, 'users-data.json');
+const KEY = 'users';
+const FILENAME = 'users-data.json';
 
 let cache = null;
 
-function ensureLoaded() {
-  if (cache) return cache;
-  if (fs.existsSync(DATA_FILE)) {
-    try {
-      cache = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
-      return cache;
-    } catch (e) {
-      console.warn('[UsersStore] users-data.json okunamadı, sıfırdan başlanıyor:', e.message);
-    }
-  }
-  cache = { nextId: 1, users: {}, scores: [] };
+async function init() {
+  cache = await Persist.load(KEY, FILENAME, { nextId: 1, users: {}, scores: [] });
   return cache;
 }
 
-let saveScheduled = false;
+function ensureLoaded() {
+  if (!cache) cache = { nextId: 1, users: {}, scores: [] }; // init() henüz çalışmadıysa geçici boş durum
+  return cache;
+}
+
 function persist() {
-  if (saveScheduled) return;
-  saveScheduled = true;
-  setImmediate(() => {
-    saveScheduled = false;
-    try {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-      fs.writeFileSync(DATA_FILE, JSON.stringify(cache), 'utf-8');
-    } catch (e) {
-      console.warn('[UsersStore] Diske yazma atlandı:', e.message);
-    }
-  });
+  Persist.save(KEY, FILENAME, cache);
 }
 
 function hashPin(pin) {
@@ -219,4 +203,4 @@ function getUserTotalScore(userId) {
   return getUserScores(userId).reduce((sum, s) => sum + (s.score || 0), 0);
 }
 
-module.exports = { findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, BADGE_DEFINITIONS };
+module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, BADGE_DEFINITIONS };

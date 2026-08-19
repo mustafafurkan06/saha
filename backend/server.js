@@ -15,6 +15,11 @@ const apiRoutes = require('./api-routes');
 const SquadCache = require('./squad-cache');
 const PlayersStore = require('./players-store');
 const TeamErasStore = require('./team-eras-store');
+const UsersStore = require('./users-store');
+const FeedbackStore = require('./feedback-store');
+const TeamRenamesStore = require('./team-renames-store');
+const SocialStore = require('./social-store');
+const Db = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -140,9 +145,41 @@ try {
   console.warn('[SAHA] Önbellek temizleme atlandı:', e.message);
 }
 
-app.listen(PORT, () => {
-  console.log(`\n⚽ SAHA sunucusu çalışıyor: http://localhost:${PORT}`);
-  console.log(`   Ana sayfa:     http://localhost:${PORT}/index.html`);
-  console.log(`   Admin paneli:  http://localhost:${PORT}/admin/static.html`);
-  console.log(`   API örneği:    http://localhost:${PORT}/api/squad/gs\n`);
-});
+// ---- Sunucuyu başlat: önce TÜM verileri (DB varsa Postgres'ten, yoksa
+// dosyadan) yükle, sonra dinlemeye başla. Bu sırayı bozmak, ilk isteklerin
+// boş/eksik veriyle karşılaşmasına sebep olabilir.
+async function start() {
+  if (Db.isConfigured()) {
+    try {
+      await Db.ensureTable();
+      console.log('[SAHA] Kalıcı veritabanı (Postgres) bağlantısı aktif.');
+    } catch (e) {
+      console.error('[SAHA] Veritabanı tablosu oluşturulamadı, dosya moduna düşülüyor:', e.message);
+    }
+  } else {
+    console.log('[SAHA] DATABASE_URL tanımlı değil, dosya tabanlı depolama kullanılıyor (kalıcı DEĞİL).');
+  }
+
+  try {
+    await Promise.all([
+      PlayersStore.init(),
+      UsersStore.init(),
+      FeedbackStore.init(),
+      TeamErasStore.init(),
+      TeamRenamesStore.init(),
+      SocialStore.init(),
+    ]);
+    console.log('[SAHA] Tüm veriler yüklendi.');
+  } catch (e) {
+    console.error('[SAHA] Başlangıç veri yükleme hatası:', e.message);
+  }
+
+  app.listen(PORT, () => {
+    console.log(`\n⚽ SAHA sunucusu çalışıyor: http://localhost:${PORT}`);
+    console.log(`   Ana sayfa:     http://localhost:${PORT}/index.html`);
+    console.log(`   Admin paneli:  http://localhost:${PORT}/admin/static.html`);
+    console.log(`   API örneği:    http://localhost:${PORT}/api/squad/gs\n`);
+  });
+}
+
+start();

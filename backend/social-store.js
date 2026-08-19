@@ -3,44 +3,28 @@
 // sistemi. Dosya tabanlı kalıcı depolama.
 // ============================================================
 
-const fs = require('fs');
-const path = require('path');
+const Persist = require('./persist');
 const UsersStore = require('./users-store');
 
-const DATA_DIR = path.join(__dirname, 'data');
-const DATA_FILE = path.join(DATA_DIR, 'social-data.json');
+const KEY = 'social';
+const FILENAME = 'social-data.json';
 
 const INVITE_BONUS = 50;
 
 let cache = null;
 
-function ensureLoaded() {
-  if (cache) return cache;
-  if (fs.existsSync(DATA_FILE)) {
-    try {
-      cache = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
-      return cache;
-    } catch (e) {
-      console.warn('[SocialStore] okunamadı, sıfırdan başlanıyor:', e.message);
-    }
-  }
-  cache = { invites: {}, inviteUsed: {}, teams: {} };
+async function init() {
+  cache = await Persist.load(KEY, FILENAME, { invites: {}, inviteUsed: {}, teams: {} });
   return cache;
 }
 
-let saveScheduled = false;
+function ensureLoaded() {
+  if (!cache) cache = { invites: {}, inviteUsed: {}, teams: {} };
+  return cache;
+}
+
 function persist() {
-  if (saveScheduled) return;
-  saveScheduled = true;
-  setImmediate(() => {
-    saveScheduled = false;
-    try {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-      fs.writeFileSync(DATA_FILE, JSON.stringify(cache), 'utf-8');
-    } catch (e) {
-      console.warn('[SocialStore] Diske yazma atlandı:', e.message);
-    }
-  });
+  Persist.save(KEY, FILENAME, cache);
 }
 
 // ---------------- Davet Sistemi ----------------
@@ -206,6 +190,7 @@ function getTeamLeaderboard() {
 }
 
 module.exports = {
+  init,
   generateInviteCode, acceptInvite, getInviteInfo,
   createTeam, joinTeam, leaveTeam, getMyTeam, getTeamScore, getTeamLeaderboard,
 };
