@@ -184,13 +184,18 @@ SAHA.applyTheme();
 
   document.querySelectorAll('.diff-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      if (finished && isDaily) return; // Can't change during daily game
+      if (finished && isDaily) return; // Günlük oyun zaten tamamlandıysa değiştirilemez
       currentDifficulty = btn.dataset.diff;
       const cfg = DIFFICULTY_CONFIG[currentDifficulty];
       MAX_ATTEMPTS = cfg.maxAttempts;
       MAX_HINTS = cfg.hintCount;
       updateDifficultyUI(currentDifficulty);
-      resetGame(false);
+      // ÖNEMLİ: burada eskiden resetGame(false) çağrılıyordu — bu da
+      // henüz günlük oyununu OYNAMAMIŞ bir kullanıcı sadece zorluk
+      // seçtiğinde bile oyunu sessizce "antrenman" (puansız) moduna
+      // düşürüyordu. Artık mevcut modu (isDaily) koruyoruz: günlük
+      // oyun henüz bitmediyse zorluk seçimi puanlamayı etkilemez.
+      resetGame(isDaily);
     });
   });
 
