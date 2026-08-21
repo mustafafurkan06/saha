@@ -150,7 +150,7 @@
 <footer>Veriler yaklaşık / eğitim amaçlıdır · Kulüp ve yaş bilgileri değişmiş olabilir · v2.0</footer>
 
 <script src="js/players.js"></script>
-<script src="js/saha-core.js?v=7"></script>
+<script src="js/saha-core.js?v=8"></script>
 <script>
 SAHA.applyTheme();
 (function() {
@@ -283,6 +283,27 @@ SAHA.applyTheme();
           if (guessedNames.includes(target.name)) {
             status.textContent = `TEBRİKLER! ${attempts} hakta buldun. +${earnedPoints} puan`;
             status.className = 'status win';
+
+            // Günlük kazanç skor_local_scores'a kaydedilmemişse yeniden gönder.
+            // Bu; sayfa yenilenince, sunucu yeniden başlayınca veya eski bir hata
+            // yüzünden puan kaybolmuşsa otomatik düzeltir.
+            if (earnedPoints > 0) {
+              const today = new Date().toISOString().split('T')[0];
+              const localScores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
+              const user = SAHA.getLocalUser();
+              const alreadyLocal = user && localScores.some(s =>
+                s.date === today && s.game === 'golcu' &&
+                (s.username === user.username || String(s.user_id) === String(user.id))
+              );
+              if (!alreadyLocal) {
+                console.log('[GOLCU] Günlük puan eksik, yeniden kaydediliyor:', earnedPoints);
+                SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
+                  difficulty: state.difficulty || currentDifficulty,
+                  attempts, maxAttempts: MAX_ATTEMPTS, hintsUsed,
+                  restored: true
+                }));
+              }
+            }
           } else {
             status.textContent = `Bilemedin. Doğru cevap: ${target.name}`;
             status.className = 'status lose';
