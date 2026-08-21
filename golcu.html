@@ -150,7 +150,7 @@
 <footer>Veriler yaklaşık / eğitim amaçlıdır · Kulüp ve yaş bilgileri değişmiş olabilir · v2.0</footer>
 
 <script src="js/players.js"></script>
-<script src="js/saha-core.js?v=9"></script>
+<script src="js/saha-core.js?v=10"></script>
 <script>
 SAHA.applyTheme();
 (function() {
@@ -408,43 +408,36 @@ SAHA.applyTheme();
       status.textContent = `TEBRİKLER! ${attempts} hakta buldun. +${earnedPoints} puan`;
       status.className = 'status win';
       document.getElementById('revealPoints').textContent = `+${earnedPoints} puan kazandın! 🎉`;
-      // TANI LOGU - konsola isDaily ve kullanıcı bilgisi yaz
-      console.log('[GOLCU] Kazandı! isDaily=' + isDaily + ' puan=' + earnedPoints + ' kullanici=' + JSON.stringify(SAHA.getLocalUser()));
-      if (isDaily) {
+      
+      streak += 1;
+      // Kullanıcı giriş yapmamışsa puan kaydedilmeden önce kullanıcı adı sor
+      const submitWithUser = () => {
+        SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
+          difficulty: currentDifficulty,
+          attempts,
+          maxAttempts: MAX_ATTEMPTS,
+          hintsUsed
+        }));
+        SAHA.updateStreak('golcu', true);
+      };
 
-        streak += 1;
-        // Kullanıcı giriş yapmamışsa puan kaydedilmeden önce kullanıcı adı sor
-        const submitWithUser = () => {
-          SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
-            difficulty: currentDifficulty,
-            attempts,
-            maxAttempts: MAX_ATTEMPTS,
-            hintsUsed
-          }));
-          SAHA.updateStreak('golcu', true);
-        };
-
-        const user = SAHA.getLocalUser();
-        if (!user || !user.username) {
-          const name = prompt('🏆 Liderlik tablosuna girebilmek için kullanıcı adını gir:');
-          if (name && name.trim()) {
-            const pin = prompt('🔒 Bir PIN belirle (en az 4 rakam) — bir daha bu ismi kullanmak istersen aynı PIN gerekli:');
-            SAHA.login(name.trim(), pin).then(() => submitWithUser()).catch(() => submitWithUser());
-          }
-          // Kullanıcı iptal ettiyse puan yine de yerel kaydedilir ama liderlikte çıkmaz
-        } else {
-          submitWithUser();
+      const user = SAHA.getLocalUser();
+      if (!user || !user.username) {
+        const name = prompt('🏆 Liderlik tablosuna girebilmek için kullanıcı adını gir:');
+        if (name && name.trim()) {
+          const pin = prompt('🔒 Bir PIN belirle (en az 4 rakam) — bir daha bu ismi kullanmak istersen aynı PIN gerekli:');
+          SAHA.login(name.trim(), pin).then(() => submitWithUser()).catch(() => submitWithUser());
         }
-
+      } else {
+        submitWithUser();
       }
+
     } else {
       status.textContent = `Bilemedin. Doğru cevap: ${target.name} (${target.kulup})`;
       status.className = 'status lose';
       document.getElementById('revealPoints').textContent = 'Bu sefer olmadı!';
-      if (isDaily) {
-        streak = 0;
-        SAHA.updateStreak('golcu', false);
-      }
+      streak = 0;
+      SAHA.updateStreak('golcu', false);
     }
 
     document.getElementById('streakCount').textContent = streak;
