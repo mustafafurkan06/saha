@@ -228,6 +228,40 @@ window.SAHA = {
         if (apiData) return apiData;
         return []; 
     },
+    showNotification: function(msg, type, duration) {
+        let toast = document.getElementById('sahaToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'sahaToast';
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.padding = '10px 16px';
+            toast.style.borderRadius = '8px';
+            toast.style.zIndex = '99999';
+            toast.style.fontFamily = 'Inter, sans-serif';
+            toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            toast.style.transform = 'translateY(-10px)';
+            document.body.appendChild(toast);
+        }
+        
+        toast.style.background = type === 'error' ? '#c14b3a' : (type === 'info' ? '#f4b942' : '#3fa34d');
+        toast.style.color = type === 'info' ? '#08160b' : '#fff';
+        toast.textContent = msg;
+        
+        // Trigger reflow for animation
+        void toast.offsetWidth;
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0)';
+        
+        if (this._toastTimer) clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-10px)';
+        }, duration || 3000);
+    },
     updateStreak: function(gameType, won) {
         const user = this.getLocalUser();
         if (!user) return 0;
