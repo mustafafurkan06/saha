@@ -387,7 +387,10 @@ SAHA.applyTheme();
       status.textContent = `TEBRİKLER! ${attempts} hakta buldun. +${earnedPoints} puan`;
       status.className = 'status win';
       document.getElementById('revealPoints').textContent = `+${earnedPoints} puan kazandın! 🎉`;
+      // TANI LOGU - konsola isDaily ve kullanıcı bilgisi yaz
+      console.log('[GOLCU] Kazandı! isDaily=' + isDaily + ' puan=' + earnedPoints + ' kullanici=' + JSON.stringify(SAHA.getLocalUser()));
       if (isDaily) {
+
         streak += 1;
         // Kullanıcı giriş yapmamışsa puan kaydedilmeden önce kullanıcı adı sor
         const submitWithUser = () => {
