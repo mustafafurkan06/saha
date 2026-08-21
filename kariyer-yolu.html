@@ -74,7 +74,7 @@
 </div>
 <footer>Kulüp geçmişleri ve yıllar yaklaşıktır · Kariyer arşivlerinden derlenmiştir</footer>
 
-<script src="js/saha-core.js?v=10"></script>
+<script src="js/saha-core.js?v=11"></script>
 <script>
 SAHA.applyTheme();
 const CAREERS = [
@@ -341,8 +341,7 @@ function finishGame(won){
     const earnedPoints = calculateKariyerPoints(clueIndex, wrongCount, target.clubs.length);
     status.textContent = `Doğru! ${clueIndex} ipucuyla, ${wrongCount} yanlış tahminle buldun. +${earnedPoints} puan`;
     status.className = 'status win';
-    if(isDaily) {
-      SAHA.submitScore('kariyer', earnedPoints, JSON.stringify({ clueIndex, wrongCount, totalClues: target.clubs.length }));
+    SAHA.submitScore('kariyer', earnedPoints, JSON.stringify({ clueIndex, wrongCount, totalClues: target.clubs.length ));
     }
   } else {
     status.textContent = `Cevap: ${target.name}`;
