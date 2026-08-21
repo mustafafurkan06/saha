@@ -316,8 +316,8 @@ window.SAHA = {
     // ===== SEVİYE SİSTEMİ =====
     // Her seviye bir önceki yıldız puanını toplayınca geçilir (kümülatif eşikler = puan).
     // XP_LEVELS[i] = i. seviyenin başlangıç toplam puanı (0 = 1. seviye).
-    LEVELS: [0, 150, 400, 800, 1400, 2200, 3200, 4500, 6000, 8000, 10500, 14000, 18000, 23000],
-    LEVEL_TITLES: {
+    LEVELS: [0, 150, 400, 800, 1400, 2200, 3200, 4500, 6000, 8000, 10500, 14000, 18000, 23000, 30000, 40000, 50000, 65000, 80000, 100000, 125000, 150000, 200000, 250000, 300000, 500000],
+    LEVEL_TITLES: { 15:'Alt�n Krampon', 16:'Kupa Avc�s�', 17:'Gezegenin En �yisi', 18:'Galaktiko', 19:'Uzayl�', 20:'Zaman Yolcusu', 21:'Siber �kon', 22:'Hologram', 23:'Yapay Zeka', 24:'Matris', 25:'Sistem Y�neticisi',
         1:'Çaylak', 2:'Amatör', 3:'Yedek', 4:'As', 5:'Stoper', 6:'Orta Saha', 7:'Forvet', 8:'Yıldız',
         9:'Süper Yıldız', 10:'Kaptan', 11:'Efsane', 12:'Duvar', 13:'Futbol Efsanesi', 14:'Saha Tanrısı'
     },
@@ -357,10 +357,12 @@ window.SAHA = {
     // Temalar belirli PUAN veya SEVİYE ile açılır (hangisi gerekli eşiği sağlarsa).
     THEMES: {
         klasik:  { name: 'Klasik Stadyum',  icon: '🏟️', desc: 'Orijinal gece maçı atmosferi, çim şeritleri', requiredScore: 0,    requiredLevel: 1 },
-        taktik:  { name: 'Taktik Tahtası',  icon: '📋', desc: 'Kara tahta, tebeşir dokusu',             requiredScore: 150,   requiredLevel: 2 },
-        tribun:  { name: 'Tribün Ateşi',    icon: '🔥', desc: 'Sarı-lacivert meşale ambiyansı',         requiredScore: 500,   requiredLevel: 4 },
-        retro:   { name: 'Retro / Arşiv',   icon: '📼', desc: '90\'lar CRT ve arşiv nostaljisi',        requiredScore: 900,   requiredLevel: 5 },
-        maestro: { name: 'Maestro Gecesi',  icon: '🎭', desc: 'Şampiyonlar gecesi, altın spot ışığı',   requiredScore: 1600,  requiredLevel: 7 }
+        taktik:  { name: 'Taktik Tahtası',  icon: '📋', desc: 'Kara tahta, tebeşir dokusu',             requiredScore: 300,   requiredLevel: 4 },
+        tribun:  { name: 'Tribün Ateşi',    icon: '🔥', desc: 'Sarı-lacivert meşale ambiyansı',         requiredScore: 1000,   requiredLevel: 7 },
+        retro:   { name: 'Retro / Arşiv',   icon: '📼', desc: '90\'lar CRT ve arşiv nostaljisi',        requiredScore: 2500,   requiredLevel: 10 },
+        maestro: { name: 'Maestro Gecesi',  icon: '🎭', desc: 'Şampiyonlar gecesi, altın spot ışığı',   requiredScore: 5000,  requiredLevel: 14 },
+        galaktiko: { name: 'Galaktiko',     icon: '🌌', desc: 'Uzay derinliği, mor ve parlayan yıldızlar', requiredScore: 10000, requiredLevel: 18 },
+        neon:    { name: 'Siber Neon',      icon: '⚡', desc: 'Cyberpunk tarzı, göz alıcı neon ışıklar',   requiredScore: 20000, requiredLevel: 25 }
     },
     // Test modu: tüm temalar kilitli olmadan denenebilir.
     // URL'ye ?testthemes=1 eklersen veya localStorage'a saha_theme_test=1 yazarsan aktif olur.
