@@ -116,8 +116,11 @@ function addScore(record) {
   };
   data.scores.push(entry);
   persist();
+  // user_id canonical değerini entry içinde döndür; istemci bunu
+  // localStorage'daki geçici ID'yi güncellemek için kullanır.
   return entry;
 }
+
 
 function getUsername(userId) {
   const data = ensureLoaded();

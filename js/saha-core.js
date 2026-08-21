@@ -99,7 +99,7 @@ window.SAHA = {
     },
     submitScoreAPI: async function(gameId, score, metadata) {
         const user = this.getLocalUser();
-        if (!user || !user.id) return;
+        if (!user || !user.username) return;
 
         const numericScore = Number(score);
         if (isNaN(numericScore)) {
@@ -107,8 +107,12 @@ window.SAHA = {
             return;
         }
 
+        // user_id olarak her zaman kullanıcı adını birincil anahtar olarak
+        // gönderiyoruz. Sunucu zaten findOrCreateUser(username) ile canonical
+        // ID'yi belirliyor; bu sayede çevrimdışı modda Date.now() ile üretilen
+        // geçici ID'ler liderlik tablosunu bozmaz.
         const payload = {
-            user_id: typeof user.id === 'number' ? user.id : Date.now(),
+            user_id: user.id,
             username: user.username,
             game_type: gameId,
             score: numericScore,
@@ -129,7 +133,18 @@ window.SAHA = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            if (!res.ok) {
+            if (res.ok) {
+                // Sunucunun atadığı canonical user_id'yi sakla (bir sonraki
+                // istekte tutarlı olması için).
+                const data = await res.json().catch(() => ({}));
+                if (data && data.entry && data.entry.user_id) {
+                    const storedUser = this.getLocalUser();
+                    if (storedUser && storedUser.username === user.username) {
+                        storedUser.id = data.entry.user_id;
+                        this.setLocalUser(storedUser);
+                    }
+                }
+            } else {
                 console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status);
             }
         } catch (e) {

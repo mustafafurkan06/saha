@@ -386,14 +386,29 @@ SAHA.applyTheme();
       document.getElementById('revealPoints').textContent = `+${earnedPoints} puan kazandın! 🎉`;
       if (isDaily) {
         streak += 1;
-        // Submit score to server
-        SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
-          difficulty: currentDifficulty,
-          attempts,
-          maxAttempts: MAX_ATTEMPTS,
-          hintsUsed
-        }));
-        SAHA.updateStreak('golcu', true);
+        // Kullanıcı giriş yapmamışsa puan kaydedilmeden önce kullanıcı adı sor
+        const submitWithUser = () => {
+          SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
+            difficulty: currentDifficulty,
+            attempts,
+            maxAttempts: MAX_ATTEMPTS,
+            hintsUsed
+          }));
+          SAHA.updateStreak('golcu', true);
+        };
+
+        const user = SAHA.getLocalUser();
+        if (!user || !user.username) {
+          const name = prompt('🏆 Liderlik tablosuna girebilmek için kullanıcı adını gir:');
+          if (name && name.trim()) {
+            const pin = prompt('🔒 Bir PIN belirle (en az 4 rakam) — bir daha bu ismi kullanmak istersen aynı PIN gerekli:');
+            SAHA.login(name.trim(), pin).then(() => submitWithUser()).catch(() => submitWithUser());
+          }
+          // Kullanıcı iptal ettiyse puan yine de yerel kaydedilir ama liderlikte çıkmaz
+        } else {
+          submitWithUser();
+        }
+
       }
     } else {
       status.textContent = `Bilemedin. Doğru cevap: ${target.name} (${target.kulup})`;
