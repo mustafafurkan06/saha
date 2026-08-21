@@ -119,13 +119,6 @@ window.SAHA = {
             details: metadata ? JSON.stringify(metadata) : null
         };
 
-        // ÖNEMLİ: normal fetch() + keepalive:true kullanıyoruz. Bunun
-        // sebebi: navigator.sendBeacon bazı reklam engelleyici / gizlilik
-        // eklentileri tarafından (analiz/takip amaçlı kullanıldığı
-        // düşünülerek) SESSİZCE ENGELLENEBİLİYOR — hiçbir hata vermeden
-        // isteği hiç göndermiyor. fetch({keepalive:true}) aynı "sayfa
-        // kapansa bile isteği tamamla" davranışını sağlıyor ama normal
-        // bir istek olduğu için engellenme ihtimali çok daha düşük.
         try {
             const res = await fetch((window.SAHA_API || '') + '/api/score', {
                 method: 'POST',
@@ -134,9 +127,9 @@ window.SAHA = {
                 body: JSON.stringify(payload)
             });
             if (res.ok) {
-                // Sunucunun atadığı canonical user_id'yi sakla (bir sonraki
-                // istekte tutarlı olması için).
                 const data = await res.json().catch(() => ({}));
+                console.log('[SAHA] Puan sunucuya kaydedildi:', user.username, gameId, numericScore);
+                // Sunucunun canonical user_id'sini sakla
                 if (data && data.entry && data.entry.user_id) {
                     const storedUser = this.getLocalUser();
                     if (storedUser && storedUser.username === user.username) {
@@ -144,13 +137,18 @@ window.SAHA = {
                         this.setLocalUser(storedUser);
                     }
                 }
+                this.showNotification('✅ +' + numericScore + ' puan liderliğe kaydedildi!', 'success', 3000);
             } else {
-                console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status);
+                const errText = await res.text().catch(() => '');
+                console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status, errText);
+                this.showNotification('⚠️ Puan sunucuya kaydedilemedi (HTTP ' + res.status + ')', 'error', 4000);
             }
         } catch (e) {
             console.warn('[SAHA] Puan gönderilemedi (bağlantı sorunu):', e.message);
+            this.showNotification('⚠️ Sunucuya bağlanılamadı, puan yerel kaydedildi.', 'info', 3500);
         }
     },
+
     getAggregatedLeaderboard: function(period) {
         let scores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
         const today = new Date().toISOString().split('T')[0];
@@ -171,15 +169,55 @@ window.SAHA = {
         return lb.sort((a,b) => b.total_score - a.total_score);
     },
     getLeaderboardDaily: async function() {
+        const localData = this.getAggregatedLeaderboard('daily');
         const apiData = await apiFetch('/api/leaderboard/daily');
-        if (apiData && apiData.length > 0) return apiData;
-        return this.getAggregatedLeaderboard('daily');
+
+        if (!apiData || apiData.length === 0) {
+            // API boş döndü ya da hata aldı — yerel veriyi kullan
+            return localData;
+        }
+
+        // API'den veri geldi ama mevcut kullanıcı eksik olabilir
+        // (örn. puan sunucuya gönderilirken hata oldu). Eksikse ekle.
+        const user = this.getLocalUser();
+        if (user && user.username) {
+            const inServer = apiData.some(e =>
+                e.username === user.username || String(e.id) === String(user.id)
+            );
+            if (!inServer) {
+                const localMe = localData.find(e => e.username === user.username);
+                if (localMe) {
+                    apiData.push(localMe);
+                    apiData.sort((a, b) => (b.total_score || 0) - (a.total_score || 0));
+                }
+            }
+        }
+        return apiData;
     },
     getLeaderboardAllTime: async function() {
+        const localData = this.getAggregatedLeaderboard('alltime');
         const apiData = await apiFetch('/api/leaderboard/alltime');
-        if (apiData && apiData.length > 0) return apiData;
-        return this.getAggregatedLeaderboard('alltime');
+
+        if (!apiData || apiData.length === 0) {
+            return localData;
+        }
+
+        const user = this.getLocalUser();
+        if (user && user.username) {
+            const inServer = apiData.some(e =>
+                e.username === user.username || String(e.id) === String(user.id)
+            );
+            if (!inServer) {
+                const localMe = localData.find(e => e.username === user.username);
+                if (localMe) {
+                    apiData.push(localMe);
+                    apiData.sort((a, b) => (b.total_score || 0) - (a.total_score || 0));
+                }
+            }
+        }
+        return apiData;
     },
+
     getBadgeDefinitions: async function() { 
         const apiData = await apiFetch('/api/badges/definitions');
         if (apiData) return apiData;
