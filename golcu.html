@@ -100,9 +100,7 @@
 <div class="user-bar-wrap"><div id="userBar"></div></div>
 
 <div class="difficulty-wrap" id="diffWrap">
-  <button class="diff-btn easy active" data-diff="easy">Kolay ⚽</button>
-  <button class="diff-btn medium" data-diff="medium">Orta ⭐</button>
-  <button class="diff-btn hard" data-diff="hard">Zor 🔥</button>
+  <div style="display:none;"><button class="diff-btn easy active" data-diff="easy"></button></div>
 </div>
 
 <div class="topline">
@@ -153,8 +151,8 @@ SAHA.applyTheme();
 (function() {
   // ===== CONFIG =====
   const DIFFICULTY_CONFIG = {
-    easy:   { maxAttempts: 10, hintCount: 5, poolFilter: p => p.zorluk <= 2, label: 'Kolay' },
-    medium: { maxAttempts: 8,  hintCount: 3, poolFilter: p => p.zorluk <= 3, label: 'Orta' },
+    easy:   { maxAttempts: 10, hintCount: 5, poolFilter: p => true, label: 'Kolay' },
+    medium: { maxAttempts: 8,  hintCount: 3, poolFilter: p => true, label: 'Orta' },
     hard:   { maxAttempts: 6,  hintCount: 1, poolFilter: p => true,         label: 'Zor' }
   };
 
