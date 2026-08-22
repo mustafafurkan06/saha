@@ -1,4 +1,4 @@
-// ============================================================
+ï»¿// ============================================================
 // SAHA Yonetim Paneli - Statik (Sunucusuz) v3
 // ============================================================
 (function () {
@@ -39,7 +39,7 @@
 
   function loadAll() {
     // window.PLAYERS zaten sunucudan (backend/players-store.js) dinamik
-    // olarak üretilen js/players.js dosyasýndan geliyor — güncel veri budur.
+    // olarak Ã¼retilen js/players.js dosyasÄ±ndan geliyor â€” gÃ¼ncel veri budur.
     var source = window['PLAYERS'] || [];
     players = source.map(function (p, i) {
       return Object.assign({}, p, { id: p.id != null ? p.id : i + 1 });
@@ -49,7 +49,7 @@
   function saveAll() {
     var token = window.getAdminToken ? window.getAdminToken() : null;
     if (!token) {
-      toast('Oturum süresi doldu, lütfen tekrar giriþ yapýn.', 'error');
+      toast('Oturum sÃ¼resi doldu, lÃ¼tfen tekrar giriÅŸ yapÄ±n.', 'error');
       return;
     }
     fetch('/api/admin/players', {
@@ -57,7 +57,7 @@
       headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
       body: JSON.stringify({ players: players })
     }).then(function (res) {
-      if (!res.ok) throw new Error('Sunucu hatasý (' + res.status + ')');
+      if (!res.ok) throw new Error('Sunucu hatasÄ± (' + res.status + ')');
       return res.json();
     }).catch(function (err) {
       toast('Sunucuya kaydedilemedi: ' + err.message, 'error');
@@ -67,14 +67,14 @@
   function resetData() {
     var token = window.getAdminToken ? window.getAdminToken() : null;
     if (!token) {
-      toast('Oturum süresi doldu, lütfen tekrar giriþ yapýn.', 'error');
+      toast('Oturum sÃ¼resi doldu, lÃ¼tfen tekrar giriÅŸ yapÄ±n.', 'error');
       return;
     }
     fetch('/api/admin/players/reset', {
       method: 'POST',
       headers: { 'x-admin-token': token }
     }).then(function (res) {
-      if (!res.ok) throw new Error('Sýfýrlama baþarýsýz (' + res.status + ')');
+      if (!res.ok) throw new Error('SÄ±fÄ±rlama baÅŸarÄ±sÄ±z (' + res.status + ')');
       return fetch('/api/players');
     }).then(function (res) { return res.json(); })
       .then(function (data) {
@@ -83,7 +83,7 @@
         renderAll();
         toast('Veri sifirlandi.', 'success');
       }).catch(function (err) {
-        toast('Sýfýrlama hatasý: ' + err.message, 'error');
+        toast('SÄ±fÄ±rlama hatasÄ±: ' + err.message, 'error');
       });
   }
 
@@ -492,8 +492,8 @@
   }
 
   // 38-0
-  // 38-0 dönem düzenlemeleri artýk SUNUCUDA saklanýyor (herkes için ortak).
-  // Aþaðýdaki fonksiyonlar sunucudan okuyup sunucuya yazýyor.
+  // 38-0 dÃ¶nem dÃ¼zenlemeleri artÄ±k SUNUCUDA saklanÄ±yor (herkes iÃ§in ortak).
+  // AÅŸaÄŸÄ±daki fonksiyonlar sunucudan okuyup sunucuya yazÄ±yor.
   var _teamErasCache = null; // { "takimId::donem": [...] }
   var _teamRenamesCache = null; // { "takimId": "Yeni Ad" }
 
@@ -555,7 +555,7 @@
   }
   function saveEffectiveSquad(teamId, era, squad) {
     var token = window.getAdminToken ? window.getAdminToken() : null;
-    if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriþ yapýn.', 'error'); return Promise.reject(new Error('no token')); }
+    if (!token) { toast('Oturum sÃ¼resi doldu, lÃ¼tfen tekrar giriÅŸ yapÄ±n.', 'error'); return Promise.reject(new Error('no token')); }
     var key = teamId + '::' + era;
     if (!_teamErasCache) _teamErasCache = {};
     _teamErasCache[key] = squad;
@@ -596,7 +596,7 @@
     var saveBtn = $('t38-edit-save');
     var statusEl = $('t38-edit-status');
     if (!teamSel || !eraSel) return;
-    if (statusEl) statusEl.textContent = 'Yükleniyor...';
+    if (statusEl) statusEl.textContent = 'YÃ¼kleniyor...';
 
     Promise.all([fetchTeamErasEdits(), fetchTeamRenames()]).then(function () {
       _t38TeamSel = teamSel;
@@ -608,7 +608,7 @@
       if (statusEl) statusEl.textContent = '';
       syncRenameField();
     }).catch(function (err) {
-      if (statusEl) statusEl.textContent = '?? Veri alýnamadý: ' + err.message;
+      if (statusEl) statusEl.textContent = '?? Veri alÄ±namadÄ±: ' + err.message;
     });
 
     function fillEras() {
@@ -682,7 +682,7 @@
             if (statusEl) statusEl.textContent = 'Kaydediliyor...';
             saveEffectiveSquad(teamId2, era2, cur).then(function () {
               renderEditPlayers();
-              if (statusEl) statusEl.textContent = '? Çýkarýldý ve kaydedildi.';
+              if (statusEl) statusEl.textContent = '? Ã‡Ä±karÄ±ldÄ± ve kaydedildi.';
             }).catch(function (err) {
               if (statusEl) statusEl.textContent = '?? Hata: ' + err.message;
             });
@@ -719,7 +719,7 @@
         var newName = (nameInput.value || '').trim();
         if (!newName) { if (renameStatus) renameStatus.textContent = 'Uyari: Takim adi bos olamaz.'; return; }
         var tk = token();
-        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
+        if (!tk) { toast('Oturum sÃ¼resi doldu.', 'error'); return; }
         fetch('/api/admin/team-renames/' + teamSel.value, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', 'x-admin-token': tk },
@@ -742,12 +742,12 @@
       renameClear.addEventListener('click', function () {
         if (!teamSel.value) return;
         var tk = token();
-        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
+        if (!tk) { toast('Oturum sÃ¼resi doldu.', 'error'); return; }
         fetch('/api/admin/team-renames/' + teamSel.value, {
           method: 'DELETE',
           headers: { 'x-admin-token': tk }
         }).then(function (res) {
-          if (!res.ok) throw new Error('Kaldýrýlamadý');
+          if (!res.ok) throw new Error('KaldÄ±rÄ±lamadÄ±');
           if (_teamRenamesCache) delete _teamRenamesCache[teamSel.value];
           syncRenameField();
           if (renameStatus) renameStatus.textContent = 'Yeniden adlandirma kaldirildi.';
@@ -781,12 +781,12 @@
         if (!teamId || !era) { if (statusEl) statusEl.textContent = 'Uyari: Once takim ve donem secin.'; return; }
         if (!confirm('Bu doneme ait tum duzenlemeler silinip orijinal kadro geri gelecek. Emin misiniz?')) return;
         var tk = token();
-        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
+        if (!tk) { toast('Oturum sÃ¼resi doldu.', 'error'); return; }
         fetch('/api/admin/team-eras/' + teamId + '/' + era, {
           method: 'DELETE',
           headers: { 'x-admin-token': tk }
         }).then(function (res) {
-          if (!res.ok) throw new Error('Sýfýrlanamadý');
+          if (!res.ok) throw new Error('SÄ±fÄ±rlanamadÄ±');
           if (_teamErasCache) delete _teamErasCache[teamId + '::' + era];
           renderEditPlayers();
           if (statusEl) statusEl.textContent = 'Donem sifirlandi.';
@@ -1347,7 +1347,7 @@
     var keys = ['kayip11_extra', 'teams_era_extra', 'teams_era_edits', 'teams_era_renames',
       'rota_extra', 'common_extra', 'draft_extra', 'kariyer_extra', 'izgara9_extra', 'anagram_extra'];
     keys.forEach(function (k) { localStorage.removeItem(k); });
-    resetData(); // sunucudaki oyuncu verisini de sýfýrlar, kendi toast'ýný gösterir
+    resetData(); // sunucudaki oyuncu verisini de sÄ±fÄ±rlar, kendi toast'Ä±nÄ± gÃ¶sterir
     renderK11List();
     renderT38List();
     renderRotaList();
@@ -1403,15 +1403,15 @@
     if (lbResetBtn) lbResetBtn.addEventListener('click', function () {
       if (!confirm('Tum puanlar ve rozetler silinecek (kullanici hesaplari kalir). Bu islem geri alinamaz. Emin misiniz?')) return;
       var token = window.getAdminToken ? window.getAdminToken() : null;
-      if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriþ yapýn.', 'error'); return; }
+      if (!token) { toast('Oturum sÃ¼resi doldu, lÃ¼tfen tekrar giriÅŸ yapÄ±n.', 'error'); return; }
       fetch('/api/admin/scores/reset', {
         method: 'POST',
         headers: { 'x-admin-token': token }
       }).then(function (res) {
-        if (!res.ok) throw new Error('Sunucu hatasý (' + res.status + ')');
-        toast('Liderlik tablosu sýfýrlandý.', 'success');
+        if (!res.ok) throw new Error('Sunucu hatasÄ± (' + res.status + ')');
+        toast('Liderlik tablosu sÄ±fÄ±rlandÄ±.', 'success');
       }).catch(function (err) {
-        toast('Sýfýrlanamadý: ' + err.message, 'error');
+        toast('SÄ±fÄ±rlanamadÄ±: ' + err.message, 'error');
       });
     });
     var aiBtn = $('ai-btn');
@@ -1424,18 +1424,18 @@
       var status = $('ai-status');
       var pairsEl = $('ai-pairs');
       var filterField = (($('ai-filter-field') || {}).value || '').toLowerCase();
-      if (!cmd.trim()) { if (status) status.textContent = '?? Lütfen bir komut girin.'; return; }
+      if (!cmd.trim()) { if (status) status.textContent = '?? LÃ¼tfen bir komut girin.'; return; }
       var lines = cmd.split(/[\n;]/).map(function (l) { return l.trim(); }).filter(Boolean);
       var matched = [];
       var errors = [];
       var appliedCount = 0;
       for (var i = 0; i < lines.length; i++) {
         var parsed = aiParseLine(lines[i]);
-        if (!parsed) { errors.push('Satýr anlaþýlamadý (format: Oyuncu - alan: deðer): ' + lines[i]); continue; }
+        if (!parsed) { errors.push('SatÄ±r anlaÅŸÄ±lamadÄ± (format: Oyuncu - alan: deÄŸer): ' + lines[i]); continue; }
         var found = aiFindPlayer(parsed.playerName);
-        if (!found) { errors.push('Oyuncu bulunamadý: ' + parsed.playerName); continue; }
+        if (!found) { errors.push('Oyuncu bulunamadÄ±: ' + parsed.playerName); continue; }
         var keys = Object.keys(parsed.changes);
-        if (!keys.length) { errors.push('Deðiþiklik alaný bulunamadý: ' + lines[i]); continue; }
+        if (!keys.length) { errors.push('DeÄŸiÅŸiklik alanÄ± bulunamadÄ±: ' + lines[i]); continue; }
         var appliedParts = [];
         var payload = {};
         keys.forEach(function (k) {
@@ -1443,32 +1443,32 @@
           payload[k] = parsed.changes[k];
           appliedParts.push(k + ' = ' + parsed.changes[k]);
         });
-        if (!Object.keys(payload).length) { errors.push('Hiçbir alan güncellenmedi: ' + lines[i]); continue; }
+        if (!Object.keys(payload).length) { errors.push('HiÃ§bir alan gÃ¼ncellenmedi: ' + lines[i]); continue; }
         var idx = players.indexOf(found);
         players[idx] = Object.assign({}, found, payload);
         appliedCount++;
-        matched.push(found.name + ' › ' + appliedParts.join(', '));
+        matched.push(found.name + ' â€º ' + appliedParts.join(', '));
       }
       saveAll();
       renderAll();
       if (pairsEl) {
         pairsEl.innerHTML = matched.length
           ? matched.map(function (m) { return '<div style="padding:6px 0;border-bottom:1px solid rgba(245,245,240,0.08);">? ' + escapeHtml(m) + '</div>'; }).join('')
-          : '<span class="empty-msg">Eþleþme yapýlamadý.</span>';
+          : '<span class="empty-msg">EÅŸleÅŸme yapÄ±lamadÄ±.</span>';
       }
       var errTxt = errors.length ? ' Hatalar: ' + errors.join('; ') : '';
-      if (status) status.textContent = appliedCount + ' oyuncu güncellendi.' + errTxt;
-      toast(appliedCount + ' oyuncu güncellendi.', appliedCount ? 'success' : 'error');
+      if (status) status.textContent = appliedCount + ' oyuncu gÃ¼ncellendi.' + errTxt;
+      toast(appliedCount + ' oyuncu gÃ¼ncellendi.', appliedCount ? 'success' : 'error');
     });
     var aiClear = $('ai-clear');
     if (aiClear) aiClear.addEventListener('click', function () {
       var cmdEl = $('ai-command'); if (cmdEl) cmdEl.value = '';
       var statusEl = $('ai-status'); if (statusEl) statusEl.textContent = '';
-      var pairsEl2 = $('ai-pairs'); if (pairsEl2) pairsEl2.textContent = 'Alan boþaltýldý.';
+      var pairsEl2 = $('ai-pairs'); if (pairsEl2) pairsEl2.textContent = 'Alan boÅŸaltÄ±ldÄ±.';
     });
   }
 
-  // ===== GERÝ BÝLDÝRÝM YÖNETÝMÝ (sunucu API üzerinden) =====
+  // ===== GERÄ° BÄ°LDÄ°RÄ°M YÃ–NETÄ°MÄ° (sunucu API Ã¼zerinden) =====
   var feedbackCache = [];
 
   function loadFeedback() {
@@ -1476,7 +1476,7 @@
     if (!token) return Promise.resolve();
     return fetch('/api/admin/feedback', { headers: { 'x-admin-token': token } })
       .then(function (res) {
-        if (!res.ok) throw new Error('Sunucu hatasý (' + res.status + ')');
+        if (!res.ok) throw new Error('Sunucu hatasÄ± (' + res.status + ')');
         return res.json();
       })
       .then(function (data) {
@@ -1484,7 +1484,7 @@
         renderFeedback();
       })
       .catch(function (err) {
-        toast('Geri bildirimler alýnamadý: ' + err.message, 'error');
+        toast('Geri bildirimler alÄ±namadÄ±: ' + err.message, 'error');
       });
   }
 
@@ -1499,20 +1499,20 @@
     if (!box) return;
     var list = feedbackCache;
     if (!list.length) {
-      box.innerHTML = '<div class="empty-msg">Henüz geri bildirim yok. Kullanýcýlar iletisim.html üzerinden gönderdiðinde burada görünür.</div>';
+      box.innerHTML = '<div class="empty-msg">HenÃ¼z geri bildirim yok. KullanÄ±cÄ±lar iletisim.html Ã¼zerinden gÃ¶nderdiÄŸinde burada gÃ¶rÃ¼nÃ¼r.</div>';
       return;
     }
-    var typeLabels = { opinion: '?? Öneri', bug: '?? Hata', other: '?? Diðer' };
+    var typeLabels = { opinion: '?? Ã–neri', bug: '?? Hata', other: '?? DiÄŸer' };
     var statusLabels = { yeni: '?? Yeni', okundu: '?? Okundu' };
     var html = list.slice().reverse().map(function (fb) {
       return '<div class="mini-stat" style="border-left:3px solid ' + (fb.status === 'okundu' ? 'var(--pitch)' : 'var(--amber)') + ';padding-left:10px;margin-bottom:10px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
-        '<div class="m-label">' + escapeHtml(fb.game || 'Genel') + ' · ' + escapeHtml(typeLabels[fb.type] || fb.type) + '</div>' +
-        '<span style="font-size:11px;color:var(--text-muted);">' + fmtDate(fb.date) + ' · ' + escapeHtml(statusLabels[fb.status] || fb.status) + '</span>' +
+        '<div class="m-label">' + escapeHtml(fb.game || 'Genel') + ' Â· ' + escapeHtml(typeLabels[fb.type] || fb.type) + '</div>' +
+        '<span style="font-size:11px;color:var(--text-muted);">' + fmtDate(fb.date) + ' Â· ' + escapeHtml(statusLabels[fb.status] || fb.status) + '</span>' +
         '</div>' +
         '<div style="font-size:13px;color:var(--chalk);margin-top:6px;white-space:pre-wrap;">' + escapeHtml(fb.message) + '</div>' +
         '<div style="margin-top:8px;display:flex;gap:8px;">' +
-        '<button class="btn btn-ghost btn-sm" data-fbdone="' + fb.id + '">' + (fb.status === 'okundu' ? '? Yeni yap' : '? Okundu iþaretle') + '</button>' +
+        '<button class="btn btn-ghost btn-sm" data-fbdone="' + fb.id + '">' + (fb.status === 'okundu' ? '? Yeni yap' : '? Okundu iÅŸaretle') + '</button>' +
         '<button class="btn btn-danger btn-sm" data-fbdel="' + fb.id + '">?? Sil</button>' +
         '</div>' +
         '</div>';
@@ -1533,10 +1533,10 @@
             headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
             body: JSON.stringify({ status: newStatus })
           }).then(function (res) {
-            if (!res.ok) throw new Error('Sunucu hatasý');
+            if (!res.ok) throw new Error('Sunucu hatasÄ±');
             item.status = newStatus;
             renderFeedback();
-          }).catch(function (err) { toast('Güncellenemedi: ' + err.message, 'error'); });
+          }).catch(function (err) { toast('GÃ¼ncellenemedi: ' + err.message, 'error'); });
         });
       })(doneBtns[a].dataset.fbdone);
     }
@@ -1544,12 +1544,12 @@
     for (var b = 0; b < delBtns.length; b++) {
       (function (id) {
         delBtns[b].addEventListener('click', function () {
-          if (!confirm('Bu geri bildirimi silmek istediðinize emin misiniz?')) return;
+          if (!confirm('Bu geri bildirimi silmek istediÄŸinize emin misiniz?')) return;
           fetch('/api/admin/feedback/' + id, {
             method: 'DELETE',
             headers: { 'x-admin-token': token }
           }).then(function (res) {
-            if (!res.ok) throw new Error('Sunucu hatasý');
+            if (!res.ok) throw new Error('Sunucu hatasÄ±');
             feedbackCache = feedbackCache.filter(function (f) { return String(f.id) !== String(id); });
             renderFeedback();
             toast('Geri bildirim silindi.', 'success');
@@ -1564,8 +1564,8 @@
     loadFeedback();
   }
 
-  // ===== 38-0 DÖNEM OYUNCULARI — SADECE TOPLU EKLEME (sunucu API üzerinden) =====
-  // Düzenleme/silme/görüntüleme "Oyun Yönetimi > 38-0" sekmesinde yapýlýr (setupT38Edit).
+  // ===== 38-0 DÃ–NEM OYUNCULARI â€” SADECE TOPLU EKLEME (sunucu API Ã¼zerinden) =====
+  // DÃ¼zenleme/silme/gÃ¶rÃ¼ntÃ¼leme "Oyun YÃ¶netimi > 38-0" sekmesinde yapÄ±lÄ±r (setupT38Edit).
   function setupTeamEras() {
     var teamSel = $('tera-team');
     var pasteBox = $('tera-paste');
@@ -1579,14 +1579,14 @@
 
     if (addBtn) addBtn.addEventListener('click', function () {
       var token = window.getAdminToken ? window.getAdminToken() : null;
-      if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriþ yapýn.', 'error'); return; }
+      if (!token) { toast('Oturum sÃ¼resi doldu, lÃ¼tfen tekrar giriÅŸ yapÄ±n.', 'error'); return; }
 
       var lines = (pasteBox.value || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-      if (!lines.length) { statusEl.textContent = '?? En az bir oyuncu satýrý girin.'; return; }
+      if (!lines.length) { statusEl.textContent = '?? En az bir oyuncu satÄ±rÄ± girin.'; return; }
 
       var eraChecks = document.querySelectorAll('.tera-era-check:checked');
       var selectedEras = Array.prototype.map.call(eraChecks, function (c) { return c.value; });
-      if (!selectedEras.length) { statusEl.textContent = '?? En az bir dönem seçin.'; return; }
+      if (!selectedEras.length) { statusEl.textContent = '?? En az bir dÃ¶nem seÃ§in.'; return; }
 
       var players = lines.map(function (line) {
         var parts = line.split('|').map(function (s) { return s.trim(); });
@@ -1600,16 +1600,16 @@
           headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
           body: JSON.stringify({ teamId: teamSel.value, era: era, players: players })
         }).then(function (res) {
-          if (!res.ok) throw new Error('Sunucu hatasý (' + era + ')');
+          if (!res.ok) throw new Error('Sunucu hatasÄ± (' + era + ')');
           return res.json();
         }).then(function (data) { return { era: era, added: data.added }; });
       });
 
       Promise.all(requests).then(function (results) {
         var summary = results.map(function (r) { return r.era + ': ' + r.added + ' eklendi'; }).join(', ');
-        statusEl.textContent = '? ' + summary + '. Düzeltme/kontrol için "Oyun Yönetimi › 38-0" sekmesine bakabilirsiniz.';
+        statusEl.textContent = '? ' + summary + '. DÃ¼zeltme/kontrol iÃ§in "Oyun YÃ¶netimi â€º 38-0" sekmesine bakabilirsiniz.';
         pasteBox.value = '';
-        toast('Oyuncular eklendi. Sitedeki oyuncu havuzuna da yansýdý.', 'success');
+        toast('Oyuncular eklendi. Sitedeki oyuncu havuzuna da yansÄ±dÄ±.', 'success');
       }).catch(function (err) {
         statusEl.textContent = '?? Hata: ' + err.message;
       });
@@ -1633,8 +1633,8 @@
   setupFeedback();
   setupTeamEras();
 
-  // Giriþ yapýldýktan sonra (token o an hazýr olduðunda) geri bildirimleri
-  // tekrar yükle — sayfa ilk açýldýðýnda henüz giriþ yapýlmamýþ olabilir.
+  // GiriÅŸ yapÄ±ldÄ±ktan sonra (token o an hazÄ±r olduÄŸunda) geri bildirimleri
+  // tekrar yÃ¼kle â€” sayfa ilk aÃ§Ä±ldÄ±ÄŸÄ±nda henÃ¼z giriÅŸ yapÄ±lmamÄ±ÅŸ olabilir.
   window.onAdminAuthenticated = function () {
     loadFeedback();
   };
@@ -1650,8 +1650,8 @@
     const text = document.getElementById('agent-guncel-text').value;
     const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
     const res = document.getElementById('agent-guncel-result');
-    if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
-    res.innerText = 'Çözümleniyor...';
+    if(!text.trim()) return res.innerText = 'LÃ¼tfen metin girin.';
+    res.innerText = 'Ã‡Ã¶zÃ¼mleniyor...';
     
     try {
       let added = 0;
@@ -1668,7 +1668,7 @@
           let name = lines[i-1];
           if (name.length < 3 || !isNaN(name)) continue;
           
-          // Çift isim hatasýný düzelt (örn: Ali Koç Ali Koç -> Ali Koç)
+          // Ã‡ift isim hatasÄ±nÄ± dÃ¼zelt (Ã¶rn: Ali KoÃ§ Ali KoÃ§ -> Ali KoÃ§)
           let nameParts = name.trim().split(/\s+/);
           let half = nameParts.length / 2;
           if (half === Math.floor(half)) {
@@ -1695,12 +1695,12 @@
           for (let j = 0; j <= 3; j++) {
             if (i+j < lines.length) {
               let nextLine = lines[i+j].toLowerCase();
-              if (nextLine.indexOf('€') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
+              if (nextLine.indexOf('â‚¬') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
                 
                 let rawValLine = lines[i+j];
                 
-                // Uyruk Çýkarýmý (Rakamlardan önceki harfler, örn: Nijerya 75.00 mil)
-                let natMatch = rawValLine.match(/^([A-Za-zÇÐÝÖÞÜçðýöþü\s]+)\s*\d/);
+                // Uyruk Ã‡Ä±karÄ±mÄ± (Rakamlardan Ã¶nceki harfler, Ã¶rn: Nijerya 75.00 mil)
+                let natMatch = rawValLine.match(/^([A-Za-zÃ‡ÄžÄ°Ã–ÅžÃœÃ§ÄŸÄ±Ã¶ÅŸÃ¼\s]+)\s*\d/);
                 if(natMatch && natMatch[1].trim().length > 2) {
                     uyruk = natMatch[1].trim();
                 }
@@ -1713,7 +1713,7 @@
                    else val = num; 
                 }
                 
-                // Forma No (Deðerin hemen altýndaki satýr)
+                // Forma No (DeÄŸerin hemen altÄ±ndaki satÄ±r)
                 if(i+j+1 < lines.length) {
                     let possibleNo = parseInt(lines[i+j+1].trim());
                     if(!isNaN(possibleNo) && possibleNo > 0 && possibleNo < 100) {
@@ -1734,13 +1734,13 @@
             id: maxId + 1,
             name: name,
             uyruk: uyruk,
-            lig: 'Süper Lig',
+            lig: 'SÃ¼per Lig',
             kulup: team,
             mevki: pos,
             yas: age,
             no: no,
-            ayak: 'Sað',
-            zorluk: 1, // HERKES KOLAY MODA GELSÝN DÝYE 1 YAPILDI
+            ayak: 'SaÄŸ',
+            zorluk: 1, // HERKES KOLAY MODA GELSÄ°N DÄ°YE 1 YAPILDI
             deger: val,
             guc: guc
           });
@@ -1751,16 +1751,16 @@
       if(added > 0) {
         saveAll();
         renderAll();
-        res.innerText = added + ' oyuncu tüm verileriyle (Yaþ, No, Uyruk) eklendi ve kaydedildi!';
+        res.innerText = added + ' oyuncu tÃ¼m verileriyle (YaÅŸ, No, Uyruk) eklendi ve kaydedildi!';
       } else {
-        res.innerText = 'Okunabilir oyuncu bulunamadý. Lütfen tabloyu düzgün kopyaladýðýnýzdan emin olun.';
+        res.innerText = 'Okunabilir oyuncu bulunamadÄ±. LÃ¼tfen tabloyu dÃ¼zgÃ¼n kopyaladÄ±ÄŸÄ±nÄ±zdan emin olun.';
       }
     } catch (err) {
       res.innerText = 'Hata: ' + err.message;
     }
   };
 
-  // ============ AKILLI AJAN V2 (ÖNÝZLEMELÝ VE GÜNCELLEMELÝ) ============
+  // ============ AKILLI AJAN V2 (Ã–NÄ°ZLEMELÄ° VE GÃœNCELLEMELÄ°) ============
   window.switchAgentTab = function(tabId) {
     document.querySelectorAll('.agent-tab-content').forEach(function(el) { el.style.display = 'none'; });
     document.querySelectorAll('.agent-tabs button').forEach(function(el) { el.classList.remove('active'); });
@@ -1768,14 +1768,14 @@
     event.target.classList.add('active');
   };
 
-  window.tempAgentPlayers = []; // Önizleme havuzu
+  window.tempAgentPlayers = []; // Ã–nizleme havuzu
 
   window.parseAgentGuncel = async function() {
     const text = document.getElementById('agent-guncel-text').value;
     const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
     const res = document.getElementById('agent-guncel-result');
-    if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
-    res.innerText = 'Çözümleniyor, lütfen bekleyin...';
+    if(!text.trim()) return res.innerText = 'LÃ¼tfen metin girin.';
+    res.innerText = 'Ã‡Ã¶zÃ¼mleniyor, lÃ¼tfen bekleyin...';
     
     window.tempAgentPlayers = []; // Temizle
     
@@ -1816,9 +1816,9 @@
           for (let j = 0; j <= 3; j++) {
             if (i+j < lines.length) {
               let nextLine = lines[i+j].toLowerCase();
-              if (nextLine.indexOf('€') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
+              if (nextLine.indexOf('â‚¬') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
                 let rawValLine = lines[i+j];
-                let natMatch = rawValLine.match(/^([A-Za-zÇÐÝÖÞÜçðýöþü\s]+)\s*\d/);
+                let natMatch = rawValLine.match(/^([A-Za-zÃ‡ÄžÄ°Ã–ÅžÃœÃ§ÄŸÄ±Ã¶ÅŸÃ¼\s]+)\s*\d/);
                 if(natMatch && natMatch[1].trim().length > 2) uyruk = natMatch[1].trim();
                 
                 let numMatch = rawValLine.match(/([\d\.,]+)/);
@@ -1840,7 +1840,7 @@
           const guc = Math.min(99, Math.max(55, Math.floor(65 + (val * 0.8)))); 
           
           window.tempAgentPlayers.push({
-            name: name, uyruk: uyruk, kulup: team, mevki: pos, yas: age, no: no, ayak: 'Sað', zorluk: 1, deger: val, guc: guc
+            name: name, uyruk: uyruk, kulup: team, mevki: pos, yas: age, no: no, ayak: 'SaÄŸ', zorluk: 1, deger: val, guc: guc
           });
         }
       }
@@ -1848,7 +1848,7 @@
       if(window.tempAgentPlayers.length > 0) {
         renderAgentPreview();
       } else {
-        res.innerText = 'Okunabilir oyuncu bulunamadý.';
+        res.innerText = 'Okunabilir oyuncu bulunamadÄ±.';
       }
     } catch (err) {
       res.innerText = 'Hata: ' + err.message;
@@ -1857,19 +1857,19 @@
 
   function renderAgentPreview() {
      const res = document.getElementById('agent-guncel-result');
-     let html = '<div style="margin-bottom:10px; color:var(--amber);"><b>' + window.tempAgentPlayers.length + ' Oyuncu Bulundu.</b> Lütfen kontrol edip onaylayýn:</div>';
+     let html = '<div style="margin-bottom:10px; color:var(--amber);"><b>' + window.tempAgentPlayers.length + ' Oyuncu Bulundu.</b> LÃ¼tfen kontrol edip onaylayÄ±n:</div>';
      html += '<div style="max-height:400px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; padding:10px;">';
      
      window.tempAgentPlayers.forEach(function(p, idx) {
-        // Zaten var mý kontrolü (Ýsim benzerliði)
+        // Zaten var mÄ± kontrolÃ¼ (Ä°sim benzerliÄŸi)
         let exists = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
-        let statusBadge = exists ? '<span style="color:var(--amber); font-size:11px; margin-left:10px;">(Güncellenecek)</span>' : '<span style="color:var(--green); font-size:11px; margin-left:10px;">(Yeni Eklenecek)</span>';
+        let statusBadge = exists ? '<span style="color:var(--amber); font-size:11px; margin-left:10px;">(GÃ¼ncellenecek)</span>' : '<span style="color:var(--green); font-size:11px; margin-left:10px;">(Yeni Eklenecek)</span>';
         
         html += '<div style="display:flex; gap:10px; margin-bottom:10px; align-items:center; flex-wrap:wrap; background:var(--pitch); padding:8px; border-radius:4px;" id="agent-prev-'+idx+'">';
         html += '<input type="text" class="form-control form-control-sm" style="width:140px;" value="' + escapeHtml(p.name) + '" onchange="window.tempAgentPlayers['+idx+'].name=this.value">';
         html += '<input type="text" class="form-control form-control-sm" style="width:100px;" value="' + escapeHtml(p.mevki) + '" onchange="window.tempAgentPlayers['+idx+'].mevki=this.value">';
         html += '<input type="text" class="form-control form-control-sm" style="width:100px;" value="' + escapeHtml(p.uyruk) + '" onchange="window.tempAgentPlayers['+idx+'].uyruk=this.value">';
-        html += '<input type="number" class="form-control form-control-sm" style="width:60px;" title="Yaþ" value="' + p.yas + '" onchange="window.tempAgentPlayers['+idx+'].yas=this.value">';
+        html += '<input type="number" class="form-control form-control-sm" style="width:60px;" title="YaÅŸ" value="' + p.yas + '" onchange="window.tempAgentPlayers['+idx+'].yas=this.value">';
         html += '<input type="number" class="form-control form-control-sm" style="width:60px;" title="No" value="' + p.no + '" onchange="window.tempAgentPlayers['+idx+'].no=this.value">';
         html += '<button class="btn btn-ghost btn-sm" onclick="document.getElementById(\'agent-prev-'+idx+'\').style.display=\'none\'; window.tempAgentPlayers['+idx+'].deleted=true;">Sil</button>';
         html += statusBadge;
@@ -1877,7 +1877,7 @@
      });
      
      html += '</div>';
-     html += '<button class="btn btn-success" style="margin-top:15px; width:100%;" onclick="window.commitAgentPlayers()">Tümünü Onayla ve Veritabanýna Yaz</button>';
+     html += '<button class="btn btn-success" style="margin-top:15px; width:100%;" onclick="window.commitAgentPlayers()">TÃ¼mÃ¼nÃ¼ Onayla ve VeritabanÄ±na Yaz</button>';
      res.innerHTML = html;
   }
 
@@ -1891,7 +1891,7 @@
           
           let existingPlayer = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
           if(existingPlayer) {
-              // Mevcut oyuncuyu güncelle (ID'sini koruyarak)
+              // Mevcut oyuncuyu gÃ¼ncelle (ID'sini koruyarak)
               existingPlayer.kulup = p.kulup;
               existingPlayer.mevki = p.mevki;
               existingPlayer.uyruk = p.uyruk;
@@ -1899,7 +1899,7 @@
               existingPlayer.no = p.no;
               existingPlayer.deger = p.deger;
               existingPlayer.guc = p.guc;
-              existingPlayer.zorluk = 1; // Artýk hepsi kolay
+              existingPlayer.zorluk = 1; // ArtÄ±k hepsi kolay
               updated++;
           } else {
               // Yeni oyuncu ekle
@@ -1913,7 +1913,7 @@
       if(added > 0 || updated > 0) {
           saveAll();
           renderAll();
-          document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Baþarýlý!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' oyuncu güncellendi.</div>';
+          document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>BaÅŸarÄ±lÄ±!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' oyuncu gÃ¼ncellendi.</div>';
           window.tempAgentPlayers = []; // Temizle
       }
   };
@@ -1922,11 +1922,11 @@
   window.fetchSquadFromApi = async function() {
     const teamInput = document.getElementById('agent-guncel-takim').value;
     const res = document.getElementById('agent-guncel-result');
-    if(!teamInput) return res.innerText = 'Lütfen takým kodunu (gs, fb, bjk, ts) yazýn.';
-    res.innerText = '?? API Sunucusuna baðlanýlýyor, ' + teamInput + ' oyuncularý canlý çekiliyor...';
+    if(!teamInput) return res.innerText = 'LÃ¼tfen takÄ±m kodunu (gs, fb, bjk, ts) yazÄ±n.';
+    res.innerText = '?? API Sunucusuna baÄŸlanÄ±lÄ±yor, ' + teamInput + ' oyuncularÄ± canlÄ± Ã§ekiliyor...';
     try {
        let teamId = teamInput.toLowerCase().trim();
-       const map = {'galatasaray': 'gs', 'fenerbahçe': 'fb', 'fenerbahce': 'fb', 'beþiktaþ': 'bjk', 'besiktas': 'bjk', 'trabzonspor': 'ts'};
+       const map = {'galatasaray': 'gs', 'fenerbahÃ§e': 'fb', 'fenerbahce': 'fb', 'beÅŸiktaÅŸ': 'bjk', 'besiktas': 'bjk', 'trabzonspor': 'ts'};
        if(map[teamId]) teamId = map[teamId];
 
        let req = await fetch('/api/squad/' + teamId + '?enrich=1&force=1', {
@@ -1935,7 +1935,7 @@
        let data = await req.json();
 
        if(data.error) throw new Error(data.error);
-       if(!data.squad || data.squad.length === 0) throw new Error("Kadro boþ geldi. Takým kodunu kontrol edin.");
+       if(!data.squad || data.squad.length === 0) throw new Error("Kadro boÅŸ geldi. TakÄ±m kodunu kontrol edin.");
 
        window.tempAgentPlayers = [];
        data.squad.forEach(function(p) {
@@ -1951,17 +1951,19 @@
              mevki: pos,
              yas: p.age || 25,
              no: p.number || 99,
-             ayak: 'Sað',
+             ayak: 'SaÄŸ',
              zorluk: 1, // Herkes Kolay Mod'da
              deger: p.market_value ? parseFloat(p.market_value) : 2.5,
              guc: p.power || Math.floor(70 + (Math.random()*15))
           });
        });
        renderAgentPreview();
-       res.innerHTML = '<span style="color:var(--green)">? Baþarýlý! ' + data.squad.length + ' oyuncu API\\'den çekildi.</span>';
+       res.innerHTML = '<span style="color:var(--green)">? BaÅŸarÄ±lÄ±! ' + data.squad.length + ' oyuncu API den cekildi.</span>';
     } catch(e) {
-       res.innerText = 'API Hatasý: ' + e.message;
+       res.innerText = 'API HatasÄ±: ' + e.message;
     }
   };
 })();
+
+
 
