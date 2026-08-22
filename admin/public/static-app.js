@@ -1639,3 +1639,79 @@
     loadFeedback();
   };
 })();
+
+// --- GÜNCEL KADRO AJANI YENÝ SÜRÜM (ÇOK SATIRLI) ---
+window.parseAgentGuncel = async function() {
+  const text = document.getElementById('agent-guncel-text').value;
+  const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
+  const res = document.getElementById('agent-guncel-result');
+  if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
+  res.innerText = 'Çözümleniyor...';
+  
+  let added = 0;
+  // Markdown linkleri temizle: [Uðurcan Çakýr](http...) -> Uðurcan Çakýr
+  let cleanText = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
+  const lines = cleanText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  
+  const positions = ['kaleci', 'stoper', 'bek', 'libero', 'orta saha', 'numara', 'kanat', 'santrafor', 'forvet'];
+  
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].toLowerCase();
+    let isPos = positions.some(p => line.includes(p));
+    
+    // ALT ALTA FORMAT KONTROLÜ (Ýsim üstte, Mevki altta)
+    if (isPos && i > 0) {
+      let name = lines[i-1];
+      // Eðer isim satýrý rakamsa veya çok kýsaysa atla
+      if (name.length < 3 || !isNaN(name)) continue;
+      
+      let pos = 'Orta Saha';
+      if (line.includes('kaleci')) pos = 'Kaleci';
+      else if (line.includes('stoper') || line.includes('bek')) pos = 'Defans';
+      else if (line.includes('forvet') || line.includes('santrafor') || line.includes('kanat')) pos = 'Forvet';
+      
+      let val = 2.0; // Varsayýlan 2M
+      // Sonraki 3 satýrda fiyat (mil. / bin / €) ara
+      for (let j = 0; j <= 3; j++) {
+        if (i+j < lines.length) {
+          let nextLine = lines[i+j].toLowerCase();
+          if (nextLine.includes('€')) {
+            let numMatch = nextLine.match(/([\d\.,]+)/);
+            if (numMatch) {
+               let numStr = numMatch[1].replace(',', '.');
+               let num = parseFloat(numStr);
+               if (nextLine.includes('bin')) val = num / 1000;
+               else val = num; // mil. veya m
+            }
+            break;
+          }
+        }
+      }
+      
+      const guc = Math.min(99, Math.max(55, Math.floor(65 + (val * 0.8)))); // Oyuncu gücü fiyatla orantýlý
+      window.playersData.push({
+        id: Date.now() + added,
+        name: name,
+        uyruk: 'Bilinmiyor',
+        lig: 'Süper Lig',
+        kulup: team,
+        mevki: pos,
+        yas: 25,
+        no: 99,
+        ayak: 'Sað',
+        zorluk: guc > 85 ? 1 : (guc > 75 ? 2 : 3),
+        deger: val,
+        guc: guc
+      });
+      added++;
+    }
+  }
+  
+  if(added > 0) {
+    await savePlayersToServer();
+    res.innerText = added + ' oyuncu listeye eklendi ve sunucuya kaydedildi!';
+    renderPlayersTable();
+  } else {
+    res.innerText = 'Okunabilir oyuncu bulunamadý. Lütfen tabloyu düzgün kopyaladýðýnýzdan emin olun.';
+  }
+};
