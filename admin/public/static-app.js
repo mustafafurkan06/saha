@@ -1638,169 +1638,91 @@
   window.onAdminAuthenticated = function () {
     loadFeedback();
   };
-})();
+  // ============ AKILLI AJAN ============
+  window.switchAgentTab = function(tabId) {
+    document.querySelectorAll('.agent-tab-content').forEach(function(el) { el.style.display = 'none'; });
+    document.querySelectorAll('.agent-tabs button').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('agent-tab-' + tabId).style.display = 'block';
+    event.target.classList.add('active');
+  };
 
-// --- GÜNCEL KADRO AJANI YENÝ SÜRÜM (ÇOK SATIRLI) ---
-window.parseAgentGuncel = async function() {
-  const text = document.getElementById('agent-guncel-text').value;
-  const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
-  const res = document.getElementById('agent-guncel-result');
-  if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
-  res.innerText = 'Çözümleniyor...';
-  
-  let added = 0;
-  // Markdown linkleri temizle: [Uðurcan Çakýr](http...) -> Uðurcan Çakýr
-  let cleanText = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
-  const lines = cleanText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-  
-  const positions = ['kaleci', 'stoper', 'bek', 'libero', 'orta saha', 'numara', 'kanat', 'santrafor', 'forvet'];
-  
-  for (let i = 0; i < lines.length; i++) {
-    let line = lines[i].toLowerCase();
-    let isPos = positions.some(p => line.includes(p));
+  window.parseAgentGuncel = async function() {
+    const text = document.getElementById('agent-guncel-text').value;
+    const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
+    const res = document.getElementById('agent-guncel-result');
+    if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
+    res.innerText = 'Çözümleniyor...';
     
-    // ALT ALTA FORMAT KONTROLÜ (Ýsim üstte, Mevki altta)
-    if (isPos && i > 0) {
-      let name = lines[i-1];
-      // Eðer isim satýrý rakamsa veya çok kýsaysa atla
-      if (name.length < 3 || !isNaN(name)) continue;
+    try {
+      let added = 0;
+      let cleanText = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
+      const lines = cleanText.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
       
-      let pos = 'Orta Saha';
-      if (line.includes('kaleci')) pos = 'Kaleci';
-      else if (line.includes('stoper') || line.includes('bek')) pos = 'Defans';
-      else if (line.includes('forvet') || line.includes('santrafor') || line.includes('kanat')) pos = 'Forvet';
+      const positions = ['kaleci', 'stoper', 'bek', 'libero', 'orta saha', 'numara', 'kanat', 'santrafor', 'forvet'];
       
-      let val = 2.0; // Varsayýlan 2M
-      // Sonraki 3 satýrda fiyat (mil. / bin / €) ara
-      for (let j = 0; j <= 3; j++) {
-        if (i+j < lines.length) {
-          let nextLine = lines[i+j].toLowerCase();
-          if (nextLine.includes('€')) {
-            let numMatch = nextLine.match(/([\d\.,]+)/);
-            if (numMatch) {
-               let numStr = numMatch[1].replace(',', '.');
-               let num = parseFloat(numStr);
-               if (nextLine.includes('bin')) val = num / 1000;
-               else val = num; // mil. veya m
-            }
-            break;
-          }
-        }
-      }
-      
-      const guc = Math.min(99, Math.max(55, Math.floor(65 + (val * 0.8)))); // Oyuncu gücü fiyatla orantýlý
-      window.playersData.push({
-        id: Date.now() + added,
-        name: name,
-        uyruk: 'Bilinmiyor',
-        lig: 'Süper Lig',
-        kulup: team,
-        mevki: pos,
-        yas: 25,
-        no: 99,
-        ayak: 'Sað',
-        zorluk: guc > 85 ? 1 : (guc > 75 ? 2 : 3),
-        deger: val,
-        guc: guc
-      });
-      added++;
-    }
-  }
-  
-  if(added > 0) {
-    await savePlayersToServer();
-    res.innerText = added + ' oyuncu listeye eklendi ve sunucuya kaydedildi!';
-    renderPlayersTable();
-  } else {
-    res.innerText = 'Okunabilir oyuncu bulunamadý. Lütfen tabloyu düzgün kopyaladýðýnýzdan emin olun.';
-  }
-};
-
-// --- GÜNCEL KADRO AJANI (HATA DÜZELTMELÝ) ---
-window.parseAgentGuncel = async function() {
-  const text = document.getElementById('agent-guncel-text').value;
-  const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
-  const res = document.getElementById('agent-guncel-result');
-  if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
-  res.innerText = 'Çözümleniyor...';
-  
-  try {
-    // EÐER OYUNCU LÝSTESÝ BOÞSA ÖNCE SUNUCUDAN ÇEK
-    if (!window.playersData || window.playersData.length === 0) {
-      if (typeof fetchPlayers === 'function') {
-        await fetchPlayers();
-      } else {
-        window.playersData = [];
-      }
-    }
-    
-    let added = 0;
-    let cleanText = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
-    const lines = cleanText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-    
-    const positions = ['kaleci', 'stoper', 'bek', 'libero', 'orta saha', 'numara', 'kanat', 'santrafor', 'forvet'];
-    
-    for (let i = 0; i < lines.length; i++) {
-      let line = lines[i].toLowerCase();
-      let isPos = positions.some(p => line.includes(p));
-      
-      if (isPos && i > 0) {
-        let name = lines[i-1];
-        if (name.length < 3 || !isNaN(name)) continue;
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].toLowerCase();
+        let isPos = positions.some(function(p) { return line.indexOf(p) > -1; });
         
-        let pos = 'Orta Saha';
-        if (line.includes('kaleci')) pos = 'Kaleci';
-        else if (line.includes('stoper') || line.includes('bek')) pos = 'Defans';
-        else if (line.includes('forvet') || line.includes('santrafor') || line.includes('kanat')) pos = 'Forvet';
-        
-        let val = 2.0; 
-        for (let j = 0; j <= 3; j++) {
-          if (i+j < lines.length) {
-            let nextLine = lines[i+j].toLowerCase();
-            if (nextLine.includes('€')) {
-              let numMatch = nextLine.match(/([\d\.,]+)/);
-              if (numMatch) {
-                 let numStr = numMatch[1].replace(',', '.');
-                 let num = parseFloat(numStr);
-                 if (nextLine.includes('bin')) val = num / 1000;
-                 else val = num; 
+        if (isPos && i > 0) {
+          let name = lines[i-1];
+          if (name.length < 3 || !isNaN(name)) continue;
+          
+          let pos = 'Orta Saha';
+          if (line.indexOf('kaleci') > -1) pos = 'Kaleci';
+          else if (line.indexOf('stoper') > -1 || line.indexOf('bek') > -1) pos = 'Defans';
+          else if (line.indexOf('forvet') > -1 || line.indexOf('santrafor') > -1 || line.indexOf('kanat') > -1) pos = 'Forvet';
+          
+          let val = 2.0; 
+          for (let j = 0; j <= 3; j++) {
+            if (i+j < lines.length) {
+              let nextLine = lines[i+j].toLowerCase();
+              if (nextLine.indexOf('€') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
+                let numMatch = nextLine.match(/([\d\.,]+)/);
+                if (numMatch) {
+                   let numStr = numMatch[1].replace(',', '.');
+                   let num = parseFloat(numStr);
+                   if (nextLine.indexOf('bin') > -1) val = num / 1000;
+                   else val = num; 
+                }
+                break;
               }
-              break;
             }
           }
+          
+          const guc = Math.min(99, Math.max(55, Math.floor(65 + (val * 0.8)))); 
+          
+          let maxId = 0;
+          for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
+          
+          players.push({
+            id: maxId + 1,
+            name: name,
+            uyruk: 'Bilinmiyor',
+            lig: 'Süper Lig',
+            kulup: team,
+            mevki: pos,
+            yas: 25,
+            no: 99,
+            ayak: 'Sað',
+            zorluk: guc > 85 ? 1 : (guc > 75 ? 2 : 3),
+            deger: val,
+            guc: guc
+          });
+          added++;
         }
-        
-        const guc = Math.min(99, Math.max(55, Math.floor(65 + (val * 0.8)))); 
-        window.playersData.push({
-          id: Date.now() + added,
-          name: name,
-          uyruk: 'Bilinmiyor',
-          lig: 'Süper Lig',
-          kulup: team,
-          mevki: pos,
-          yas: 25,
-          no: 99,
-          ayak: 'Sað',
-          zorluk: guc > 85 ? 1 : (guc > 75 ? 2 : 3),
-          deger: val,
-          guc: guc
-        });
-        added++;
       }
+      
+      if(added > 0) {
+        saveAll();
+        renderAll();
+        res.innerText = added + ' oyuncu listeye eklendi ve sunucuya kaydedildi!';
+      } else {
+        res.innerText = 'Okunabilir oyuncu bulunamadý. Lütfen tabloyu düzgün kopyaladýðýnýzdan emin olun.';
+      }
+    } catch (err) {
+      res.innerText = 'Hata: ' + err.message;
     }
-    
-    if(added > 0) {
-      if (typeof savePlayersToServer === 'function') {
-         await savePlayersToServer();
-      }
-      res.innerText = added + ' oyuncu listeye eklendi ve sunucuya kaydedildi!';
-      if (typeof renderPlayersTable === 'function') {
-         renderPlayersTable();
-      }
-    } else {
-      res.innerText = 'Okunabilir oyuncu bulunamadý. Lütfen tabloyu düzgün kopyaladýðýnýzdan emin olun.';
-    }
-  } catch (err) {
-    res.innerText = 'Bir hata oluþtu: ' + err.message;
-  }
-};
+  };
+
+})();
