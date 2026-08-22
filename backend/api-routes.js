@@ -454,4 +454,38 @@ router.get('/team/leaderboard', (req, res) => {
   }
 });
 
+// --- Admin: Akýllý Ajan Ortak FC Ekleme ---
+router.post('/admin/common-players', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const { pairs } = req.body;
+    if (!pairs || !Array.isArray(pairs)) return res.status(400).json({error: 'Geçersiz veri'});
+    
+    const filePath = path.join(__dirname, '..', 'data', 'common-players.js');
+    let content = fs.readFileSync(filePath, 'utf-8');
+    
+    let maxId = 0;
+    const idMatches = content.match(/id:\s*(\d+)/g);
+    if (idMatches) {
+       idMatches.forEach(m => {
+         const id = parseInt(m.replace('id:', '').trim(), 10);
+         if (id > maxId) maxId = id;
+       });
+    }
+
+    let appended = '';
+    pairs.forEach(p => {
+      maxId++;
+      appended +=   { id: , player: "", team1: "", team2: "", zorluk: , ipucu: "" },\n;
+    });
+
+    content = content.replace('const COMMON_PLAYERS = [', 'const COMMON_PLAYERS = [\n' + appended);
+    fs.writeFileSync(filePath, content, 'utf-8');
+    res.json({ success: true, added: pairs.length });
+  } catch (e) {
+    res.status(500).json({error: e.message});
+  }
+});
+
 module.exports = router;

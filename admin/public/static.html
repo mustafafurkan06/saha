@@ -35,7 +35,8 @@
       <div class="nav-group-label">Genel</div>
       <button class="nav-item active" data-page="dashboard"><span class="nav-ico">ðŸ“Š</span><span>Genel BakÄ±ÅŸ</span></button>
       <div class="nav-group-label">VeritabanÄ±</div>
-      <button class="nav-item" data-page="players"><span class="nav-ico">ðŸ‘¥</span><span>Oyuncular</span></button>
+      <button class="nav-item" data-page="players"><span class="nav-ico">ðŸ“‹</span><span>Oyuncular</span></button>
+      <button class="nav-item" data-page="agent"><span class="nav-ico">ðŸ¤–</span><span>AkÄ±llÄ± Ajan</span></button>
       <button class="nav-item" data-page="backup"><span class="nav-ico">ðŸ’¾</span><span>Yedekleme</span></button>
 <div class="nav-group-label">Oyunlar</div>
       <button class="nav-item" data-page="about"><span class="nav-ico">ðŸŽ®</span><span>Oyun YÃ¶netimi</span></button>
@@ -476,7 +477,68 @@
       </div>
     </section>
 
-    <!-- ============ 38-0 DÃ–NEM OYUNCULARI (TOPLU EKLEME) ============ -->
+        <!-- ============ AKILLI AJAN (VERÝ GÝRÝÞÝ) ============ -->
+    <section class="page" id="page-agent">
+      <div class="page-head">
+        <div>
+          <h1>?? Akýllý Ajan (Veri Aktarýmý)</h1>
+          <span class="page-sub">Transfermarkt veya benzeri sitelerden kopyaladýðýnýz tablolarý yapýþtýrýn, ajan saniyeler içinde okuyup sisteme eklesin.</span>
+        </div>
+      </div>
+      
+      <div class="agent-tabs" style="display:flex; gap:10px; margin-bottom:20px;">
+        <button class="btn btn-outline active" onclick="switchAgentTab('guncel')">1. Güncel Kadro</button>
+        <button class="btn btn-outline" onclick="switchAgentTab('efsane')">2. 38-0 Efsaneleri</button>
+        <button class="btn btn-outline" onclick="switchAgentTab('ortak')">3. Ortak FC (Kariyer)</button>
+      </div>
+
+      <!-- GÜNCEL KADRO SEKME -->
+      <div id="agent-tab-guncel" class="agent-tab-content card">
+        <h3 style="margin-top:0; color:var(--amber);">Güncel Kadro Çekici (Golcü & Piyasa)</h3>
+        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt'tan takýmýn GÜNCEL kadro tablosunu fareyle kopyalayýp buraya yapýþtýrýn. Eklenen oyuncular <b style="color:#fff;">Ana Veritabanýna</b> dahil olur.</p>
+        <input type="text" id="agent-guncel-takim" placeholder="Takým Adý (Örn: Galatasaray)" class="form-control" style="margin-bottom:10px; max-width:300px;">
+        <textarea id="agent-guncel-text" class="form-control" rows="8" placeholder="Örn: 10  Mauro Icardi  Santrafor  31  Arjantin  17.00m €..."></textarea>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+           <button class="btn btn-success" onclick="parseAgentGuncel()">Çözümle & Aktar</button>
+           <button class="btn btn-outline" onclick="document.getElementById('agent-guncel-text').value=''">Temizle</button>
+        </div>
+        <div id="agent-guncel-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
+      </div>
+
+      <!-- EFSANE KADRO SEKME -->
+      <div id="agent-tab-efsane" class="agent-tab-content card" style="display:none;">
+        <h3 style="margin-top:0; color:var(--amber);">Efsane Kadro Çekici (38-0 Modu)</h3>
+        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt Arþivinden geçmiþ bir sezon kadrosunu kopyalayýn. Sadece isimleri alýp 38-0 veritabanýna ekler.</p>
+        <div style="display:flex; gap:10px; margin-bottom:10px;">
+          <input type="text" id="agent-efsane-takim" placeholder="Takým Kodu (Örn: gs, fb, bjk)" class="form-control" style="width:150px;">
+          <select id="agent-efsane-era" class="form-control" style="width:150px;">
+            <option value="1990">1990'lar</option>
+            <option value="2000">2000'ler</option>
+            <option value="2010">2010'lar</option>
+            <option value="2020">2020'ler</option>
+          </select>
+        </div>
+        <textarea id="agent-efsane-text" class="form-control" rows="8" placeholder="Tabloyu buraya yapýþtýrýn..."></textarea>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+           <button class="btn btn-success" onclick="parseAgentEfsane()">Çözümle & Kaydet</button>
+        </div>
+        <div id="agent-efsane-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
+      </div>
+
+      <!-- ORTAK FC SEKME -->
+      <div id="agent-tab-ortak" class="agent-tab-content card" style="display:none;">
+        <h3 style="margin-top:0; color:var(--amber);">Kariyer Çekici (Ortak FC)</h3>
+        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt oyuncu profilindeki "Transfer Geçmiþi" tablosunu kopyalayýn. Oynadýðý Türk takýmlarýný bulup otomatik eþleþtirir.</p>
+        <input type="text" id="agent-ortak-oyuncu" placeholder="Oyuncu Adý (Örn: Caner Erkin)" class="form-control" style="margin-bottom:10px; max-width:300px;">
+        <textarea id="agent-ortak-text" class="form-control" rows="8" placeholder="23/24  1 Eyl 2023  Galatasaray  Paris SG  10.00m €..."></textarea>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+           <button class="btn btn-success" onclick="parseAgentOrtak()">Çözümle & Ekle</button>
+        </div>
+        <div id="agent-ortak-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
+      </div>
+    </section>
+
+      <!-- ============ 38-0 DÃ–NEM OYUNCULARI (TOPLU EKLEME) ============ -->
     <section class="page" id="page-teameras">
       <div class="page-head">
         <div>
