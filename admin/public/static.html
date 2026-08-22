@@ -497,7 +497,12 @@
         <h3 style="margin-top:0; color:var(--amber);">Güncel Kadro Çekici (Golcü & Piyasa)</h3>
         <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt'tan takýmýn GÜNCEL kadro tablosunu fareyle kopyalayýp buraya yapýþtýrýn. Eklenen oyuncular <b style="color:#fff;">Ana Veritabanýna</b> dahil olur.</p>
         <input type="text" id="agent-guncel-takim" placeholder="Takým Adý (Örn: Galatasaray)" class="form-control" style="margin-bottom:10px; max-width:300px;">
-        <textarea id="agent-guncel-text" class="form-control" rows="8" placeholder="Örn: 10  Mauro Icardi  Santrafor  31  Arjantin  17.00m €..."></textarea>
+        <div style="margin-bottom:15px; padding:15px; background:rgba(0, 255, 136, 0.1); border:1px solid var(--green); border-radius:8px;">
+    <h4 style="margin:0 0 10px 0; color:var(--green);">?? Yeni Nesil API ile Kusursuz Çekim (ÖNERÝLEN)</h4>
+    <p style="font-size:13px; margin-bottom:10px;">Hiç kopyala-yapýþtýr yapmayýn. Sadece takým adýný/kodunu (gs, fb, bjk, ts) girin ve butona basýn. Veriler saniyede dünyadan çekilsin.</p>
+    <button class="btn btn-success" style="width:100%; font-weight:bold; font-size:15px; padding:10px;" onclick="fetchSquadFromApi()">?? TAKIMI DÜNYADAN OTOMATÝK ÇEK</button>
+</div>
+<textarea id="agent-guncel-text" class="form-control" rows="8" placeholder="Örn: 10  Mauro Icardi  Santrafor  31  Arjantin  17.00m €..."></textarea>
         <div style="margin-top:10px; display:flex; gap:10px;">
            <button class="btn btn-success" onclick="parseAgentGuncel()">Çözümle & Aktar</button>
            <button class="btn btn-outline" onclick="document.getElementById('agent-guncel-text').value=''">Temizle</button>
@@ -698,3 +703,4 @@ Filan Fistik</code>
 <script src="static-app.js?v=4"></script>
 </body>
 </html>
+

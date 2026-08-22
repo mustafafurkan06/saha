@@ -1918,4 +1918,50 @@
       }
   };
 
+
+  window.fetchSquadFromApi = async function() {
+    const teamInput = document.getElementById('agent-guncel-takim').value;
+    const res = document.getElementById('agent-guncel-result');
+    if(!teamInput) return res.innerText = 'Lütfen takým kodunu (gs, fb, bjk, ts) yazýn.';
+    res.innerText = '?? API Sunucusuna baðlanýlýyor, ' + teamInput + ' oyuncularý canlý çekiliyor...';
+    try {
+       let teamId = teamInput.toLowerCase().trim();
+       const map = {'galatasaray': 'gs', 'fenerbahçe': 'fb', 'fenerbahce': 'fb', 'beþiktaþ': 'bjk', 'besiktas': 'bjk', 'trabzonspor': 'ts'};
+       if(map[teamId]) teamId = map[teamId];
+
+       let req = await fetch('/api/squad/' + teamId + '?enrich=1&force=1', {
+         headers: { 'x-admin-token': window.getAdminToken ? window.getAdminToken() : '' }
+       });
+       let data = await req.json();
+
+       if(data.error) throw new Error(data.error);
+       if(!data.squad || data.squad.length === 0) throw new Error("Kadro boþ geldi. Takým kodunu kontrol edin.");
+
+       window.tempAgentPlayers = [];
+       data.squad.forEach(function(p) {
+          let pos = 'Orta Saha';
+          if(p.position === 'Attacker') pos = 'Forvet';
+          else if(p.position === 'Defender') pos = 'Defans';
+          else if(p.position === 'Goalkeeper') pos = 'Kaleci';
+          
+          window.tempAgentPlayers.push({
+             name: p.name,
+             uyruk: p.nationality || 'Bilinmiyor',
+             kulup: data.teamName || teamInput,
+             mevki: pos,
+             yas: p.age || 25,
+             no: p.number || 99,
+             ayak: 'Sað',
+             zorluk: 1, // Herkes Kolay Mod'da
+             deger: p.market_value ? parseFloat(p.market_value) : 2.5,
+             guc: p.power || Math.floor(70 + (Math.random()*15))
+          });
+       });
+       renderAgentPreview();
+       res.innerHTML = '<span style="color:var(--green)">? Baþarýlý! ' + data.squad.length + ' oyuncu API\\'den çekildi.</span>';
+    } catch(e) {
+       res.innerText = 'API Hatasý: ' + e.message;
+    }
+  };
 })();
+
