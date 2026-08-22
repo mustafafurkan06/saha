@@ -20,7 +20,7 @@ class ApiFootball {
       }
     });
     if (!res.ok) {
-      const err = new Error('HTTP Hatası: ' + res.status);
+      const err = new Error("HTTP Hatası: " + res.status);
       err.status = res.status;
       throw err;
     }
@@ -29,11 +29,11 @@ class ApiFootball {
 
   static async getSquad(teamCode, opts = {}) {
     const apiTeamId = TEAM_ID_MAP[teamCode.toLowerCase()];
-    if (!apiTeamId) throw new Error('Takım bulunamadı (Kod: ' + teamCode + ')');
+    if (!apiTeamId) throw new Error("Takım bulunamadı");
 
-    const data = await this.request('/players/squads?team=' + apiTeamId);
+    const data = await this.request("/players/squads?team=" + apiTeamId);
     if (!data || !data.response || data.response.length === 0) {
-      throw new Error('Kadro API\\'den boş geldi.');
+      throw new Error("Kadro bos geldi");
     }
 
     const teamName = data.response[0].team.name;
@@ -46,7 +46,7 @@ class ApiFootball {
         age: p.age,
         number: p.number,
         position: p.position,
-        nationality: 'Bilinmiyor',
+        nationality: "Bilinmiyor",
         market_value: 5.0,
         power: 75
       };
