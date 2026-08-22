@@ -477,7 +477,7 @@ router.post('/admin/common-players', AdminAuth.requireAdmin, (req, res) => {
     let appended = '';
     pairs.forEach(p => {
       maxId++;
-      appended += `  { id: ${maxId}, player: "${p.player}", team1: "${p.team1}", team2: "${p.team2}", zorluk: ${p.zorluk || 3}, ipucu: "${p.ipucu || '}" },\n`;
+      appended += "  { id: " + maxId + ", player: `"" + p.player + "`", team1: `"" + p.team1 + "`", team2: `"" + p.team2 + "`", zorluk: " + (p.zorluk || 3) + ", ipucu: `"" + (p.ipucu || `"Ajan`") + "`" },\n";
     });
 
     content = content.replace('const COMMON_PLAYERS = [', 'const COMMON_PLAYERS = [\n' + appended);
