@@ -99,7 +99,7 @@ window.SAHA = {
     },
     submitScoreAPI: async function(gameId, score, metadata) {
         const user = this.getLocalUser();
-        if (!user || !user.username) return;
+        if (!user || !user.id) return;
 
         const numericScore = Number(score);
         if (isNaN(numericScore)) {
@@ -107,18 +107,21 @@ window.SAHA = {
             return;
         }
 
-        // user_id olarak her zaman kullanıcı adını birincil anahtar olarak
-        // gönderiyoruz. Sunucu zaten findOrCreateUser(username) ile canonical
-        // ID'yi belirliyor; bu sayede çevrimdışı modda Date.now() ile üretilen
-        // geçici ID'ler liderlik tablosunu bozmaz.
         const payload = {
-            user_id: user.id,
+            user_id: typeof user.id === 'number' ? user.id : Date.now(),
             username: user.username,
             game_type: gameId,
             score: numericScore,
             details: metadata ? JSON.stringify(metadata) : null
         };
 
+        // ÖNEMLİ: normal fetch() + keepalive:true kullanıyoruz. Bunun
+        // sebebi: navigator.sendBeacon bazı reklam engelleyici / gizlilik
+        // eklentileri tarafından (analiz/takip amaçlı kullanıldığı
+        // düşünülerek) SESSİZCE ENGELLENEBİLİYOR — hiçbir hata vermeden
+        // isteği hiç göndermiyor. fetch({keepalive:true}) aynı "sayfa
+        // kapansa bile isteği tamamla" davranışını sağlıyor ama normal
+        // bir istek olduğu için engellenme ihtimali çok daha düşük.
         try {
             const res = await fetch((window.SAHA_API || '') + '/api/score', {
                 method: 'POST',
@@ -126,29 +129,13 @@ window.SAHA = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            if (res.ok) {
-                const data = await res.json().catch(() => ({}));
-                console.log('[SAHA] Puan sunucuya kaydedildi:', user.username, gameId, numericScore);
-                // Sunucunun canonical user_id'sini sakla
-                if (data && data.entry && data.entry.user_id) {
-                    const storedUser = this.getLocalUser();
-                    if (storedUser && storedUser.username === user.username) {
-                        storedUser.id = data.entry.user_id;
-                        this.setLocalUser(storedUser);
-                    }
-                }
-                this.showNotification('✅ +' + numericScore + ' puan liderliğe kaydedildi!', 'success', 3000);
-            } else {
-                const errText = await res.text().catch(() => '');
-                console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status, errText);
-                this.showNotification('⚠️ Puan sunucuya kaydedilemedi (HTTP ' + res.status + ')', 'error', 4000);
+            if (!res.ok) {
+                console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status);
             }
         } catch (e) {
             console.warn('[SAHA] Puan gönderilemedi (bağlantı sorunu):', e.message);
-            this.showNotification('⚠️ Sunucuya bağlanılamadı, puan yerel kaydedildi.', 'info', 3500);
         }
     },
-
     getAggregatedLeaderboard: function(period) {
         let scores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
         const today = new Date().toISOString().split('T')[0];
@@ -169,55 +156,15 @@ window.SAHA = {
         return lb.sort((a,b) => b.total_score - a.total_score);
     },
     getLeaderboardDaily: async function() {
-        const localData = this.getAggregatedLeaderboard('daily');
         const apiData = await apiFetch('/api/leaderboard/daily');
-
-        if (!apiData || apiData.length === 0) {
-            // API boş döndü ya da hata aldı — yerel veriyi kullan
-            return localData;
-        }
-
-        // API'den veri geldi ama mevcut kullanıcı eksik olabilir
-        // (örn. puan sunucuya gönderilirken hata oldu). Eksikse ekle.
-        const user = this.getLocalUser();
-        if (user && user.username) {
-            const inServer = apiData.some(e =>
-                e.username === user.username || String(e.id) === String(user.id)
-            );
-            if (!inServer) {
-                const localMe = localData.find(e => e.username === user.username);
-                if (localMe) {
-                    apiData.push(localMe);
-                    apiData.sort((a, b) => (b.total_score || 0) - (a.total_score || 0));
-                }
-            }
-        }
-        return apiData;
+        if (apiData && apiData.length > 0) return apiData;
+        return this.getAggregatedLeaderboard('daily');
     },
     getLeaderboardAllTime: async function() {
-        const localData = this.getAggregatedLeaderboard('alltime');
         const apiData = await apiFetch('/api/leaderboard/alltime');
-
-        if (!apiData || apiData.length === 0) {
-            return localData;
-        }
-
-        const user = this.getLocalUser();
-        if (user && user.username) {
-            const inServer = apiData.some(e =>
-                e.username === user.username || String(e.id) === String(user.id)
-            );
-            if (!inServer) {
-                const localMe = localData.find(e => e.username === user.username);
-                if (localMe) {
-                    apiData.push(localMe);
-                    apiData.sort((a, b) => (b.total_score || 0) - (a.total_score || 0));
-                }
-            }
-        }
-        return apiData;
+        if (apiData && apiData.length > 0) return apiData;
+        return this.getAggregatedLeaderboard('alltime');
     },
-
     getBadgeDefinitions: async function() { 
         const apiData = await apiFetch('/api/badges/definitions');
         if (apiData) return apiData;
@@ -227,40 +174,6 @@ window.SAHA = {
         const apiData = await apiFetch('/api/badges/' + id);
         if (apiData) return apiData;
         return []; 
-    },
-    showNotification: function(msg, type, duration) {
-        let toast = document.getElementById('sahaToast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'sahaToast';
-            toast.style.position = 'fixed';
-            toast.style.top = '20px';
-            toast.style.right = '20px';
-            toast.style.padding = '10px 16px';
-            toast.style.borderRadius = '8px';
-            toast.style.zIndex = '99999';
-            toast.style.fontFamily = 'Inter, sans-serif';
-            toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.3)';
-            toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-            toast.style.transform = 'translateY(-10px)';
-            document.body.appendChild(toast);
-        }
-        
-        toast.style.background = type === 'error' ? '#c14b3a' : (type === 'info' ? '#f4b942' : '#3fa34d');
-        toast.style.color = type === 'info' ? '#08160b' : '#fff';
-        toast.textContent = msg;
-        
-        // Trigger reflow for animation
-        void toast.offsetWidth;
-        toast.style.opacity = '1';
-        toast.style.transform = 'translateY(0)';
-        
-        if (this._toastTimer) clearTimeout(this._toastTimer);
-        this._toastTimer = setTimeout(() => {
-            toast.style.opacity = '0';
-            toast.style.transform = 'translateY(-10px)';
-        }, duration || 3000);
     },
     updateStreak: function(gameType, won) {
         const user = this.getLocalUser();
@@ -317,9 +230,12 @@ window.SAHA = {
     // Her seviye bir önceki yıldız puanını toplayınca geçilir (kümülatif eşikler = puan).
     // XP_LEVELS[i] = i. seviyenin başlangıç toplam puanı (0 = 1. seviye).
     LEVELS: [0, 150, 400, 800, 1400, 2200, 3200, 4500, 6000, 8000, 10500, 14000, 18000, 23000, 30000, 40000, 50000, 65000, 80000, 100000, 125000, 150000, 200000, 250000, 300000, 500000],
-    LEVEL_TITLES: { 15:'Alt�n Krampon', 16:'Kupa Avc�s�', 17:'Gezegenin En �yisi', 18:'Galaktiko', 19:'Uzayl�', 20:'Zaman Yolcusu', 21:'Siber �kon', 22:'Hologram', 23:'Yapay Zeka', 24:'Matris', 25:'Sistem Y�neticisi',
+    LEVEL_TITLES: {
         1:'Çaylak', 2:'Amatör', 3:'Yedek', 4:'As', 5:'Stoper', 6:'Orta Saha', 7:'Forvet', 8:'Yıldız',
-        9:'Süper Yıldız', 10:'Kaptan', 11:'Efsane', 12:'Duvar', 13:'Futbol Efsanesi', 14:'Saha Tanrısı'
+        9:'Süper Yıldız', 10:'Kaptan', 11:'Efsane', 12:'Duvar', 13:'Futbol Efsanesi', 14:'Saha Tanrısı',
+        15:'Altın Krampon', 16:'Kupa Avcısı', 17:'Gezegenin En İyisi', 18:'Galaktiko',
+        19:'Uzaylı', 20:'Zaman Yolcusu', 21:'Siber İkon', 22:'Hologram',
+        23:'Yapay Zeka', 24:'Matris', 25:'Sistem Yöneticisi', 26:'Tanrı Modu'
     },
     // Toplam puandan seviye bilgisi çıkarır
     getLevelInfo: function(totalScore) {
@@ -351,18 +267,18 @@ window.SAHA = {
     },
 
     // ===== TEMA / DERİ SİSTEMİ =====
-    // 5 tema: klasik, taktik, tribun, retro, maestro
+    // 7 tema: klasik, taktik, tribun, retro, maestro, neon, galaktiko
     // Aktif tema <body> üzerine "theme-XXX" sınıfı olarak uygulanır (css/themes.css).
     // Orijinal (varsayılan) tema "klasik"tir; diğerleri puan toplandıkça açılır.
     // Temalar belirli PUAN veya SEVİYE ile açılır (hangisi gerekli eşiği sağlarsa).
     THEMES: {
-        klasik:  { name: 'Klasik Stadyum',  icon: '🏟️', desc: 'Orijinal gece maçı atmosferi, çim şeritleri', requiredScore: 0,    requiredLevel: 1 },
-        taktik:  { name: 'Taktik Tahtası',  icon: '📋', desc: 'Kara tahta, tebeşir dokusu',             requiredScore: 300,   requiredLevel: 4 },
-        tribun:  { name: 'Tribün Ateşi',    icon: '🔥', desc: 'Sarı-lacivert meşale ambiyansı',         requiredScore: 1000,   requiredLevel: 7 },
-        retro:   { name: 'Retro / Arşiv',   icon: '📼', desc: '90\'lar CRT ve arşiv nostaljisi',        requiredScore: 2500,   requiredLevel: 10 },
-        maestro: { name: 'Maestro Gecesi',  icon: '🎭', desc: 'Şampiyonlar gecesi, altın spot ışığı',   requiredScore: 5000,  requiredLevel: 14 },
-        galaktiko: { name: 'Galaktiko',     icon: '🌌', desc: 'Uzay derinliği, mor ve parlayan yıldızlar', requiredScore: 10000, requiredLevel: 18 },
-        neon:    { name: 'Siber Neon',      icon: '⚡', desc: 'Cyberpunk tarzı, göz alıcı neon ışıklar',   requiredScore: 20000, requiredLevel: 25 }
+        klasik:    { name: 'Klasik Stadyum',  icon: '🏟️', desc: 'Orijinal gece maçı atmosferi, çim şeritleri', requiredScore: 0,     requiredLevel: 1 },
+        taktik:    { name: 'Taktik Tahtası',  icon: '📋', desc: 'Kara tahta, tebeşir dokusu',               requiredScore: 300,   requiredLevel: 4 },
+        tribun:    { name: 'Tribün Ateşi',    icon: '🔥', desc: 'Sarı-lacivert meşale ambiyansı',           requiredScore: 1000,  requiredLevel: 7 },
+        retro:     { name: 'Retro / Arşiv',   icon: '📼', desc: '90\'lar CRT ve arşiv nostaljisi',          requiredScore: 2500,  requiredLevel: 10 },
+        maestro:   { name: 'Maestro Gecesi',  icon: '🎭', desc: 'Şampiyonlar gecesi, altın spot ışığı',     requiredScore: 5000,  requiredLevel: 14 },
+        neon:      { name: 'Siber Neon',      icon: '⚡', desc: 'Cyberpunk tarzı, göz alıcı neon ışıklar',  requiredScore: 10000, requiredLevel: 18 },
+        galaktiko: { name: 'Galaktiko',       icon: '🌌', desc: 'Uzay derinliği, yıldızlar ve nebula',      requiredScore: 20000, requiredLevel: 25 }
     },
     // Test modu: tüm temalar kilitli olmadan denenebilir.
     // URL'ye ?testthemes=1 eklersen veya localStorage'a saha_theme_test=1 yazarsan aktif olur.
@@ -420,7 +336,7 @@ window.SAHA = {
     },
     // Aktif tema sınıflarını <body> üzerinde temizle ve yenisini ekle
     applyThemeClass: function(name) {
-        const valid = ['klasik','taktik','tribun','retro','maestro'];
+        const valid = ['klasik','taktik','tribun','retro','maestro','neon','galaktiko'];
         const b = document.body;
         if (!b) return;
         valid.forEach(k => b.classList.remove('theme-' + k));

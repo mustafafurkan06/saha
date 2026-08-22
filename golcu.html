@@ -6,7 +6,7 @@
 <title>GOLCÜ — Günün Futbolcusunu Tahmin Et</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=13">
+<link rel="stylesheet" href="css/themes.css?v=14">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
   *{box-sizing:border-box;} html,body{margin:0;padding:0;}
@@ -85,13 +85,10 @@
 
   footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
   @media (max-width:640px){ .headrow, .row{ grid-template-columns: 1.3fr 0.8fr 0.8fr 1fr 0.9fr 0.6fr 0.5fr 0.6fr; } .cell{ font-size:10.5px; padding:8px 4px; min-height:44px; } .cell.name-cell{ font-size:11px; } }
-  #sahaToast{ position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-20px); background:var(--pitch); color:#08160b; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; padding:10px 18px; border-radius:20px; z-index:9999; opacity:0; pointer-events:none; transition:all .3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.3); }
-  #sahaToast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
 
-<div id="sahaToast"></div>
 <div class="floodlight"></div>
 <header>
   <a class="home-link" href="index.html">← SAHA</a>
@@ -150,7 +147,7 @@
 <footer>Veriler yaklaşık / eğitim amaçlıdır · Kulüp ve yaş bilgileri değişmiş olabilir · v2.0</footer>
 
 <script src="js/players.js"></script>
-<script src="js/saha-core.js?v=12"></script>
+<script src="js/saha-core.js?v=14"></script>
 <script>
 SAHA.applyTheme();
 (function() {
@@ -283,27 +280,6 @@ SAHA.applyTheme();
           if (guessedNames.includes(target.name)) {
             status.textContent = `TEBRİKLER! ${attempts} hakta buldun. +${earnedPoints} puan`;
             status.className = 'status win';
-
-            // Günlük kazanç skor_local_scores'a kaydedilmemişse yeniden gönder.
-            // Bu; sayfa yenilenince, sunucu yeniden başlayınca veya eski bir hata
-            // yüzünden puan kaybolmuşsa otomatik düzeltir.
-            if (earnedPoints > 0) {
-              const today = new Date().toISOString().split('T')[0];
-              const localScores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
-              const user = SAHA.getLocalUser();
-              const alreadyLocal = user && localScores.some(s =>
-                s.date === today && s.game === 'golcu' &&
-                (s.username === user.username || String(s.user_id) === String(user.id))
-              );
-              if (!alreadyLocal) {
-                console.log('[GOLCU] Günlük puan eksik, yeniden kaydediliyor:', earnedPoints);
-                SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
-                  difficulty: state.difficulty || currentDifficulty,
-                  attempts, maxAttempts: MAX_ATTEMPTS, hintsUsed,
-                  restored: true
-                }));
-              }
-            }
           } else {
             status.textContent = `Bilemedin. Doğru cevap: ${target.name}`;
             status.className = 'status lose';
@@ -408,10 +384,9 @@ SAHA.applyTheme();
       status.textContent = `TEBRİKLER! ${attempts} hakta buldun. +${earnedPoints} puan`;
       status.className = 'status win';
       document.getElementById('revealPoints').textContent = `+${earnedPoints} puan kazandın! 🎉`;
-      
-      streak += 1;
-      // Kullanıcı giriş yapmamışsa puan kaydedilmeden önce kullanıcı adı sor
-      const submitWithUser = () => {
+      if (isDaily) {
+        streak += 1;
+        // Submit score to server
         SAHA.submitScore('golcu', earnedPoints, JSON.stringify({
           difficulty: currentDifficulty,
           attempts,
@@ -419,25 +394,15 @@ SAHA.applyTheme();
           hintsUsed
         }));
         SAHA.updateStreak('golcu', true);
-      };
-
-      const user = SAHA.getLocalUser();
-      if (!user || !user.username) {
-        const name = prompt('🏆 Liderlik tablosuna girebilmek için kullanıcı adını gir:');
-        if (name && name.trim()) {
-          const pin = prompt('🔒 Bir PIN belirle (en az 4 rakam) — bir daha bu ismi kullanmak istersen aynı PIN gerekli:');
-          SAHA.login(name.trim(), pin).then(() => submitWithUser()).catch(() => submitWithUser());
-        }
-      } else {
-        submitWithUser();
       }
-
     } else {
       status.textContent = `Bilemedin. Doğru cevap: ${target.name} (${target.kulup})`;
       status.className = 'status lose';
       document.getElementById('revealPoints').textContent = 'Bu sefer olmadı!';
-      streak = 0;
-      SAHA.updateStreak('golcu', false);
+      if (isDaily) {
+        streak = 0;
+        SAHA.updateStreak('golcu', false);
+      }
     }
 
     document.getElementById('streakCount').textContent = streak;

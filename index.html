@@ -6,10 +6,10 @@
 <title>SAHA — Günlük Futbol Bulmacaları</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=13">
+<link rel="stylesheet" href="css/themes.css?v=14">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); --glow:rgba(63,163,77,0.45); --amb-a:#123448; --amb-b:#081420; }
-/* Tema CSS'i ortak dosyada: css/themes.css?v=13 (4 tema) */
+/* Tema CSS'i ortak dosyada: css/themes.css (4 tema) */
   /* ===== TOAST BİLDİRİM ===== */
   #sahaToast{ position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-20px); background:var(--pitch); color:#08160b; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; padding:10px 18px; border-radius:20px; z-index:9999; opacity:0; pointer-events:none; transition:all .3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.3); }
   #sahaToast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
@@ -304,7 +304,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">v2.1</span>
   </div>
 </footer>
-<script src="js/saha-core.js?v=12"></script>
+<script src="js/saha-core.js?v=14"></script>
 <script>
   const days = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
   const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -380,7 +380,8 @@ function showUserDashboard() {
       taktik: 'linear-gradient(135deg,#e8e6d8,#c9c5ad)',
       tribun: 'linear-gradient(135deg,#ffd21a,#e6b800)',
       retro: 'linear-gradient(135deg,#c9b458,#a08a3e)',
-      maestro: 'linear-gradient(135deg,#d4af37,#b8942f)'
+      maestro: 'linear-gradient(135deg,#d4af37,#b8942f)',
+      neon: 'linear-gradient(135deg,#00e5ff,#ff2fd6)'
     };
     swatch.style.background = swatchMap[current] || 'linear-gradient(135deg,var(--pitch),var(--pitch-dim))';
     const opts = document.getElementById('themeOptions');

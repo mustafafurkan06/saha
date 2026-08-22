@@ -18,6 +18,19 @@ if (DATABASE_URL) {
   pool = new Pool({
     connectionString: DATABASE_URL,
     ssl: { rejectUnauthorized: false },
+    // ÖNEMLİ: Neon.tech gibi ücretsiz servisler de birkaç dakika
+    // hareketsizlikte "uykuya" geçebiliyor. Bağlantı zaman aşımı
+    // olmadan, uyanma sırasında sorgu süresiz beklerdi ve bu da
+    // Render'ın "sunucu cevap vermiyor" diyerek 502 vermesine sebep
+    // olurdu. Bu limitlerle, DB yavaşsa/erişilemezse HIZLICA hata
+    // veriyoruz ki dosya-tabanlı yedeğe (fallback) düşülebilsin.
+    connectionTimeoutMillis: 8000,
+    query_timeout: 8000,
+    statement_timeout: 8000,
+    max: 5,
+  });
+  pool.on('error', (err) => {
+    console.warn('[db] Beklenmeyen havuz hatası (yakalandı, sunucu çökmedi):', err.message);
   });
 }
 
