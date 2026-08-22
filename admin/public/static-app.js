@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // SAHA Yonetim Paneli - Statik (Sunucusuz) v3
 // ============================================================
 (function () {
@@ -1646,12 +1646,12 @@
     event.target.classList.add('active');
   };
 
-  window.parseAgentGuncel = async function() {
+    window.parseAgentGuncel = async function() {
     const text = document.getElementById('agent-guncel-text').value;
     const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
     const res = document.getElementById('agent-guncel-result');
-    if(!text.trim()) return res.innerText = 'L�tfen metin girin.';
-    res.innerText = '��z�mleniyor...';
+    if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
+    res.innerText = 'Çözümleniyor...';
     
     try {
       let added = 0;
@@ -1668,22 +1668,57 @@
           let name = lines[i-1];
           if (name.length < 3 || !isNaN(name)) continue;
           
+          // Çift isim hatasını düzelt (örn: Ali Koç Ali Koç -> Ali Koç)
+          let nameParts = name.trim().split(/\s+/);
+          let half = nameParts.length / 2;
+          if (half === Math.floor(half)) {
+             let firstHalf = nameParts.slice(0, half).join(' ');
+             let secondHalf = nameParts.slice(half).join(' ');
+             if (firstHalf === secondHalf) name = firstHalf;
+          }
+          
           let pos = 'Orta Saha';
           if (line.indexOf('kaleci') > -1) pos = 'Kaleci';
           else if (line.indexOf('stoper') > -1 || line.indexOf('bek') > -1) pos = 'Defans';
           else if (line.indexOf('forvet') > -1 || line.indexOf('santrafor') > -1 || line.indexOf('kanat') > -1) pos = 'Forvet';
           
-          let val = 2.0; 
+          let age = 25;
+          if (i+1 < lines.length) {
+              let ageMatch = lines[i+1].match(/\((\d{2})\)/);
+              if(ageMatch) age = parseInt(ageMatch[1]);
+          }
+          
+          let val = 2.0;
+          let uyruk = 'Bilinmiyor';
+          let no = 99;
+          
           for (let j = 0; j <= 3; j++) {
             if (i+j < lines.length) {
               let nextLine = lines[i+j].toLowerCase();
-              if (nextLine.indexOf('�') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
-                let numMatch = nextLine.match(/([\d\.,]+)/);
+              if (nextLine.indexOf('€') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
+                
+                let rawValLine = lines[i+j];
+                
+                // Uyruk Çıkarımı (Rakamlardan önceki harfler, örn: Nijerya 75.00 mil)
+                let natMatch = rawValLine.match(/^([A-Za-zÇĞİÖŞÜçğıöşü\s]+)\s*\d/);
+                if(natMatch && natMatch[1].trim().length > 2) {
+                    uyruk = natMatch[1].trim();
+                }
+                
+                let numMatch = rawValLine.match(/([\d\.,]+)/);
                 if (numMatch) {
                    let numStr = numMatch[1].replace(',', '.');
                    let num = parseFloat(numStr);
                    if (nextLine.indexOf('bin') > -1) val = num / 1000;
                    else val = num; 
+                }
+                
+                // Forma No (Değerin hemen altındaki satır)
+                if(i+j+1 < lines.length) {
+                    let possibleNo = parseInt(lines[i+j+1].trim());
+                    if(!isNaN(possibleNo) && possibleNo > 0 && possibleNo < 100) {
+                        no = possibleNo;
+                    }
                 }
                 break;
               }
@@ -1698,14 +1733,14 @@
           players.push({
             id: maxId + 1,
             name: name,
-            uyruk: 'Bilinmiyor',
-            lig: 'S�per Lig',
+            uyruk: uyruk,
+            lig: 'Süper Lig',
             kulup: team,
             mevki: pos,
-            yas: 25,
-            no: 99,
-            ayak: 'Sa�',
-            zorluk: guc > 85 ? 1 : (guc > 75 ? 2 : 3),
+            yas: age,
+            no: no,
+            ayak: 'Sağ',
+            zorluk: 1, // HERKES KOLAY MODA GELSİN DİYE 1 YAPILDI
             deger: val,
             guc: guc
           });
@@ -1716,9 +1751,9 @@
       if(added > 0) {
         saveAll();
         renderAll();
-        res.innerText = added + ' oyuncu listeye eklendi ve sunucuya kaydedildi!';
+        res.innerText = added + ' oyuncu tüm verileriyle (Yaş, No, Uyruk) eklendi ve kaydedildi!';
       } else {
-        res.innerText = 'Okunabilir oyuncu bulunamad�. L�tfen tabloyu d�zg�n kopyalad���n�zdan emin olun.';
+        res.innerText = 'Okunabilir oyuncu bulunamadı. Lütfen tabloyu düzgün kopyaladığınızdan emin olun.';
       }
     } catch (err) {
       res.innerText = 'Hata: ' + err.message;
