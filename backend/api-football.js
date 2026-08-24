@@ -97,7 +97,7 @@ class ApiFootball {
 
     const squad = players.map(p => {
       let uyruk = allPlayersMap.get(p.id) || 'Bilinmiyor';
-      if (uyruk === 'Turkey') uyruk = 'Turkiye';
+      if (uyruk === 'Turkey') uyruk = 'Türkiye';
 
       return {
         id: p.id,
