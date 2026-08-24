@@ -20,7 +20,7 @@ class ApiFootball {
       }
     });
     if (!res.ok) {
-      const err = new Error("HTTP Hatası: " + res.status);
+      const err = new Error('HTTP Hatası: ' + res.status);
       err.status = res.status;
       throw err;
     }
@@ -28,27 +28,59 @@ class ApiFootball {
   }
 
   static async getSquad(teamCode, opts = {}) {
-    const apiTeamId = TEAM_ID_MAP[teamCode.toLowerCase()];
-    if (!apiTeamId) throw new Error("Takım bulunamadı");
+    let apiTeamId = TEAM_ID_MAP[teamCode.toLowerCase()];
+    
+    if (!apiTeamId) {
+      const searchData = await this.request('/teams?search=' + encodeURIComponent(teamCode));
+      if (searchData && searchData.response && searchData.response.length > 0) {
+        apiTeamId = searchData.response[0].team.id;
+      } else {
+        throw new Error('Takım dünyada bulunamadı: ' + teamCode);
+      }
+    }
 
-    const data = await this.request("/players/squads?team=" + apiTeamId);
+    // 1. Uyrukları (Nationality) alabilmek için detaylı tarama yap
+    const allPlayersMap = new Map();
+    try {
+      let page = 1;
+      let totalPages = 1;
+      while (page <= totalPages && page <= 3) { // Maksimum 3 sayfa tara (kota dostu)
+        const pData = await this.request('/players?team=' + apiTeamId + '&season=2024&page=' + page);
+        if (pData && pData.response) {
+          totalPages = pData.paging.total;
+          pData.response.forEach(item => {
+            allPlayersMap.set(item.player.id, item.player.nationality);
+          });
+        }
+        page++;
+      }
+    } catch(e) {
+      console.log("Uyruk cekilirken hata:", e.message);
+    }
+
+    // 2. Güncel aktif kadroyu çek
+    const data = await this.request('/players/squads?team=' + apiTeamId);
     if (!data || !data.response || data.response.length === 0) {
-      throw new Error("Kadro bos geldi");
+      throw new Error("Kadro API'den boş geldi.");
     }
 
     const teamName = data.response[0].team.name;
     const players = data.response[0].players;
 
     const squad = players.map(p => {
+      let uyruk = allPlayersMap.get(p.id) || "Bilinmiyor";
+      // Eger 'Turkey' ise 'Türkiye' yapalım ufak dokunuş
+      if(uyruk === 'Turkey') uyruk = 'Türkiye';
+
       return {
         id: p.id,
         name: p.name,
         age: p.age,
         number: p.number,
         position: p.position,
-        nationality: "Bilinmiyor",
+        nationality: uyruk,
         market_value: 5.0,
-        power: 75
+        power: Math.floor(70 + (Math.random()*15))
       };
     });
 
