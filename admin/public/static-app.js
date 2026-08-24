@@ -1658,6 +1658,7 @@
       headers: { 'x-admin-token': window.getAdminToken ? window.getAdminToken() : '' }
     });
     var data = await req.json();
+    if(data.error) throw new Error(data.error);
     
     if(data.searchResults && data.searchResults.length > 0) {
       var html = '<div style="display:flex; flex-wrap:wrap; gap:10px;">';
