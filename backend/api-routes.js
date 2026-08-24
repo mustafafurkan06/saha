@@ -1,5 +1,5 @@
-// ============================================================
-// SAHA REST API Uçları
+﻿// ============================================================
+// SAHA REST API UÃ§larÄ±
 // ============================================================
 
 const express = require('express');
@@ -22,14 +22,15 @@ function handleError(res, err) {
   res.status(status).json({ error: err.message });
 }
 
-// ---------------- API-Football (RapidAPI) uçları ----------------
+// ---------------- API-Football (RapidAPI) uÃ§larÄ± ----------------
 
 router.get('/squad/:teamId', async (req, res) => {
   try {
     const { teamId } = req.params;
     const enrich = req.query.enrich === '1';
     const force = req.query.force === '1';
-    const data = await ApiFootball.getSquad(teamId, { enrich, force });
+    const searchOnly = req.query.searchOnly === '1';
+    const data = await ApiFootball.getSquad(teamId, { enrich, force, searchOnly });
     res.json(data);
   } catch (err) {
     handleError(res, err);
@@ -58,7 +59,7 @@ router.get('/player/search', async (req, res) => {
   }
 });
 
-// ---------------- Önbellek yönetimi ----------------
+// ---------------- Ã–nbellek yÃ¶netimi ----------------
 
 router.get('/cache/stats', (req, res) => {
   res.json(SquadCache.stats());
@@ -107,9 +108,9 @@ router.get('/fd/squad/:teamId', async (req, res) => {
   }
 });
 
-// ---------------- Oyuncu veritabanı (sunucuda saklı) ----------------
+// ---------------- Oyuncu veritabanÄ± (sunucuda saklÄ±) ----------------
 
-// Herkese açık: sitenin ve oyunların okuduğu güncel oyuncu listesi
+// Herkese aÃ§Ä±k: sitenin ve oyunlarÄ±n okuduÄŸu gÃ¼ncel oyuncu listesi
 router.get('/players', (req, res) => {
   try {
     res.json({ players: PlayersStore.getAll() });
@@ -118,14 +119,14 @@ router.get('/players', (req, res) => {
   }
 });
 
-// ---------------- Admin girişi ----------------
+// ---------------- Admin giriÅŸi ----------------
 
 router.post('/admin/login', (req, res) => {
   const { password } = req.body || {};
-  if (!password) return res.status(400).json({ error: 'Şifre gerekli' });
+  if (!password) return res.status(400).json({ error: 'Åifre gerekli' });
 
   const token = AdminAuth.login(password);
-  if (!token) return res.status(401).json({ error: 'Şifre yanlış' });
+  if (!token) return res.status(401).json({ error: 'Åifre yanlÄ±ÅŸ' });
 
   res.json({ token });
 });
@@ -134,12 +135,12 @@ router.get('/admin/check', AdminAuth.requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
-// Korumalı: oyuncu listesini kaydet
+// KorumalÄ±: oyuncu listesini kaydet
 router.put('/admin/players', AdminAuth.requireAdmin, (req, res) => {
   try {
     const { players } = req.body || {};
     if (!Array.isArray(players)) {
-      return res.status(400).json({ error: 'players alanı bir dizi olmalı' });
+      return res.status(400).json({ error: 'players alanÄ± bir dizi olmalÄ±' });
     }
     const saved = PlayersStore.saveAll(players);
     res.json({ ok: true, count: saved.length });
@@ -148,7 +149,7 @@ router.put('/admin/players', AdminAuth.requireAdmin, (req, res) => {
   }
 });
 
-// Korumalı: oyuncu listesini orijinal veriye sıfırla
+// KorumalÄ±: oyuncu listesini orijinal veriye sÄ±fÄ±rla
 router.post('/admin/players/reset', AdminAuth.requireAdmin, (req, res) => {
   try {
     const restored = PlayersStore.resetToSeed();
@@ -158,8 +159,8 @@ router.post('/admin/players/reset', AdminAuth.requireAdmin, (req, res) => {
   }
 });
 
-// ---------------- Kullanıcı, Puan, Liderlik, Rozet ----------------
-// (js/saha-core.js tarafından beklenen uçlar)
+// ---------------- KullanÄ±cÄ±, Puan, Liderlik, Rozet ----------------
+// (js/saha-core.js tarafÄ±ndan beklenen uÃ§lar)
 
 router.post('/login', (req, res) => {
   try {
@@ -177,8 +178,8 @@ router.post('/score', (req, res) => {
     const { user_id, username, game_type, score, details } = req.body || {};
     const numericScore = Number(score);
     if (user_id == null || !game_type || isNaN(numericScore)) {
-      console.warn('[SCORE-RED] Geçersiz istek:', JSON.stringify(req.body));
-      return res.status(400).json({ error: 'Eksik alanlar (user_id, game_type, geçerli bir score gerekli)' });
+      console.warn('[SCORE-RED] GeÃ§ersiz istek:', JSON.stringify(req.body));
+      return res.status(400).json({ error: 'Eksik alanlar (user_id, game_type, geÃ§erli bir score gerekli)' });
     }
     const entry = UsersStore.addScore({ user_id, username, game_type, score: numericScore, details });
     console.log('[SCORE-OK]', username || user_id, game_type, numericScore);
@@ -221,8 +222,8 @@ router.get('/badges/:id', (req, res) => {
   }
 });
 
-// Korumalı: liderlik tablosunu sıfırla (kullanıcı adı gönderilmeden kaydedilmiş
-// eski/bozuk puanları temizlemek için)
+// KorumalÄ±: liderlik tablosunu sÄ±fÄ±rla (kullanÄ±cÄ± adÄ± gÃ¶nderilmeden kaydedilmiÅŸ
+// eski/bozuk puanlarÄ± temizlemek iÃ§in)
 router.post('/admin/scores/reset', AdminAuth.requireAdmin, (req, res) => {
   try {
     UsersStore.resetScores();
@@ -234,7 +235,7 @@ router.post('/admin/scores/reset', AdminAuth.requireAdmin, (req, res) => {
 
 // ---------------- Geri Bildirim ----------------
 
-// Herkese açık: kullanıcı iletisim.html üzerinden gönderir
+// Herkese aÃ§Ä±k: kullanÄ±cÄ± iletisim.html Ã¼zerinden gÃ¶nderir
 router.post('/feedback', (req, res) => {
   try {
     const { type, game, message } = req.body || {};
@@ -248,7 +249,7 @@ router.post('/feedback', (req, res) => {
   }
 });
 
-// Korumalı: admin panelinin listelemesi
+// KorumalÄ±: admin panelinin listelemesi
 router.get('/admin/feedback', AdminAuth.requireAdmin, (req, res) => {
   try {
     res.json({ feedback: FeedbackStore.getAll() });
@@ -261,7 +262,7 @@ router.put('/admin/feedback/:id', AdminAuth.requireAdmin, (req, res) => {
   try {
     const { status } = req.body || {};
     const updated = FeedbackStore.updateStatus(req.params.id, status);
-    if (!updated) return res.status(404).json({ error: 'Bulunamadı' });
+    if (!updated) return res.status(404).json({ error: 'BulunamadÄ±' });
     res.json({ ok: true, entry: updated });
   } catch (err) {
     handleError(res, err);
@@ -271,16 +272,16 @@ router.put('/admin/feedback/:id', AdminAuth.requireAdmin, (req, res) => {
 router.delete('/admin/feedback/:id', AdminAuth.requireAdmin, (req, res) => {
   try {
     const ok = FeedbackStore.remove(req.params.id);
-    if (!ok) return res.status(404).json({ error: 'Bulunamadı' });
+    if (!ok) return res.status(404).json({ error: 'BulunamadÄ±' });
     res.json({ ok: true });
   } catch (err) {
     handleError(res, err);
   }
 });
 
-// ---------------- 38-0 Dönem Oyuncuları (Takım/Dönem Kadroları) ----------------
+// ---------------- 38-0 DÃ¶nem OyuncularÄ± (TakÄ±m/DÃ¶nem KadrolarÄ±) ----------------
 
-// Herkese açık: 38-0.html ve js/players.js bu veriyi okur
+// Herkese aÃ§Ä±k: 38-0.html ve js/players.js bu veriyi okur
 router.get('/team-eras', (req, res) => {
   try {
     res.json(TeamErasStore.getAll());
@@ -289,7 +290,7 @@ router.get('/team-eras', (req, res) => {
   }
 });
 
-// Korumalı: admin panelinden toplu oyuncu ekleme
+// KorumalÄ±: admin panelinden toplu oyuncu ekleme
 router.post('/admin/team-eras', AdminAuth.requireAdmin, (req, res) => {
   try {
     const { teamId, era, players } = req.body || {};
@@ -308,7 +309,7 @@ router.put('/admin/team-eras/:teamId/:era/player', AdminAuth.requireAdmin, (req,
     const { oldName, name, pos, ovr } = req.body || {};
     if (!oldName) return res.status(400).json({ error: 'oldName gerekli' });
     const ok = TeamErasStore.updatePlayer(req.params.teamId, req.params.era, oldName, { name, pos, ovr });
-    if (!ok) return res.status(404).json({ error: 'Bulunamadı' });
+    if (!ok) return res.status(404).json({ error: 'BulunamadÄ±' });
     res.json({ ok: true });
   } catch (err) {
     handleError(res, err);
@@ -326,7 +327,7 @@ router.delete('/admin/team-eras/:teamId/:era/player', AdminAuth.requireAdmin, (r
   }
 });
 
-// Korumalı: bir dönemin TÜM kadrosunu değiştir (Oyun Yönetimi > 38-0 editörü)
+// KorumalÄ±: bir dÃ¶nemin TÃœM kadrosunu deÄŸiÅŸtir (Oyun YÃ¶netimi > 38-0 editÃ¶rÃ¼)
 router.put('/admin/team-eras/:teamId/:era', AdminAuth.requireAdmin, (req, res) => {
   try {
     const { players } = req.body || {};
@@ -347,7 +348,7 @@ router.delete('/admin/team-eras/:teamId/:era', AdminAuth.requireAdmin, (req, res
   }
 });
 
-// ---------------- Takım Yeniden Adlandırma (38-0) ----------------
+// ---------------- TakÄ±m Yeniden AdlandÄ±rma (38-0) ----------------
 
 router.get('/team-renames', (req, res) => {
   try {
@@ -377,7 +378,7 @@ router.delete('/admin/team-renames/:teamId', AdminAuth.requireAdmin, (req, res) 
   }
 });
 
-// ---------------- Sosyal: Arkadaş Davet Sistemi ----------------
+// ---------------- Sosyal: ArkadaÅŸ Davet Sistemi ----------------
 
 router.post('/invite/generate', (req, res) => {
   try {
@@ -408,7 +409,7 @@ router.get('/invite/info', (req, res) => {
   }
 });
 
-// ---------------- Sosyal: Takım Sistemi ----------------
+// ---------------- Sosyal: TakÄ±m Sistemi ----------------
 
 router.post('/team/create', (req, res) => {
   try {
@@ -454,13 +455,13 @@ router.get('/team/leaderboard', (req, res) => {
   }
 });
 
-// --- Admin: Ak�ll� Ajan Ortak FC Ekleme ---
+// --- Admin: Akıllı Ajan Ortak FC Ekleme ---
 router.post('/admin/common-players', AdminAuth.requireAdmin, (req, res) => {
   try {
     const fs = require('fs');
     const path = require('path');
     const { pairs } = req.body;
-    if (!pairs || !Array.isArray(pairs)) return res.status(400).json({error: 'Ge�ersiz veri'});
+    if (!pairs || !Array.isArray(pairs)) return res.status(400).json({error: 'Geçersiz veri'});
     
     const filePath = path.join(__dirname, '..', 'data', 'common-players.js');
     let content = fs.readFileSync(filePath, 'utf-8');

@@ -1777,7 +1777,8 @@
     if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
     res.innerText = 'Çözümleniyor, lütfen bekleyin...';
     
-    window.tempAgentPlayers = []; // Temizle
+    logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
+            window.tempAgentPlayers = []; // Temizle
     
     try {
       let cleanText = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
@@ -1914,56 +1915,133 @@
           saveAll();
           renderAll();
           document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Başarılı!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' oyuncu güncellendi.</div>';
-          window.tempAgentPlayers = []; // Temizle
+          logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
+            window.tempAgentPlayers = []; // Temizle
       }
   };
 
 
-  window.fetchSquadFromApi = async function() {
-    const teamInput = document.getElementById('agent-guncel-takim').value;
-    const res = document.getElementById('agent-guncel-result');
-    if(!teamInput) return res.innerText = 'Lütfen takım kodunu (gs, fb, bjk, ts) yazın.';
-    res.innerText = '?? API Sunucusuna bağlanılıyor, ' + teamInput + ' oyuncuları canlı çekiliyor...';
+  // ======= TAKIM ARAMA MOTORU =======
+  window.searchTeamApi = async function() {
+    var input = document.getElementById('agent-team-search').value.trim();
+    var resultsDiv = document.getElementById('agent-search-results');
+    if(!input || input.length < 2) { resultsDiv.innerHTML = '<span style="color:#ff6b6b;">En az 2 harf yazin.</span>'; return; }
+    
+    resultsDiv.innerHTML = '<span style="color:var(--amber);">Aranıyor: ' + input + '...</span>';
+    
     try {
-       let teamId = teamInput.toLowerCase().trim();
-       const map = {'galatasaray': 'gs', 'fenerbahçe': 'fb', 'fenerbahce': 'fb', 'beşiktaş': 'bjk', 'besiktas': 'bjk', 'trabzonspor': 'ts'};
-       if(map[teamId]) teamId = map[teamId];
-
-       let req = await fetch('/api/squad/' + teamId + '?enrich=1&force=1', {
-         headers: { 'x-admin-token': window.getAdminToken ? window.getAdminToken() : '' }
-       });
-       let data = await req.json();
-
-       if(data.error) throw new Error(data.error);
-       if(!data.squad || data.squad.length === 0) throw new Error("Kadro boş geldi. Takım kodunu kontrol edin.");
-
-       window.tempAgentPlayers = [];
-       data.squad.forEach(function(p) {
-          let pos = 'Orta Saha';
-          if(p.position === 'Attacker') pos = 'Forvet';
-          else if(p.position === 'Defender') pos = 'Defans';
-          else if(p.position === 'Goalkeeper') pos = 'Kaleci';
-          
-          window.tempAgentPlayers.push({
-             name: p.name,
-             uyruk: p.nationality || 'Bilinmiyor',
-             kulup: data.teamName || teamInput,
-             mevki: pos,
-             yas: p.age || 25,
-             no: p.number || 99,
-             ayak: 'Sağ',
-             zorluk: 1, // Herkes Kolay Mod'da
-             deger: p.market_value ? parseFloat(p.market_value) : 2.5,
-             guc: p.power || Math.floor(70 + (Math.random()*15))
-          });
-       });
-       renderAgentPreview();
-       res.innerHTML = '<span style="color:var(--green)">? Başarılı! ' + data.squad.length + ' oyuncu API den cekildi.</span>';
+      var req = await fetch('/api/squad/' + encodeURIComponent(input) + '?searchOnly=1', {
+        headers: { 'x-admin-token': window.getAdminToken ? window.getAdminToken() : '' }
+      });
+      var data = await req.json();
+      
+      if(data.searchResults && data.searchResults.length > 0) {
+        var html = '<div style="display:flex; flex-wrap:wrap; gap:10px;">';
+        data.searchResults.forEach(function(team) {
+          html += '<div onclick="selectTeamFromSearch(' + team.id + ', \'' + team.name.replace(/'/g, '') + '\')" ';
+          html += 'style="cursor:pointer; padding:10px 15px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.15); border-radius:8px; display:flex; align-items:center; gap:8px; transition:all 0.2s;" ';
+          html += 'onmouseover="this.style.borderColor=\'var(--green)\'" onmouseout="this.style.borderColor=\'rgba(255,255,255,0.15)\'">';
+          if(team.logo) html += '<img src="' + team.logo + '" style="width:30px;height:30px;" onerror="this.style.display=\'none\'">';
+          html += '<div><b style="color:#fff;">' + team.name + '</b>';
+          if(team.country) html += '<br><small style="color:#999;">' + team.country + '</small>';
+          html += '</div></div>';
+        });
+        html += '</div>';
+        resultsDiv.innerHTML = html;
+      } else {
+        // Arama sonucu yoksa, direkt kadro cekilmis olabilir
+        if(data.squad && data.squad.length > 0) {
+          processSquadData(data);
+        } else {
+          resultsDiv.innerHTML = '<span style="color:#ff6b6b;">Sonuc bulunamadi. Farkli bir isim deneyin.</span>';
+        }
+      }
     } catch(e) {
-       res.innerText = 'API Hatası: ' + e.message;
+      resultsDiv.innerHTML = '<span style="color:#ff6b6b;">Hata: ' + e.message + '</span>';
     }
   };
-})();
 
+  window.selectTeamFromSearch = async function(teamId, teamName) {
+    var resultsDiv = document.getElementById('agent-search-results');
+    var resDiv = document.getElementById('agent-guncel-result');
+    resultsDiv.innerHTML = '<span style="color:var(--amber);">' + teamName + ' kadrosu cekiliyor...</span>';
+    
+    try {
+      var req = await fetch('/api/squad/id_' + teamId + '?enrich=1&force=1', {
+        headers: { 'x-admin-token': window.getAdminToken ? window.getAdminToken() : '' }
+      });
+      var data = await req.json();
+      if(data.error) throw new Error(data.error);
+      processSquadData(data);
+      resultsDiv.innerHTML = '<span style="color:var(--green);">' + teamName + ' - ' + (data.squad ? data.squad.length : 0) + ' oyuncu cekildi!</span>';
+    } catch(e) {
+      resultsDiv.innerHTML = '<span style="color:#ff6b6b;">Hata: ' + e.message + '</span>';
+    }
+  };
+
+  function processSquadData(data) {
+    window.tempAgentPlayers = [];
+    data.squad.forEach(function(p) {
+      var pos = 'Orta Saha';
+      if(p.position === 'Attacker') pos = 'Forvet';
+      else if(p.position === 'Defender') pos = 'Defans';
+      else if(p.position === 'Goalkeeper') pos = 'Kaleci';
+      else if(p.position === 'Midfielder') pos = 'Orta Saha';
+      
+      window.tempAgentPlayers.push({
+        name: p.name,
+        uyruk: p.nationality || 'Bilinmiyor',
+        kulup: data.teamName || 'Bilinmiyor',
+        mevki: pos,
+        yas: p.age || 25,
+        no: p.number || 99,
+        ayak: 'Sag',
+        zorluk: 1,
+        deger: p.market_value ? parseFloat(p.market_value) : 2.5,
+        guc: p.power || Math.floor(70 + (Math.random()*15))
+      });
+    });
+    renderAgentPreview();
+  }
+
+  // ======= EKLENEN OYUNCULAR LOGU =======
+  function logAddedPlayers(playerList, teamName) {
+    var logDiv = document.getElementById('agent-added-log');
+    if(!logDiv) return;
+    
+    var existing = JSON.parse(localStorage.getItem('agentAddedLog') || '[]');
+    var now = new Date().toLocaleString('tr-TR');
+    
+    playerList.forEach(function(p) {
+      existing.unshift({ name: p.name, team: teamName || p.kulup, date: now });
+    });
+    
+    // Son 200 kaydi tut
+    if(existing.length > 200) existing = existing.slice(0, 200);
+    localStorage.setItem('agentAddedLog', JSON.stringify(existing));
+    renderAddedLog();
+  }
+
+  function renderAddedLog() {
+    var logDiv = document.getElementById('agent-added-log');
+    if(!logDiv) return;
+    
+    var existing = JSON.parse(localStorage.getItem('agentAddedLog') || '[]');
+    if(existing.length === 0) {
+      logDiv.innerHTML = '<em>Henuz oyuncu eklenmedi.</em>';
+      return;
+    }
+    
+    var html = '<table style="width:100%; border-collapse:collapse; font-size:13px;">';
+    html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><th style="text-align:left; padding:5px; color:var(--amber);">Oyuncu</th><th style="text-align:left; padding:5px; color:var(--amber);">Takım</th><th style="text-align:left; padding:5px; color:var(--amber);">Tarih</th></tr>';
+    existing.forEach(function(item) {
+      html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.05);"><td style="padding:4px;">' + item.name + '</td><td style="padding:4px;">' + item.team + '</td><td style="padding:4px; color:#888;">' + item.date + '</td></tr>';
+    });
+    html += '</table>';
+    logDiv.innerHTML = html;
+  }
+
+  // Sayfa acildiginda logu goster
+  renderAddedLog();
 
 

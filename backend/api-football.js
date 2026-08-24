@@ -20,31 +20,59 @@ class ApiFootball {
       }
     });
     if (!res.ok) {
-      const err = new Error('HTTP Hatası: ' + res.status);
+      const err = new Error('HTTP Hatasi: ' + res.status);
       err.status = res.status;
       throw err;
     }
     return await res.json();
   }
 
+  // Takim arama - sonuclari listele
+  static async searchTeams(query) {
+    const data = await this.request('/teams?search=' + encodeURIComponent(query));
+    if (!data || !data.response || data.response.length === 0) {
+      return [];
+    }
+    return data.response.map(item => ({
+      id: item.team.id,
+      name: item.team.name,
+      country: item.team.country,
+      logo: item.team.logo
+    }));
+  }
+
   static async getSquad(teamCode, opts = {}) {
-    let apiTeamId = TEAM_ID_MAP[teamCode.toLowerCase()];
-    
+    let apiTeamId = null;
+
+    // 1) id_123 formatinda direkt ID
+    if (typeof teamCode === 'string' && teamCode.startsWith('id_')) {
+      apiTeamId = parseInt(teamCode.replace('id_', ''), 10);
+    }
+
+    // 2) Kisaltma haritasindan bak
+    if (!apiTeamId && TEAM_ID_MAP[teamCode.toLowerCase()]) {
+      apiTeamId = TEAM_ID_MAP[teamCode.toLowerCase()];
+    }
+
+    // 3) Arama yap ve searchOnly modundaysa sadece sonuclari don
     if (!apiTeamId) {
-      const searchData = await this.request('/teams?search=' + encodeURIComponent(teamCode));
-      if (searchData && searchData.response && searchData.response.length > 0) {
-        apiTeamId = searchData.response[0].team.id;
+      const searchResults = await this.searchTeams(teamCode);
+      if (opts.searchOnly) {
+        return { searchResults: searchResults };
+      }
+      if (searchResults.length > 0) {
+        apiTeamId = searchResults[0].id;
       } else {
-        throw new Error('Takım dünyada bulunamadı: ' + teamCode);
+        throw new Error('Takim bulunamadi: ' + teamCode);
       }
     }
 
-    // 1. Uyrukları (Nationality) alabilmek için detaylı tarama yap
+    // Uyruk bilgisi icin detayli tarama
     const allPlayersMap = new Map();
     try {
       let page = 1;
       let totalPages = 1;
-      while (page <= totalPages && page <= 3) { // Maksimum 3 sayfa tara (kota dostu)
+      while (page <= totalPages && page <= 3) {
         const pData = await this.request('/players?team=' + apiTeamId + '&season=2025&page=' + page);
         if (pData && pData.response) {
           totalPages = pData.paging.total;
@@ -55,22 +83,21 @@ class ApiFootball {
         page++;
       }
     } catch(e) {
-      console.log("Uyruk cekilirken hata:", e.message);
+      console.log('Uyruk cekilirken hata:', e.message);
     }
 
-    // 2. Güncel aktif kadroyu çek
+    // Guncel aktif kadroyu cek
     const data = await this.request('/players/squads?team=' + apiTeamId);
     if (!data || !data.response || data.response.length === 0) {
-      throw new Error("Kadro API'den boş geldi.");
+      throw new Error('Kadro bos geldi');
     }
 
     const teamName = data.response[0].team.name;
     const players = data.response[0].players;
 
     const squad = players.map(p => {
-      let uyruk = allPlayersMap.get(p.id) || "Bilinmiyor";
-      // Eger 'Turkey' ise 'Türkiye' yapalım ufak dokunuş
-      if(uyruk === 'Turkey') uyruk = 'Türkiye';
+      let uyruk = allPlayersMap.get(p.id) || 'Bilinmiyor';
+      if (uyruk === 'Turkey') uyruk = 'Turkiye';
 
       return {
         id: p.id,
@@ -80,7 +107,7 @@ class ApiFootball {
         position: p.position,
         nationality: uyruk,
         market_value: 5.0,
-        power: Math.floor(70 + (Math.random()*15))
+        power: Math.floor(70 + (Math.random() * 15))
       };
     });
 
