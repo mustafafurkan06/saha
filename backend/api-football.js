@@ -20,14 +20,14 @@ class ApiFootball {
       }
     });
     if (!res.ok) {
-      const err = new Error('HTTP Hatasi: ' + res.status);
+      const err = new Error('HTTP Hatası: ' + res.status);
       err.status = res.status;
       throw err;
     }
     return await res.json();
   }
 
-  // Takim arama - sonuclari listele
+  // Takım arama - sonuçları listele
   static async searchTeams(query) {
     const data = await this.request('/teams?search=' + encodeURIComponent(query));
     if (!data || !data.response || data.response.length === 0) {
@@ -44,17 +44,17 @@ class ApiFootball {
   static async getSquad(teamCode, opts = {}) {
     let apiTeamId = null;
 
-    // 1) id_123 formatinda direkt ID
+    // 1) id_123 formatında direkt ID
     if (typeof teamCode === 'string' && teamCode.startsWith('id_')) {
       apiTeamId = parseInt(teamCode.replace('id_', ''), 10);
     }
 
-    // 2) Kisaltma haritasindan bak
+    // 2) Kısaltma haritasından bak
     if (!apiTeamId && TEAM_ID_MAP[teamCode.toLowerCase()]) {
       apiTeamId = TEAM_ID_MAP[teamCode.toLowerCase()];
     }
 
-    // 3) Arama yap ve searchOnly modundaysa sadece sonuclari don
+    // 3) Arama yap ve searchOnly modundaysa sadece sonuçları dön
     if (!apiTeamId) {
       const searchResults = await this.searchTeams(teamCode);
       if (opts.searchOnly) {
@@ -63,11 +63,11 @@ class ApiFootball {
       if (searchResults.length > 0) {
         apiTeamId = searchResults[0].id;
       } else {
-        throw new Error('Takim bulunamadi: ' + teamCode);
+        throw new Error('Takım bulunamadı: ' + teamCode);
       }
     }
 
-    // Uyruk bilgisi icin detayli tarama
+    // Uyruk bilgisi için detaylı tarama
     const allPlayersMap = new Map();
     try {
       let page = 1;
@@ -83,13 +83,13 @@ class ApiFootball {
         page++;
       }
     } catch(e) {
-      console.log('Uyruk cekilirken hata:', e.message);
+      console.log('Uyruk çekilirken hata:', e.message);
     }
 
-    // Guncel aktif kadroyu cek
+    // Güncel aktif kadroyu çek
     const data = await this.request('/players/squads?team=' + apiTeamId);
     if (!data || !data.response || data.response.length === 0) {
-      throw new Error('Kadro bos geldi');
+      throw new Error('Kadro boş geldi');
     }
 
     const teamName = data.response[0].team.name;

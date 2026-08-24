@@ -1646,287 +1646,10 @@
     event.target.classList.add('active');
   };
 
-    window.parseAgentGuncel = async function() {
-    const text = document.getElementById('agent-guncel-text').value;
-    const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
-    const res = document.getElementById('agent-guncel-result');
-    if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
-    res.innerText = 'Çözümleniyor...';
-    
-    try {
-      let added = 0;
-      let cleanText = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
-      const lines = cleanText.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
-      
-      const positions = ['kaleci', 'stoper', 'bek', 'libero', 'orta saha', 'numara', 'kanat', 'santrafor', 'forvet'];
-      
-      for (let i = 0; i < lines.length; i++) {
-        let line = lines[i].toLowerCase();
-        let isPos = positions.some(function(p) { return line.indexOf(p) > -1; });
-        
-        if (isPos && i > 0) {
-          let name = lines[i-1];
-          if (name.length < 3 || !isNaN(name)) continue;
-          
-          // Çift isim hatasını düzelt (örn: Ali Koç Ali Koç -> Ali Koç)
-          let nameParts = name.trim().split(/\s+/);
-          let half = nameParts.length / 2;
-          if (half === Math.floor(half)) {
-             let firstHalf = nameParts.slice(0, half).join(' ');
-             let secondHalf = nameParts.slice(half).join(' ');
-             if (firstHalf === secondHalf) name = firstHalf;
-          }
-          
-          let pos = 'Orta Saha';
-          if (line.indexOf('kaleci') > -1) pos = 'Kaleci';
-          else if (line.indexOf('stoper') > -1 || line.indexOf('bek') > -1) pos = 'Defans';
-          else if (line.indexOf('forvet') > -1 || line.indexOf('santrafor') > -1 || line.indexOf('kanat') > -1) pos = 'Forvet';
-          
-          let age = 25;
-          if (i+1 < lines.length) {
-              let ageMatch = lines[i+1].match(/\((\d{2})\)/);
-              if(ageMatch) age = parseInt(ageMatch[1]);
-          }
-          
-          let val = 2.0;
-          let uyruk = 'Bilinmiyor';
-          let no = 99;
-          
-          for (let j = 0; j <= 3; j++) {
-            if (i+j < lines.length) {
-              let nextLine = lines[i+j].toLowerCase();
-              if (nextLine.indexOf('€') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
-                
-                let rawValLine = lines[i+j];
-                
-                // Uyruk Çıkarımı (Rakamlardan önceki harfler, örn: Nijerya 75.00 mil)
-                let natMatch = rawValLine.match(/^([A-Za-zÇĞİÖŞÜçğıöşü\s]+)\s*\d/);
-                if(natMatch && natMatch[1].trim().length > 2) {
-                    uyruk = natMatch[1].trim();
-                }
-                
-                let numMatch = rawValLine.match(/([\d\.,]+)/);
-                if (numMatch) {
-                   let numStr = numMatch[1].replace(',', '.');
-                   let num = parseFloat(numStr);
-                   if (nextLine.indexOf('bin') > -1) val = num / 1000;
-                   else val = num; 
-                }
-                
-                // Forma No (Değerin hemen altındaki satır)
-                if(i+j+1 < lines.length) {
-                    let possibleNo = parseInt(lines[i+j+1].trim());
-                    if(!isNaN(possibleNo) && possibleNo > 0 && possibleNo < 100) {
-                        no = possibleNo;
-                    }
-                }
-                break;
-              }
-            }
-          }
-          
-          const guc = Math.min(99, Math.max(55, Math.floor(65 + (val * 0.8)))); 
-          
-          let maxId = 0;
-          for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
-          
-          players.push({
-            id: maxId + 1,
-            name: name,
-            uyruk: uyruk,
-            lig: 'Süper Lig',
-            kulup: team,
-            mevki: pos,
-            yas: age,
-            no: no,
-            ayak: 'Sağ',
-            zorluk: 1, // HERKES KOLAY MODA GELSİN DİYE 1 YAPILDI
-            deger: val,
-            guc: guc
-          });
-          added++;
-        }
-      }
-      
-      if(added > 0) {
-        saveAll();
-        renderAll();
-        res.innerText = added + ' oyuncu tüm verileriyle (Yaş, No, Uyruk) eklendi ve kaydedildi!';
-      } else {
-        res.innerText = 'Okunabilir oyuncu bulunamadı. Lütfen tabloyu düzgün kopyaladığınızdan emin olun.';
-      }
-    } catch (err) {
-      res.innerText = 'Hata: ' + err.message;
-    }
-  };
-
-  // ============ AKILLI AJAN V2 (ÖNİZLEMELİ VE GÜNCELLEMELİ) ============
-  window.switchAgentTab = function(tabId) {
-    document.querySelectorAll('.agent-tab-content').forEach(function(el) { el.style.display = 'none'; });
-    document.querySelectorAll('.agent-tabs button').forEach(function(el) { el.classList.remove('active'); });
-    document.getElementById('agent-tab-' + tabId).style.display = 'block';
-    event.target.classList.add('active');
-  };
-
-  window.tempAgentPlayers = []; // Önizleme havuzu
-
-  window.parseAgentGuncel = async function() {
-    const text = document.getElementById('agent-guncel-text').value;
-    const team = document.getElementById('agent-guncel-takim').value || 'Bilinmiyor';
-    const res = document.getElementById('agent-guncel-result');
-    if(!text.trim()) return res.innerText = 'Lütfen metin girin.';
-    res.innerText = 'Çözümleniyor, lütfen bekleyin...';
-    
-    window.tempAgentPlayers = []; // Temizle
-    
-    try {
-      let cleanText = text.replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1");
-      const lines = cleanText.split('\n').map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
-      const positions = ['kaleci', 'stoper', 'bek', 'libero', 'orta saha', 'numara', 'kanat', 'santrafor', 'forvet'];
-      
-      for (let i = 0; i < lines.length; i++) {
-        let line = lines[i].toLowerCase();
-        let isPos = positions.some(function(p) { return line.indexOf(p) > -1; });
-        
-        if (isPos && i > 0) {
-          let name = lines[i-1];
-          if (name.length < 3 || !isNaN(name)) continue;
-          
-          let nameParts = name.trim().split(/\s+/);
-          let half = nameParts.length / 2;
-          if (half === Math.floor(half)) {
-             let firstHalf = nameParts.slice(0, half).join(' ');
-             let secondHalf = nameParts.slice(half).join(' ');
-             if (firstHalf === secondHalf) name = firstHalf;
-          }
-          
-          let pos = 'Orta Saha';
-          if (line.indexOf('kaleci') > -1) pos = 'Kaleci';
-          else if (line.indexOf('stoper') > -1 || line.indexOf('bek') > -1) pos = 'Defans';
-          else if (line.indexOf('forvet') > -1 || line.indexOf('santrafor') > -1 || line.indexOf('kanat') > -1) pos = 'Forvet';
-          
-          let age = 25;
-          if (i+1 < lines.length) {
-              let ageMatch = lines[i+1].match(/\((\d{2})\)/);
-              if(ageMatch) age = parseInt(ageMatch[1]);
-          }
-          
-          let val = 2.0; let uyruk = 'Bilinmiyor'; let no = 99;
-          
-          for (let j = 0; j <= 3; j++) {
-            if (i+j < lines.length) {
-              let nextLine = lines[i+j].toLowerCase();
-              if (nextLine.indexOf('€') > -1 || nextLine.indexOf('bin') > -1 || nextLine.indexOf('mil') > -1) {
-                let rawValLine = lines[i+j];
-                let natMatch = rawValLine.match(/^([A-Za-zÇĞİÖŞÜçğıöşü\s]+)\s*\d/);
-                if(natMatch && natMatch[1].trim().length > 2) uyruk = natMatch[1].trim();
-                
-                let numMatch = rawValLine.match(/([\d\.,]+)/);
-                if (numMatch) {
-                   let numStr = numMatch[1].replace(',', '.');
-                   let num = parseFloat(numStr);
-                   if (nextLine.indexOf('bin') > -1) val = num / 1000;
-                   else val = num; 
-                }
-                
-                if(i+j+1 < lines.length) {
-                    let possibleNo = parseInt(lines[i+j+1].trim());
-                    if(!isNaN(possibleNo) && possibleNo > 0 && possibleNo < 100) no = possibleNo;
-                }
-                break;
-              }
-            }
-          }
-          const guc = Math.min(99, Math.max(55, Math.floor(65 + (val * 0.8)))); 
-          
-          window.tempAgentPlayers.push({
-            name: name, uyruk: uyruk, kulup: team, mevki: pos, yas: age, no: no, ayak: 'Sağ', zorluk: 1, deger: val, guc: guc
-          });
-        }
-      }
-      
-      if(window.tempAgentPlayers.length > 0) {
-        renderAgentPreview();
-      } else {
-        res.innerText = 'Okunabilir oyuncu bulunamadı.';
-      }
-    } catch (err) {
-      res.innerText = 'Hata: ' + err.message;
-    }
-  };
-
-  function renderAgentPreview() {
-     const res = document.getElementById('agent-guncel-result');
-     let html = '<div style="margin-bottom:10px; color:var(--amber);"><b>' + window.tempAgentPlayers.length + ' Oyuncu Bulundu.</b> Lütfen kontrol edip onaylayın:</div>';
-     html += '<div style="max-height:400px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; padding:10px;">';
-     
-     window.tempAgentPlayers.forEach(function(p, idx) {
-        // Zaten var mı kontrolü (İsim benzerliği)
-        let exists = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
-        let statusBadge = exists ? '<span style="color:var(--amber); font-size:11px; margin-left:10px;">(Güncellenecek)</span>' : '<span style="color:var(--green); font-size:11px; margin-left:10px;">(Yeni Eklenecek)</span>';
-        
-        html += '<div style="display:flex; gap:10px; margin-bottom:10px; align-items:center; flex-wrap:wrap; background:var(--pitch); padding:8px; border-radius:4px;" id="agent-prev-'+idx+'">';
-        html += '<input type="text" class="form-control form-control-sm" style="width:140px;" value="' + escapeHtml(p.name) + '" onchange="window.tempAgentPlayers['+idx+'].name=this.value">';
-        html += '<input type="text" class="form-control form-control-sm" style="width:100px;" value="' + escapeHtml(p.mevki) + '" onchange="window.tempAgentPlayers['+idx+'].mevki=this.value">';
-        html += '<input type="text" class="form-control form-control-sm" style="width:100px;" value="' + escapeHtml(p.uyruk) + '" onchange="window.tempAgentPlayers['+idx+'].uyruk=this.value">';
-        html += '<input type="number" class="form-control form-control-sm" style="width:60px;" title="Yaş" value="' + p.yas + '" onchange="window.tempAgentPlayers['+idx+'].yas=this.value">';
-        html += '<input type="number" class="form-control form-control-sm" style="width:60px;" title="No" value="' + p.no + '" onchange="window.tempAgentPlayers['+idx+'].no=this.value">';
-        html += '<button class="btn btn-ghost btn-sm" onclick="document.getElementById(\'agent-prev-'+idx+'\').style.display=\'none\'; window.tempAgentPlayers['+idx+'].deleted=true;">Sil</button>';
-        html += statusBadge;
-        html += '</div>';
-     });
-     
-     html += '</div>';
-     html += '<button class="btn btn-success" style="margin-top:15px; width:100%;" onclick="window.commitAgentPlayers()">Tümünü Onayla ve Veritabanına Yaz</button>';
-     res.innerHTML = html;
-  }
-
-  window.commitAgentPlayers = function() {
-    var token = window.getAdminToken ? window.getAdminToken() : null;
-    if (!token) {
-        alert('DIKKAT: Admin girisini yapmadan oyuncu ekleyemezsiniz! Sol ustteki sifre ekranından giris yapin.');
-        return;
-    }
-
-    let added = 0; let updated = 0;
-    let maxId = 0;
-    for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
-    
-    window.tempAgentPlayers.forEach(function(p) {
-        if(p.deleted) return;
-        
-        let existingPlayer = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
-        if(existingPlayer) {
-            existingPlayer.kulup = p.kulup;
-            existingPlayer.mevki = p.mevki;
-            existingPlayer.uyruk = p.uyruk;
-            existingPlayer.yas = p.yas;
-            existingPlayer.no = p.no;
-            existingPlayer.deger = p.deger;
-            existingPlayer.guc = p.guc;
-            existingPlayer.zorluk = 1;
-            updated++;
-        } else {
-            maxId++;
-            p.id = maxId;
-            players.push(p);
-            added++;
-        }
-    });
-    
-    if(added > 0 || updated > 0) {
-        saveAll();
-        renderAll();
-        document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Basarili!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' oyuncu guncellendi.</div>';
-        logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
-        window.tempAgentPlayers = [];
-    }
-};
-
-window.searchTeamApi = async function() {
+    window.searchTeamApi = async function() {
   var input = document.getElementById('agent-team-search').value.trim();
   var resultsDiv = document.getElementById('agent-search-results');
-  if(!input || input.length < 2) { resultsDiv.innerHTML = '<span style="color:#ff6b6b;">En az 2 harf yazin.</span>'; return; }
+  if(!input || input.length < 2) { resultsDiv.innerHTML = '<span style="color:#ff6b6b;">En az 2 harf yazın.</span>'; return; }
   
   resultsDiv.innerHTML = '<span style="color:var(--amber);">Aranıyor: ' + input + '...</span>';
   
@@ -1953,7 +1676,7 @@ window.searchTeamApi = async function() {
       if(data.squad && data.squad.length > 0) {
         processSquadData(data);
       } else {
-        resultsDiv.innerHTML = '<span style="color:#ff6b6b;">Sonuc bulunamadi. Farkli bir isim deneyin.</span>';
+        resultsDiv.innerHTML = '<span style="color:#ff6b6b;">Sonuç bulunamadı. Farklı bir isim deneyin.</span>';
       }
     }
   } catch(e) {
@@ -1963,8 +1686,7 @@ window.searchTeamApi = async function() {
 
 window.selectTeamFromSearch = async function(teamId, teamName) {
   var resultsDiv = document.getElementById('agent-search-results');
-  var resDiv = document.getElementById('agent-guncel-result');
-  resultsDiv.innerHTML = '<span style="color:var(--amber);">' + teamName + ' kadrosu cekiliyor...</span>';
+  resultsDiv.innerHTML = '<span style="color:var(--amber);">' + teamName + ' kadrosu çekiliyor...</span>';
   
   try {
     var req = await fetch('/api/squad/id_' + teamId + '?enrich=1&force=1', {
@@ -1973,7 +1695,7 @@ window.selectTeamFromSearch = async function(teamId, teamName) {
     var data = await req.json();
     if(data.error) throw new Error(data.error);
     processSquadData(data);
-    resultsDiv.innerHTML = '<span style="color:var(--green);">' + teamName + ' - ' + (data.squad ? data.squad.length : 0) + ' oyuncu cekildi!</span>';
+    resultsDiv.innerHTML = '<span style="color:var(--green);">' + teamName + ' - ' + (data.squad ? data.squad.length : 0) + ' oyuncu çekildi!</span>';
   } catch(e) {
     resultsDiv.innerHTML = '<span style="color:#ff6b6b;">Hata: ' + e.message + '</span>';
   }
@@ -1995,7 +1717,7 @@ function processSquadData(data) {
       mevki: pos,
       yas: p.age || 25,
       no: p.number || 99,
-      ayak: 'Sag',
+      ayak: 'Sağ',
       zorluk: 1,
       deger: p.market_value ? parseFloat(p.market_value) : 2.5,
       guc: p.power || Math.floor(70 + (Math.random()*15))
@@ -2004,17 +1726,76 @@ function processSquadData(data) {
   renderAgentPreview();
 }
 
+function renderAgentPreview() {
+    var res = document.getElementById('agent-guncel-result');
+    if(!res) return;
+    if(window.tempAgentPlayers.length === 0) { res.innerHTML = ''; return; }
+    
+    var html = '<div style="max-height:400px; overflow-y:auto;">';
+    html += '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">';
+    html += '<tr style="border-bottom:1px solid #444;"><th>İsim</th><th>Mevki</th><th>Uyruk</th><th>Yaş</th><th>Güç</th><th>Değer</th><th>Sil</th></tr>';
+    
+    window.tempAgentPlayers.forEach(function(p, i) {
+        if(p.deleted) return;
+        html += '<tr style="border-bottom:1px solid #333;">';
+        html += '<td>' + p.name + '</td>';
+        html += '<td>' + p.mevki + '</td>';
+        html += '<td>' + p.uyruk + '</td>';
+        html += '<td>' + p.yas + '</td>';
+        html += '<td>' + p.guc + '</td>';
+        html += '<td>' + p.deger + 'M</td>';
+        html += '<td><button class="btn btn-danger" style="padding:2px 6px; font-size:11px;" onclick="window.tempAgentPlayers['+i+'].deleted=true; renderAgentPreview()">X</button></td>';
+        html += '</tr>';
+    });
+    
+    html += '</table></div>';
+    html += '<button class="btn btn-success" style="margin-top:15px; width:100%;" onclick="window.commitAgentPlayers()">Tümünü Onayla ve Veritabanına Yaz</button>';
+    res.innerHTML = html;
+}
+
+window.commitAgentPlayers = function() {
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) {
+        alert('DİKKAT: Admin girişini yapmadan oyuncu ekleyemezsiniz! Sol üstteki şifre ekranından giriş yapın.');
+        return;
+    }
+
+    let added = 0; let updated = 0;
+    let maxId = 0;
+    for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
+    
+    window.tempAgentPlayers.forEach(function(p) {
+        if(p.deleted) return;
+        let existingPlayer = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
+        if(existingPlayer) {
+            existingPlayer.kulup = p.kulup; existingPlayer.mevki = p.mevki;
+            existingPlayer.uyruk = p.uyruk; existingPlayer.yas = p.yas;
+            existingPlayer.no = p.no; existingPlayer.deger = p.deger;
+            existingPlayer.guc = p.guc; existingPlayer.zorluk = 1;
+            updated++;
+        } else {
+            maxId++; p.id = maxId; players.push(p); added++;
+        }
+    });
+    
+    if(added > 0 || updated > 0) {
+        saveAll();
+        renderAll();
+        document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Başarılı!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' güncellendi.</div>';
+        logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
+        window.tempAgentPlayers = [];
+    }
+};
+
 function logAddedPlayers(playerList, teamName) {
   var logDiv = document.getElementById('agent-added-log');
   if(!logDiv) return;
-  
   var existing = JSON.parse(localStorage.getItem('agentAddedLog') || '[]');
   var now = new Date().toLocaleString('tr-TR');
-  
   playerList.forEach(function(p) {
+    if(p.deleted) return;
     existing.unshift({ name: p.name, team: teamName || p.kulup, date: now });
   });
-  
   if(existing.length > 200) existing = existing.slice(0, 200);
   localStorage.setItem('agentAddedLog', JSON.stringify(existing));
   renderAddedLog();
@@ -2023,13 +1804,11 @@ function logAddedPlayers(playerList, teamName) {
 function renderAddedLog() {
   var logDiv = document.getElementById('agent-added-log');
   if(!logDiv) return;
-  
   var existing = JSON.parse(localStorage.getItem('agentAddedLog') || '[]');
   if(existing.length === 0) {
-    logDiv.innerHTML = '<em>Henuz oyuncu eklenmedi.</em>';
+    logDiv.innerHTML = '<em>Henüz oyuncu eklenmedi.</em>';
     return;
   }
-  
   var html = '<table style="width:100%; border-collapse:collapse; font-size:13px;">';
   html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.1);"><th style="text-align:left; padding:5px; color:var(--amber);">Oyuncu</th><th style="text-align:left; padding:5px; color:var(--amber);">Takım</th><th style="text-align:left; padding:5px; color:var(--amber);">Tarih</th></tr>';
   existing.forEach(function(item) {
@@ -2038,53 +1817,4 @@ function renderAddedLog() {
   html += '</table>';
   logDiv.innerHTML = html;
 }
-
-
-  window.fetchSquadFromApi = async function() {
-    const teamInput = document.getElementById('agent-guncel-takim').value;
-    const res = document.getElementById('agent-guncel-result');
-    if(!teamInput) return res.innerText = 'Lütfen takım kodunu (gs, fb, bjk, ts) yazın.';
-    res.innerText = '?? API Sunucusuna bağlanılıyor, ' + teamInput + ' oyuncuları canlı çekiliyor...';
-    try {
-       let teamId = teamInput.toLowerCase().trim();
-       const map = {'galatasaray': 'gs', 'fenerbahçe': 'fb', 'fenerbahce': 'fb', 'beşiktaş': 'bjk', 'besiktas': 'bjk', 'trabzonspor': 'ts'};
-       if(map[teamId]) teamId = map[teamId];
-
-       let req = await fetch('/api/squad/' + teamId + '?enrich=1&force=1', {
-         headers: { 'x-admin-token': window.getAdminToken ? window.getAdminToken() : '' }
-       });
-       let data = await req.json();
-
-       if(data.error) throw new Error(data.error);
-       if(!data.squad || data.squad.length === 0) throw new Error("Kadro boş geldi. Takım kodunu kontrol edin.");
-
-       window.tempAgentPlayers = [];
-       data.squad.forEach(function(p) {
-          let pos = 'Orta Saha';
-          if(p.position === 'Attacker') pos = 'Forvet';
-          else if(p.position === 'Defender') pos = 'Defans';
-          else if(p.position === 'Goalkeeper') pos = 'Kaleci';
-          
-          window.tempAgentPlayers.push({
-             name: p.name,
-             uyruk: p.nationality || 'Bilinmiyor',
-             kulup: data.teamName || teamInput,
-             mevki: pos,
-             yas: p.age || 25,
-             no: p.number || 99,
-             ayak: 'Sağ',
-             zorluk: 1, // Herkes Kolay Mod'da
-             deger: p.market_value ? parseFloat(p.market_value) : 2.5,
-             guc: p.power || Math.floor(70 + (Math.random()*15))
-          });
-       });
-       renderAgentPreview();
-       res.innerHTML = '<span style="color:var(--green)">? Başarılı! ' + data.squad.length + ' oyuncu API den cekildi.</span>';
-    } catch(e) {
-       res.innerText = 'API Hatası: ' + e.message;
-    }
-  };
 })();
-
-
-
