@@ -1,4 +1,4 @@
-﻿const fetch = require('node-fetch');
+const fetch = require('node-fetch');
 
 const RAPIDAPI_KEY = 'a8cc60ec2f451f413614972c8c310b31';
 const RAPIDAPI_HOST = 'v3.football.api-sports.io';
@@ -45,7 +45,7 @@ class ApiFootball {
       let page = 1;
       let totalPages = 1;
       while (page <= totalPages && page <= 3) { // Maksimum 3 sayfa tara (kota dostu)
-        const pData = await this.request('/players?team=' + apiTeamId + '&season=2024&page=' + page);
+        const pData = await this.request('/players?team=' + apiTeamId + '&season=2025&page=' + page);
         if (pData && pData.response) {
           totalPages = pData.paging.total;
           pData.response.forEach(item => {
