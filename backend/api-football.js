@@ -1,4 +1,4 @@
-const fetch = require('node-fetch');
+﻿const fetch = require('node-fetch');
 
 const RAPIDAPI_KEY = 'a8cc60ec2f451f413614972c8c310b31';
 const RAPIDAPI_HOST = 'v3.football.api-sports.io';
@@ -24,7 +24,12 @@ class ApiFootball {
       err.status = res.status;
       throw err;
     }
-    return await res.json();
+    const json = await res.json();
+    if (json.errors && Object.keys(json.errors).length > 0) {
+      const errorMsg = Object.values(json.errors).join(', ');
+      throw new Error('API Hatası: ' + errorMsg);
+    }
+    return json;
   }
 
   // Takım arama - sonuçları listele
