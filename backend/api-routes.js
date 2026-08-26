@@ -38,9 +38,12 @@ router.post('/ai-squad', async (req, res) => {
     const sysPrompt = "Sen bir Turk futbol tarihcisisin. Bu istekler SADECE Turkiye Super Ligi'nde oynamis takimlar (ve eski/kapanmis Turk takimlari) icin gecerlidir. Bana kullanicinin istedigi donemin takim kadrosunu JSON formatinda doneceksin. Kadroda o donem o takimda formayi giymis en efsane/populer 18-20 oyuncu olsun.\nFormat KESINLIKLE VE SADECE su JSON dizisi olmalidir (baska hicbir aciklama, markdown veya geri donus yazma):\n[\n  { \"name\": \"Oyuncu Adi\", \"mevki\": \"Kaleci|Defans|Orta Saha|Kanat|Forvet\", \"uyruk\": \"Ulke\", \"yas\": 25, \"guc\": 85, \"deger\": 15 },\n  ...\n]\nNotlar: \n- yas: o donemki tahmini yas.\n- guc: 1 ile 99 arasi o donemki prime gucu (orn: Hagi 2000 icin 90).\n- deger: Milyon Euro cinsinden tahmini piyasa degeri (sayisal).";
 
     const fetch = require('node-fetch'); // fallback if needed
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + apiKey, {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent", {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify({
         contents: [{ parts: [{ text: sysPrompt + '\n\nIstenen Kadro: ' + prompt }] }],
         generationConfig: { responseMimeType: "application/json" }
