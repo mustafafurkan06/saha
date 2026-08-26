@@ -52,7 +52,7 @@ router.post('/ai-squad', async (req, res) => {
     }
 
     let text = data.candidates[0].content.parts[0].text;
-    text = text.replace(/`json/g, '').replace(/`/g, '').trim();
+    text = text.replace(/```json/g, '').replace(/```/g, '').trim();
     
     const players = JSON.parse(text);
     res.json({ players });
