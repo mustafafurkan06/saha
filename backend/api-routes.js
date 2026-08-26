@@ -42,7 +42,8 @@ router.post('/ai-squad', async (req, res) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: sysPrompt + '\n\nIstenen Kadro: ' + prompt }] }]
+        contents: [{ parts: [{ text: sysPrompt + '\n\nIstenen Kadro: ' + prompt }] }],
+        generationConfig: { responseMimeType: "application/json" }
       })
     });
 
@@ -51,15 +52,27 @@ router.post('/ai-squad', async (req, res) => {
       throw new Error(data.error.message || 'Gemini API Hatasi');
     }
 
-    let text = data.candidates[0].content.parts[0].text;
-    text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+        if (!data.candidates || data.candidates.length === 0 || !data.candidates[0].content) {
+        throw new Error("Yapay zeka icerik dondurmedi. Gelen yanit: " + JSON.stringify(data));
+    }
+        let text = data.candidates[0].content.parts[0].text;
+    
+    // Find the first occurrence of [{ and the last occurrence of }]
+    let startIdx = text.indexOf('[{');
+    let endIdx = text.lastIndexOf('}]');
+    
+    if (startIdx !== -1 && endIdx !== -1) {
+        text = text.substring(startIdx, endIdx + 2);
+    } else {
+        text = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+    }
     
     const players = JSON.parse(text);
     res.json({ players });
 
   } catch (err) {
     console.error('AI Squad Error:', err.message);
-    res.status(500).json({ error: 'Yapay zeka kadroyu olustururken bir hata olustu veya veriyi JSON yapamadi.' });
+    res.status(500).json({ error: 'Detayli Hata: ' + err.message });
   }
 });
 
