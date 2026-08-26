@@ -22,6 +22,56 @@ function handleError(res, err) {
   res.status(status).json({ error: err.message });
 }
 
+// ---------------- AI Efsane Kadro (Gemini) ----------------
+router.post('/ai-squad', async (req, res) => {
+  try {
+    const { prompt } = req.body;
+    const apiKey = req.headers['x-gemini-key'];
+    
+    if (!apiKey) {
+      return res.status(400).json({ error: 'Gemini API Anahtar bulunamad. Ltfen panele ekleyin.' });
+    }
+    if (!prompt) {
+      return res.status(400).json({ error: 'Ltfen bir takm/dnem girin.' });
+    }
+
+    const sysPrompt = Sen bir Trk futbol tarihisisin. Bu istekler SADECE Trkiye Sper Ligi'nde oynam takmlar (ve eski/kapanm Trk takmlar) iin geerlidir. Bana kullancnn istedii dnemin takm kadrosunu JSON formatnda dneceksin. Kadroda o dnem o takmda formay giymi en efsane/popler 18-20 oyuncu olsun.
+Format KESNLKLE VE SADECE u JSON dizisi olmaldr (baka hibir aklama, markdown veya geri dnt yazma):
+[
+  { "name": "Oyuncu Ad", "mevki": "Kaleci|Defans|Orta Saha|Kanat|Forvet", "uyruk": "lke", "yas": 25, "guc": 85, "deger": 15 },
+  ...
+]
+Notlar: 
+- yas: o dnemki tahmini ya.
+- guc: 1 ile 99 aras o dnemki prime gc (rn: Hagi 2000 iin 90).
+- deger: Milyon Euro cinsinden tahmini piyasa deeri (saysal).;
+
+    const fetch = require('node-fetch'); // fallback if needed
+    const response = await fetch(https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key= + apiKey, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: sysPrompt + '\n\nstenen Kadro: ' + prompt }] }]
+      })
+    });
+
+    const data = await response.json();
+    if (data.error) {
+      throw new Error(data.error.message || 'Gemini API Hatas');
+    }
+
+    let text = data.candidates[0].content.parts[0].text;
+    text = text.replace(/`json/g, '').replace(/`/g, '').trim();
+    
+    const players = JSON.parse(text);
+    res.json({ players });
+
+  } catch (err) {
+    console.error('AI Squad Error:', err.message);
+    res.status(500).json({ error: 'Yapay zeka kadroyu olutururken bir hata olutu veya veriyi JSON yapamad.' });
+  }
+});
+
 // ---------------- API-Football (RapidAPI) uçları ----------------
 
 router.get('/squad/:teamId', async (req, res) => {

@@ -517,27 +517,34 @@
           </div>
         </div>
       </div>
-            <!-- EFSANE KADRO SEKME -->
-      <div id="agent-tab-efsane" class="agent-tab-content card" style="display:none;">
-        <h3 style="margin-top:0; color:var(--amber);">Efsane Kadro �ekici (38-0 Modu)</h3>
-        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt Ar�ivinden ge�mi� bir sezon kadrosunu kopyalay�n. Sadece isimleri al�p 38-0 veritaban�na ekler.</p>
-        <div style="display:flex; gap:10px; margin-bottom:10px;">
-          <input type="text" id="agent-efsane-takim" placeholder="Tak�m Kodu (�rn: gs, fb, bjk)" class="form-control" style="width:150px;">
-          <select id="agent-efsane-era" class="form-control" style="width:150px;">
-            <option value="1990">1990'lar</option>
-            <option value="2000">2000'ler</option>
-            <option value="2010">2010'lar</option>
-            <option value="2020">2020'ler</option>
-          </select>
-        </div>
-        <textarea id="agent-efsane-text" class="form-control" rows="8" placeholder="Tabloyu buraya yap��t�r�n..."></textarea>
-        <div style="margin-top:10px; display:flex; gap:10px;">
-           <button class="btn btn-success" onclick="parseAgentEfsane()">��z�mle & Kaydet</button>
-        </div>
-        <div id="agent-efsane-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
-      </div>
+                    <!-- EFSANE KADRO SEKME (YAPAY ZEKA) -->
+        <div id="agent-tab-efsane" class="agent-tab-content card" style="display:none;">
+          <h3 style="margin-top:0; color:var(--amber);">✨ Efsane Kadro Üretici (Yapay Zeka Destekli)</h3>
+          <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Gemini Yapay Zeka modelini kullanarak istediğiniz dönemin efsane kadrosunu (yaş, güç ve mevki tahminleriyle) otomatik üretin.</p>
+          
+          <div style="margin-bottom:15px; padding:10px; background:rgba(255,255,255,0.05); border-radius:8px; border:1px solid var(--border-strong);">
+            <label style="font-size:12px; color:var(--chalk);">Gemini API Key (Bir kere girmeniz yeterli):</label>
+            <input type="password" id="gemini-api-key" placeholder="AI Studio'dan aldığınız API Key..." class="form-control" style="width:100%; margin-top:5px; margin-bottom:5px;">
+            <small style="color:var(--green);"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--green);">Buradan ücretsiz alabilirsiniz</a></small>
+          </div>
 
-      <!-- ORTAK FC SEKME -->
+          <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <input type="text" id="ai-squad-prompt" placeholder="Örn: 2000'li Yıllar Galatasaray, 1990'lar Brezilya..." class="form-control" style="flex:1;">
+            <select id="agent-efsane-era" class="form-control" style="width:110px;">
+              <option value="1990lar">1990'lar</option>
+              <option value="2000ler">2000'ler</option>
+              <option value="2010lar">2010'lar</option>
+              <option value="2020ler">2020'ler</option>
+            </select>
+            <button class="btn btn-primary" onclick="generateAiSquad()">✨ Kadro Üret</button>
+          </div>
+          
+          <div id="ai-squad-loading" style="display:none; color:var(--amber); margin-bottom:10px; font-weight:bold;">Yapay zeka kadroyu oluşturuyor, lütfen bekleyin (10-15 saniye sürebilir)...</div>
+          
+          <div id="agent-efsane-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
+        </div>
+
+        <!-- ORTAK FC SEKME -->
       <div id="agent-tab-ortak" class="agent-tab-content card" style="display:none;">
         <h3 style="margin-top:0; color:var(--amber);">Kariyer �ekici (Ortak FC)</h3>
         <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt oyuncu profilindeki "Transfer Ge�mi�i" tablosunu kopyalay�n. Oynad��� T�rk tak�mlar�n� bulup otomatik e�le�tirir.</p>

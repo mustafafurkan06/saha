@@ -1703,6 +1703,140 @@ window.selectTeamFromSearch = async function(teamId, teamName) {
 };
 
 function processSquadData(data) {
+    window.tempEfsanePlayers = [];
+  
+  window.generateAiSquad = async function() {
+    var apiKey = document.getElementById('gemini-api-key').value.trim();
+    var promptStr = document.getElementById('ai-squad-prompt').value.trim();
+    
+    if(!apiKey) {
+      alert("Lütfen Gemini API Key girin! Ücretsiz almak için linke tıklayabilirsiniz.");
+      return;
+    }
+    if(!promptStr) {
+      alert("Lütfen takım ve dönem yazın!");
+      return;
+    }
+    
+    // Save API key to localStorage for convenience
+    localStorage.setItem('saha_gemini_key', apiKey);
+    
+    document.getElementById('ai-squad-loading').style.display = 'block';
+    document.getElementById('agent-efsane-result').innerHTML = '';
+    
+    try {
+      var res = await fetch('/api/ai-squad', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-gemini-key': apiKey
+        },
+        body: JSON.stringify({ prompt: promptStr })
+      });
+      
+      var data = await res.json();
+      document.getElementById('ai-squad-loading').style.display = 'none';
+      
+      if(data.error) throw new Error(data.error);
+      
+      window.tempEfsanePlayers = data.players.map(p => {
+        p.era = document.getElementById('agent-efsane-era').value;
+        p.zorluk = 1;
+        p.kulup = promptStr;
+        return p;
+      });
+      renderEfsanePreview();
+    } catch(e) {
+      document.getElementById('ai-squad-loading').style.display = 'none';
+      document.getElementById('agent-efsane-result').innerHTML = '<span style="color:#ff6b6b;">Hata: ' + e.message + '</span>';
+    }
+  };
+
+  window.renderEfsanePreview = function() {
+    var res = document.getElementById('agent-efsane-result');
+    if(!res) return;
+    if(window.tempEfsanePlayers.length === 0) { res.innerHTML = ''; return; }
+    
+    var html = '<div style="max-height:400px; overflow-y:auto;">';
+    html += '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">';
+    html += '<tr style="border-bottom:1px solid #444;"><th>İsim</th><th>Mevki</th><th>Uyruk</th><th>Yaş</th><th>Güç</th><th>Dönem</th><th>İşlem</th></tr>';
+    
+    window.tempEfsanePlayers.forEach(function(p, i) {
+        if(p.deleted) return;
+        
+        html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2);">';
+        html += '<td style="padding:4px;"><input type="text" value="' + (p.name?p.name.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].name=this.value" style="width:120px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        
+        html += '<td style="padding:4px;"><select onchange="window.tempEfsanePlayers['+i+'].mevki=this.value" style="width:90px; background:#222; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;">';
+        var mevkiler = ['Kaleci', 'Defans', 'Orta Saha', 'Kanat', 'Forvet'];
+        mevkiler.forEach(function(m) {
+            html += '<option value="'+m+'" '+(p.mevki===m?'selected':'')+'>'+m+'</option>';
+        });
+        html += '</select></td>';
+        
+        html += '<td style="padding:4px;"><input type="text" value="' + (p.uyruk?p.uyruk.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].uyruk=this.value" style="width:100px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.yas + '" onchange="window.tempEfsanePlayers['+i+'].yas=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.guc + '" onchange="window.tempEfsanePlayers['+i+'].guc=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--amber); font-weight:bold; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="text" value="' + p.era + '" onchange="window.tempEfsanePlayers['+i+'].era=this.value" style="width:70px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--green); padding:4px; border-radius:4px;"></td>';
+        
+        html += '<td style="padding:4px;"><button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="window.tempEfsanePlayers['+i+'].deleted=true; renderEfsanePreview()">Sil</button></td>';
+        html += '</tr>';
+    });
+    
+    html += '</table></div>';
+    html += '<button class="btn btn-success" style="margin-top:15px; width:100%; font-size:15px; padding:10px;" onclick="window.commitEfsanePlayers()">Tümünü Onayla ve Efsanelere Kaydet</button>';
+    res.innerHTML = html;
+  };
+
+  window.commitEfsanePlayers = function() {
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) {
+        alert('DİKKAT: Admin girişi yapmadan oyuncu ekleyemezsiniz!');
+        return;
+    }
+
+    var valid = window.tempEfsanePlayers.filter(function(p) { return !p.deleted; });
+    if(valid.length === 0) return alert("Kaydedilecek oyuncu yok!");
+    
+    let added = 0;
+    let maxId = 0;
+    for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
+    
+    valid.forEach(function(p) {
+        maxId++;
+        var eraArray = [p.era]; // ['1990lar']
+        players.push({
+            id: maxId,
+            name: p.name,
+            kulup: p.kulup,
+            mevki: p.mevki,
+            uyruk: p.uyruk,
+            yas: p.yas,
+            no: 0,
+            deger: p.deger,
+            guc: p.guc,
+            zorluk: 1, // Default zorluk
+            eras: eraArray // Efsane dönemleri
+        });
+        added++;
+    });
+    
+    saveAll();
+    window.tempEfsanePlayers = [];
+    document.getElementById('agent-efsane-result').innerHTML = '';
+    alert(added + ' efsane oyuncu başarıyla eklendi! Veritabanına kaydedildi.');
+  };
+
+  // Load saved API key on startup if exists
+  document.addEventListener('DOMContentLoaded', function() {
+    var savedKey = localStorage.getItem('saha_gemini_key');
+    if (savedKey) {
+       var el = document.getElementById('gemini-api-key');
+       if(el) el.value = savedKey;
+    }
+  });
+
+
   window.tempAgentPlayers = [];
   data.squad.forEach(function(p) {
     var pos = 'Orta Saha';
@@ -1794,7 +1928,141 @@ window.commitAgentPlayers = function() {
         renderAll();
         document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Başarılı!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' güncellendi.</div>';
         logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
-        window.tempAgentPlayers = [];
+          window.tempEfsanePlayers = [];
+  
+  window.generateAiSquad = async function() {
+    var apiKey = document.getElementById('gemini-api-key').value.trim();
+    var promptStr = document.getElementById('ai-squad-prompt').value.trim();
+    
+    if(!apiKey) {
+      alert("Lütfen Gemini API Key girin! Ücretsiz almak için linke tıklayabilirsiniz.");
+      return;
+    }
+    if(!promptStr) {
+      alert("Lütfen takım ve dönem yazın!");
+      return;
+    }
+    
+    // Save API key to localStorage for convenience
+    localStorage.setItem('saha_gemini_key', apiKey);
+    
+    document.getElementById('ai-squad-loading').style.display = 'block';
+    document.getElementById('agent-efsane-result').innerHTML = '';
+    
+    try {
+      var res = await fetch('/api/ai-squad', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-gemini-key': apiKey
+        },
+        body: JSON.stringify({ prompt: promptStr })
+      });
+      
+      var data = await res.json();
+      document.getElementById('ai-squad-loading').style.display = 'none';
+      
+      if(data.error) throw new Error(data.error);
+      
+      window.tempEfsanePlayers = data.players.map(p => {
+        p.era = document.getElementById('agent-efsane-era').value;
+        p.zorluk = 1;
+        p.kulup = promptStr;
+        return p;
+      });
+      renderEfsanePreview();
+    } catch(e) {
+      document.getElementById('ai-squad-loading').style.display = 'none';
+      document.getElementById('agent-efsane-result').innerHTML = '<span style="color:#ff6b6b;">Hata: ' + e.message + '</span>';
+    }
+  };
+
+  window.renderEfsanePreview = function() {
+    var res = document.getElementById('agent-efsane-result');
+    if(!res) return;
+    if(window.tempEfsanePlayers.length === 0) { res.innerHTML = ''; return; }
+    
+    var html = '<div style="max-height:400px; overflow-y:auto;">';
+    html += '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">';
+    html += '<tr style="border-bottom:1px solid #444;"><th>İsim</th><th>Mevki</th><th>Uyruk</th><th>Yaş</th><th>Güç</th><th>Dönem</th><th>İşlem</th></tr>';
+    
+    window.tempEfsanePlayers.forEach(function(p, i) {
+        if(p.deleted) return;
+        
+        html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2);">';
+        html += '<td style="padding:4px;"><input type="text" value="' + (p.name?p.name.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].name=this.value" style="width:120px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        
+        html += '<td style="padding:4px;"><select onchange="window.tempEfsanePlayers['+i+'].mevki=this.value" style="width:90px; background:#222; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;">';
+        var mevkiler = ['Kaleci', 'Defans', 'Orta Saha', 'Kanat', 'Forvet'];
+        mevkiler.forEach(function(m) {
+            html += '<option value="'+m+'" '+(p.mevki===m?'selected':'')+'>'+m+'</option>';
+        });
+        html += '</select></td>';
+        
+        html += '<td style="padding:4px;"><input type="text" value="' + (p.uyruk?p.uyruk.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].uyruk=this.value" style="width:100px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.yas + '" onchange="window.tempEfsanePlayers['+i+'].yas=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.guc + '" onchange="window.tempEfsanePlayers['+i+'].guc=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--amber); font-weight:bold; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="text" value="' + p.era + '" onchange="window.tempEfsanePlayers['+i+'].era=this.value" style="width:70px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--green); padding:4px; border-radius:4px;"></td>';
+        
+        html += '<td style="padding:4px;"><button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="window.tempEfsanePlayers['+i+'].deleted=true; renderEfsanePreview()">Sil</button></td>';
+        html += '</tr>';
+    });
+    
+    html += '</table></div>';
+    html += '<button class="btn btn-success" style="margin-top:15px; width:100%; font-size:15px; padding:10px;" onclick="window.commitEfsanePlayers()">Tümünü Onayla ve Efsanelere Kaydet</button>';
+    res.innerHTML = html;
+  };
+
+  window.commitEfsanePlayers = function() {
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) {
+        alert('DİKKAT: Admin girişi yapmadan oyuncu ekleyemezsiniz!');
+        return;
+    }
+
+    var valid = window.tempEfsanePlayers.filter(function(p) { return !p.deleted; });
+    if(valid.length === 0) return alert("Kaydedilecek oyuncu yok!");
+    
+    let added = 0;
+    let maxId = 0;
+    for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
+    
+    valid.forEach(function(p) {
+        maxId++;
+        var eraArray = [p.era]; // ['1990lar']
+        players.push({
+            id: maxId,
+            name: p.name,
+            kulup: p.kulup,
+            mevki: p.mevki,
+            uyruk: p.uyruk,
+            yas: p.yas,
+            no: 0,
+            deger: p.deger,
+            guc: p.guc,
+            zorluk: 1, // Default zorluk
+            eras: eraArray // Efsane dönemleri
+        });
+        added++;
+    });
+    
+    saveAll();
+    window.tempEfsanePlayers = [];
+    document.getElementById('agent-efsane-result').innerHTML = '';
+    alert(added + ' efsane oyuncu başarıyla eklendi! Veritabanına kaydedildi.');
+  };
+
+  // Load saved API key on startup if exists
+  document.addEventListener('DOMContentLoaded', function() {
+    var savedKey = localStorage.getItem('saha_gemini_key');
+    if (savedKey) {
+       var el = document.getElementById('gemini-api-key');
+       if(el) el.value = savedKey;
+    }
+  });
+
+
+  window.tempAgentPlayers = [];
     }
 };
 
