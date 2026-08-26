@@ -78,7 +78,7 @@ class ApiFootball {
       let page = 1;
       let totalPages = 1;
       while (page <= totalPages && page <= 3) {
-        const pData = await this.request('/players?team=' + apiTeamId + '&season=2025&page=' + page);
+        const pData = await this.request('/players?team=' + apiTeamId + '&season=2024&page=' + page);
         if (pData && pData.response) {
           totalPages = pData.paging.total;
           pData.response.forEach(item => {

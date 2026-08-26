@@ -1734,23 +1734,33 @@ function renderAgentPreview() {
     
     var html = '<div style="max-height:400px; overflow-y:auto;">';
     html += '<table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">';
-    html += '<tr style="border-bottom:1px solid #444;"><th>İsim</th><th>Mevki</th><th>Uyruk</th><th>Yaş</th><th>Güç</th><th>Değer</th><th>Sil</th></tr>';
+    html += '<tr style="border-bottom:1px solid #444;"><th>İsim</th><th>Mevki</th><th>Uyruk</th><th>Yaş</th><th>Güç</th><th>Değer(M)</th><th>İşlem</th></tr>';
     
     window.tempAgentPlayers.forEach(function(p, i) {
         if(p.deleted) return;
-        html += '<tr style="border-bottom:1px solid #333;">';
-        html += '<td>' + p.name + '</td>';
-        html += '<td>' + p.mevki + '</td>';
-        html += '<td>' + p.uyruk + '</td>';
-        html += '<td>' + p.yas + '</td>';
-        html += '<td>' + p.guc + '</td>';
-        html += '<td>' + p.deger + 'M</td>';
-        html += '<td><button class="btn btn-danger" style="padding:2px 6px; font-size:11px;" onclick="window.tempAgentPlayers['+i+'].deleted=true; renderAgentPreview()">X</button></td>';
+        var uyrukColor = (p.uyruk === 'Bilinmiyor') ? 'color:#ff6b6b; font-weight:bold;' : 'color:#fff;';
+        
+        html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2);">';
+        html += '<td style="padding:4px;"><input type="text" value="' + p.name.replace(/"/g, '&quot;') + '" onchange="window.tempAgentPlayers['+i+'].name=this.value" style="width:120px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        
+        html += '<td style="padding:4px;"><select onchange="window.tempAgentPlayers['+i+'].mevki=this.value" style="width:90px; background:#222; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;">';
+        var mevkiler = ['Kaleci', 'Defans', 'Orta Saha', 'Kanat', 'Forvet'];
+        mevkiler.forEach(function(m) {
+            html += '<option value="'+m+'" '+(p.mevki===m?'selected':'')+'>'+m+'</option>';
+        });
+        html += '</select></td>';
+        
+        html += '<td style="padding:4px;"><input type="text" value="' + p.uyruk.replace(/"/g, '&quot;') + '" onchange="window.tempAgentPlayers['+i+'].uyruk=this.value" style="width:100px; background:transparent; border:1px solid rgba(255,255,255,0.2); ' + uyrukColor + ' padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.yas + '" onchange="window.tempAgentPlayers['+i+'].yas=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.guc + '" onchange="window.tempAgentPlayers['+i+'].guc=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--amber); font-weight:bold; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" step="0.1" value="' + p.deger + '" onchange="window.tempAgentPlayers['+i+'].deger=parseFloat(this.value)" style="width:60px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--green); padding:4px; border-radius:4px;"></td>';
+        
+        html += '<td style="padding:4px;"><button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="window.tempAgentPlayers['+i+'].deleted=true; renderAgentPreview()">Sil</button></td>';
         html += '</tr>';
     });
     
     html += '</table></div>';
-    html += '<button class="btn btn-success" style="margin-top:15px; width:100%;" onclick="window.commitAgentPlayers()">Tümünü Onayla ve Veritabanına Yaz</button>';
+    html += '<button class="btn btn-success" style="margin-top:15px; width:100%; font-size:15px; padding:10px;" onclick="window.commitAgentPlayers()">Tümünü Onayla ve Veritabanına Yaz</button>';
     res.innerHTML = html;
 }
 
