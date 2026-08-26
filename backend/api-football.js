@@ -1,6 +1,6 @@
 ﻿const fetch = require('node-fetch');
 
-const RAPIDAPI_KEY = 'b55ea3f240b1de768c96d0bb77e70466';
+const RAPIDAPI_KEY = 'b3a090d46305428a1fae674a0c7fc64a';
 const RAPIDAPI_HOST = 'v3.football.api-sports.io';
 const BASE_URL = 'https://' + RAPIDAPI_HOST;
 
