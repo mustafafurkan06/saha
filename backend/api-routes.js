@@ -35,16 +35,7 @@ router.post('/ai-squad', async (req, res) => {
       return res.status(400).json({ error: 'Ltfen bir takm/dnem girin.' });
     }
 
-    const sysPrompt = Sen bir Trk futbol tarihisisin. Bu istekler SADECE Trkiye Sper Ligi'nde oynam takmlar (ve eski/kapanm Trk takmlar) iin geerlidir. Bana kullancnn istedii dnemin takm kadrosunu JSON formatnda dneceksin. Kadroda o dnem o takmda formay giymi en efsane/popler 18-20 oyuncu olsun.
-Format KESNLKLE VE SADECE u JSON dizisi olmaldr (baka hibir aklama, markdown veya geri dnt yazma):
-[
-  { "name": "Oyuncu Ad", "mevki": "Kaleci|Defans|Orta Saha|Kanat|Forvet", "uyruk": "lke", "yas": 25, "guc": 85, "deger": 15 },
-  ...
-]
-Notlar: 
-- yas: o dnemki tahmini ya.
-- guc: 1 ile 99 aras o dnemki prime gc (rn: Hagi 2000 iin 90).
-- deger: Milyon Euro cinsinden tahmini piyasa deeri (saysal).;
+    const sysPrompt = `Sen bir Türk futbol tarihçisisin. Bu istekler SADECE Türkiye Süper Ligi'nde oynamış takımlar (ve eski/kapanmış Türk takımları) için geçerlidir. Bana kullanıcının istediği dönemin takım kadrosunu JSON formatında döneceksin. Kadroda o dönem o takımda formayı giymiş en efsane/popüler 18-20 oyuncu olsun.\nFormat KESİNLİKLE VE SADECE şu JSON dizisi olmalıdır (başka hiçbir açıklama, markdown veya geri dönüş yazma):\n[\n  { "name": "Oyuncu Adı", "mevki": "Kaleci|Defans|Orta Saha|Kanat|Forvet", "uyruk": "Ülke", "yas": 25, "guc": 85, "deger": 15 },\n  ...\n]\nNotlar: \n- yas: o dönemki tahmini yaş.\n- guc: 1 ile 99 arası o dönemki prime gücü (örn: Hagi 2000 için 90).\n- deger: Milyon Euro cinsinden tahmini piyasa değeri (sayısal).`;
 
     const fetch = require('node-fetch'); // fallback if needed
     const response = await fetch(https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key= + apiKey, {
