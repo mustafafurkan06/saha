@@ -1898,77 +1898,9 @@ function renderAgentPreview() {
   });
 
 
-window.commitAgentPlayers = function() {
-    var token = window.getAdminToken ? window.getAdminToken() : null;
-    if (!token) {
-        alert('DİKKAT: Admin girişini yapmadan oyuncu ekleyemezsiniz! Sol üstteki şifre ekranından giriş yapın.');
-        return;
-    }
 
-    let added = 0; let updated = 0;
-    let maxId = 0;
-    for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
-    
-    window.tempAgentPlayers.forEach(function(p) {
-        if(p.deleted) return;
-        let existingPlayer = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
-        if(existingPlayer) {
-            existingPlayer.kulup = p.kulup; existingPlayer.mevki = p.mevki;
-            existingPlayer.uyruk = p.uyruk; existingPlayer.yas = p.yas;
-            existingPlayer.no = p.no; existingPlayer.deger = p.deger;
-            existingPlayer.guc = p.guc; existingPlayer.zorluk = 1;
-            updated++;
-        } else {
-            maxId++; p.id = maxId; players.push(p); added++;
-        }
-    });
-    
-    if(added > 0 || updated > 0) {
-        saveAll();
-        renderAll();
-        document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Başarılı!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' güncellendi.</div>';
-        logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
-        window.tempAgentPlayers = [];
-    }
-};
-
-function logAddedPlayers(playerList, teamName) {
-  var logDiv = document.getElementById('agent-added-log');
-  if(!logDiv) return;
-  var existing = JSON.parse(localStorage.getItem('agentAddedLog') || '[]');
-  var now = new Date().toLocaleString('tr-TR');
-window.commitAgentPlayers = function() {
-    var token = window.getAdminToken ? window.getAdminToken() : null;
-    if (!token) {
-        alert('DİKKAT: Admin girişini yapmadan oyuncu ekleyemezsiniz! Sol üstteki şifre ekranından giriş yapın.');
-        return;
-    }
-
-    let added = 0; let updated = 0;
-    let maxId = 0;
-    for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
-    
-    window.tempAgentPlayers.forEach(function(p) {
-        if(p.deleted) return;
-        let existingPlayer = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
-        if(existingPlayer) {
-            existingPlayer.kulup = p.kulup; existingPlayer.mevki = p.mevki;
-            existingPlayer.uyruk = p.uyruk; existingPlayer.yas = p.yas;
-            existingPlayer.no = p.no; existingPlayer.deger = p.deger;
-            existingPlayer.guc = p.guc; existingPlayer.zorluk = 1;
-            updated++;
-        } else {
-            maxId++; p.id = maxId; players.push(p); added++;
-        }
-    });
-    
-    if(added > 0 || updated > 0) {
-        saveAll();
-        renderAll();
-        document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Başarılı!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' güncellendi.</div>';
-        logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
-        window.tempAgentPlayers = [];
-    }
+  window.tempAgentPlayers = [];
+  }
 };
 
 function logAddedPlayers(playerList, teamName) {
@@ -2014,7 +1946,6 @@ window.teraGenerateAI = async function() {
   var prompt = promptEl ? promptEl.value.trim() : '';
   var apiKey = keyEl ? keyEl.value.trim() : '';
 
-  // Eğer key boşsa localStorage'dan dene
   if (!apiKey) {
     apiKey = localStorage.getItem('saha_gemini_key') || '';
   }
@@ -2028,9 +1959,7 @@ window.teraGenerateAI = async function() {
     return;
   }
 
-  // Key'i kaydet
   localStorage.setItem('saha_gemini_key', apiKey);
-
   statusEl.style.display = 'block';
 
   try {
@@ -2048,17 +1977,15 @@ window.teraGenerateAI = async function() {
 
     if (data.error) throw new Error(data.error);
 
-    // JSON oyuncu dizisini "İsim | Mevki | Güç" formatına çevir
     var lines = data.players.map(function(p) {
       return p.name + ' | ' + (p.mevki || 'Orta Saha') + ' | ' + (p.guc || 80);
     });
 
-    // Textarea'ya yapıştır
     textareaEl.value = lines.join('\n');
     textareaEl.style.border = '2px solid var(--green)';
     setTimeout(function() { textareaEl.style.border = ''; }, 3000);
 
-    alert(data.players.length + ' oyuncu başarıyla üretildi! Kontrol edip "Ekle" butonuna basabilirsiniz.');
+    alert(data.players.length + ' oyuncu üretildi! Kontrol edip Ekle butonuna basabilirsiniz.');
 
   } catch(e) {
     statusEl.style.display = 'none';
@@ -2066,7 +1993,6 @@ window.teraGenerateAI = async function() {
   }
 };
 
-// Sayfa yüklendiğinde kaydedilmiş Gemini key'i yükle
 document.addEventListener('DOMContentLoaded', function() {
   var savedKey = localStorage.getItem('saha_gemini_key');
   if (savedKey) {
@@ -2076,4 +2002,5 @@ document.addEventListener('DOMContentLoaded', function() {
     if (el2) el2.value = savedKey;
   }
 });
+
 })();
