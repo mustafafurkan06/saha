@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // SAHA Yonetim Paneli - Statik (Sunucusuz) v3
 // ============================================================
 (function () {
@@ -1937,6 +1937,45 @@ function logAddedPlayers(playerList, teamName) {
   if(!logDiv) return;
   var existing = JSON.parse(localStorage.getItem('agentAddedLog') || '[]');
   var now = new Date().toLocaleString('tr-TR');
+window.commitAgentPlayers = function() {
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) {
+        alert('DİKKAT: Admin girişini yapmadan oyuncu ekleyemezsiniz! Sol üstteki şifre ekranından giriş yapın.');
+        return;
+    }
+
+    let added = 0; let updated = 0;
+    let maxId = 0;
+    for(var m=0; m<players.length; m++) { if(players[m].id > maxId) maxId = players[m].id; }
+    
+    window.tempAgentPlayers.forEach(function(p) {
+        if(p.deleted) return;
+        let existingPlayer = players.find(function(ep) { return ep.name.toLowerCase() === p.name.toLowerCase(); });
+        if(existingPlayer) {
+            existingPlayer.kulup = p.kulup; existingPlayer.mevki = p.mevki;
+            existingPlayer.uyruk = p.uyruk; existingPlayer.yas = p.yas;
+            existingPlayer.no = p.no; existingPlayer.deger = p.deger;
+            existingPlayer.guc = p.guc; existingPlayer.zorluk = 1;
+            updated++;
+        } else {
+            maxId++; p.id = maxId; players.push(p); added++;
+        }
+    });
+    
+    if(added > 0 || updated > 0) {
+        saveAll();
+        renderAll();
+        document.getElementById('agent-guncel-result').innerHTML = '<div style="color:var(--green); font-size:16px;"><b>Başarılı!</b> ' + added + ' yeni oyuncu eklendi, ' + updated + ' güncellendi.</div>';
+        logAddedPlayers(window.tempAgentPlayers, window.tempAgentPlayers[0] ? window.tempAgentPlayers[0].kulup : '');
+        window.tempAgentPlayers = [];
+    }
+};
+
+function logAddedPlayers(playerList, teamName) {
+  var logDiv = document.getElementById('agent-added-log');
+  if(!logDiv) return;
+  var existing = JSON.parse(localStorage.getItem('agentAddedLog') || '[]');
+  var now = new Date().toLocaleString('tr-TR');
   playerList.forEach(function(p) {
     if(p.deleted) return;
     existing.unshift({ name: p.name, team: teamName || p.kulup, date: now });
@@ -1962,4 +2001,79 @@ function renderAddedLog() {
   html += '</table>';
   logDiv.innerHTML = html;
 }
+
+// ============================================================
+// 38-0 Dönem Oyuncuları — Yapay Zeka ile Kadro Üretici
+// ============================================================
+window.teraGenerateAI = async function() {
+  var promptEl = document.getElementById('tera-ai-prompt');
+  var keyEl = document.getElementById('tera-gemini-key');
+  var statusEl = document.getElementById('tera-ai-status');
+  var textareaEl = document.getElementById('tera-paste');
+
+  var prompt = promptEl ? promptEl.value.trim() : '';
+  var apiKey = keyEl ? keyEl.value.trim() : '';
+
+  // Eğer key boşsa localStorage'dan dene
+  if (!apiKey) {
+    apiKey = localStorage.getItem('saha_gemini_key') || '';
+  }
+
+  if (!apiKey) {
+    alert('Lütfen Gemini API Key girin!');
+    return;
+  }
+  if (!prompt) {
+    alert('Lütfen takım ve dönem yazın! (Örn: Ankaragücü 1990-1999)');
+    return;
+  }
+
+  // Key'i kaydet
+  localStorage.setItem('saha_gemini_key', apiKey);
+
+  statusEl.style.display = 'block';
+
+  try {
+    var res = await fetch('/api/ai-squad', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-gemini-key': apiKey
+      },
+      body: JSON.stringify({ prompt: prompt })
+    });
+
+    var data = await res.json();
+    statusEl.style.display = 'none';
+
+    if (data.error) throw new Error(data.error);
+
+    // JSON oyuncu dizisini "İsim | Mevki | Güç" formatına çevir
+    var lines = data.players.map(function(p) {
+      return p.name + ' | ' + (p.mevki || 'Orta Saha') + ' | ' + (p.guc || 80);
+    });
+
+    // Textarea'ya yapıştır
+    textareaEl.value = lines.join('\n');
+    textareaEl.style.border = '2px solid var(--green)';
+    setTimeout(function() { textareaEl.style.border = ''; }, 3000);
+
+    alert(data.players.length + ' oyuncu başarıyla üretildi! Kontrol edip "Ekle" butonuna basabilirsiniz.');
+
+  } catch(e) {
+    statusEl.style.display = 'none';
+    alert('Hata: ' + e.message);
+  }
+};
+
+// Sayfa yüklendiğinde kaydedilmiş Gemini key'i yükle
+document.addEventListener('DOMContentLoaded', function() {
+  var savedKey = localStorage.getItem('saha_gemini_key');
+  if (savedKey) {
+    var el1 = document.getElementById('gemini-api-key');
+    if (el1) el1.value = savedKey;
+    var el2 = document.getElementById('tera-gemini-key');
+    if (el2) el2.value = savedKey;
+  }
+});
 })();

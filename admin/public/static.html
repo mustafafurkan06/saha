@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
@@ -587,6 +587,19 @@ Filan Fistik</code>
             <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="2020ler" checked> 2020ler</label>
           </div>
         </div>
+        <div style="margin-top:14px; padding:12px; background:rgba(255,193,7,0.08); border:1px solid rgba(255,193,7,0.3); border-radius:10px;">
+          <h4 style="margin:0 0 8px 0; color:var(--amber);">🤖 Yapay Zeka ile Kadro Üret</h4>
+          <p class="text-muted" style="font-size:12px; margin-bottom:8px;">Takım adı ve dönemi yazın, yapay zeka kadroyu otomatik üretip aşağıdaki kutuya doldursun.</p>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <input type="text" id="tera-ai-prompt" placeholder="Örn: Ankaragücü 1990-1999, Galatasaray 2000-2010..." class="form-control" style="flex:1;">
+            <button class="btn btn-primary" id="tera-ai-btn" onclick="window.teraGenerateAI()">✨ Üret</button>
+          </div>
+          <div style="margin-bottom:6px;">
+            <input type="password" id="tera-gemini-key" placeholder="Gemini API Key (bir kere girilir, hatırlanır)" class="form-control" style="width:100%; font-size:12px;">
+            <small style="color:var(--green);"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--green);">Ücretsiz API Key alın</a></small>
+          </div>
+          <div id="tera-ai-status" style="display:none; color:var(--amber); font-weight:bold; font-size:13px;">⏳ Yapay zeka kadroyu oluşturuyor...</div>
+        </div>
         <textarea id="tera-paste" rows="8" style="width:100%;margin-top:10px;background:var(--surface-3);color:var(--chalk);border:1px solid var(--border-strong);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:13px;" placeholder="Cristiano Ronaldo | Forvet | 91&#10;Kaka | Orta Saha | 88"></textarea>
         <div style="margin-top:10px;">
           <button id="tera-add-btn" class="btn btn-success">➕ Ekle</button>
@@ -714,7 +727,7 @@ Filan Fistik</code>
 <script src="../../data/kayip11-matches.js?v=3"></script>
 <script src="../../data/rota-players.js?v=3"></script>
 <script src="../../data/common-players.js?v=3"></script>
-<script src="static-app.js?v=8"></script>
+<script src="static-app.js?v=9"></script>
 </body>
 </html>
 
