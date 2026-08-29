@@ -1898,11 +1898,6 @@ function renderAgentPreview() {
   });
 
 
-
-  window.tempAgentPlayers = [];
-  }
-};
-
 function logAddedPlayers(playerList, teamName) {
   var logDiv = document.getElementById('agent-added-log');
   if(!logDiv) return;
