@@ -50,7 +50,7 @@ function findOrCreateUser(username) {
   if (existing) return existing;
 
   const id = data.nextId++;
-  const user = { id, username, avatar: 'default', pinHash: null };
+  const user = { id, username, avatar: 'default', pinHash: null, isPremium: false };
   data.users[id] = user;
   persist();
   return user;
@@ -72,24 +72,24 @@ function loginUser(username, pin) {
 
   if (!user) {
     const id = data.nextId++;
-    user = { id, username, avatar: 'default', pinHash: hashPin(pin) };
+    user = { id, username, avatar: 'default', pinHash: hashPin(pin), isPremium: false };
     data.users[id] = user;
     persist();
-    return { user: { id: user.id, username: user.username, avatar: user.avatar } };
+    return { user: { id: user.id, username: user.username, avatar: user.avatar, isPremium: user.isPremium } };
   }
 
   if (!user.pinHash) {
     // Eski hesap, hiç PIN'i yok — şimdi bu PIN'i ona ata.
     user.pinHash = hashPin(pin);
     persist();
-    return { user: { id: user.id, username: user.username, avatar: user.avatar } };
+    return { user: { id: user.id, username: user.username, avatar: user.avatar, isPremium: user.isPremium } };
   }
 
   if (user.pinHash !== hashPin(pin)) {
     return { error: 'Kullanıcı adı ve PIN eşleşmiyor.' };
   }
 
-  return { user: { id: user.id, username: user.username, avatar: user.avatar } };
+  return { user: { id: user.id, username: user.username, avatar: user.avatar, isPremium: user.isPremium } };
 }
 
 function addScore(record) {
@@ -175,9 +175,12 @@ function getLeaderboard(period) {
 
   const map = {};
   for (const s of scores) {
-    const username = getUsername(s.user_id) || ('Kullanıcı ' + s.user_id);
+    const userObj = data.users[s.user_id];
+    const username = userObj ? userObj.username : ('Kullanıcı ' + s.user_id);
+    const isPremium = userObj ? !!userObj.isPremium : false;
+    
     if (!map[s.user_id]) {
-      map[s.user_id] = { id: s.user_id, username, total_score: 0, badge_count: 0 };
+      map[s.user_id] = { id: s.user_id, username, total_score: 0, badge_count: 0, isPremium };
     }
     map[s.user_id].total_score += s.score || 0;
   }
@@ -206,4 +209,14 @@ function getUserTotalScore(userId) {
   return getUserScores(userId).reduce((sum, s) => sum + (s.score || 0), 0);
 }
 
-module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, BADGE_DEFINITIONS };
+function setPremium(userId, isPremium) {
+  const data = ensureLoaded();
+  if (data.users[userId]) {
+    data.users[userId].isPremium = !!isPremium;
+    persist();
+    return true;
+  }
+  return false;
+}
+
+module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };

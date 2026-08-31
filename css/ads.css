@@ -1,0 +1,69 @@
+﻿/* =====================================================================
+   SAHA REKLAM ALANLARI (AD BANNERS)
+   Masaüstü için yan menüler (sidebar), mobil için yatay bannerlar.
+===================================================================== */
+
+/* Genel Reklam Kutusu Stili (AdSense onayı gelene kadar görünecek yer tutucu) */
+.saha-ad-container {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+    position: relative;
+    border-radius: 8px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Yer tutucu metni (AdSense kodu eklenince silinecek veya gizlenecek) */
+.saha-ad-container::after {
+    content: 'REKLAM ALANI';
+    letter-spacing: 0.1em;
+}
+
+/* YATAY BANNARLAR (Oyun Sonu ve Footer Üstü) - 728x90 (Masaüstü) / 320x50 (Mobil) */
+.saha-ad-horizontal {
+    width: 100%;
+    max-width: 728px;
+    height: 90px;
+    margin: 20px auto;
+}
+
+@media (max-width: 768px) {
+    .saha-ad-horizontal {
+        max-width: 320px;
+        height: 50px;
+    }
+}
+
+/* DİKEY BANNARLAR (Sidebar) - 160x600 */
+.saha-ad-vertical {
+    width: 160px;
+    height: 600px;
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+}
+
+/* Sol Sidebar */
+.saha-ad-left {
+    left: max(10px, calc(50vw - 580px)); /* İçerik merkezden dışarıda */
+}
+
+/* Sağ Sidebar */
+.saha-ad-right {
+    right: max(10px, calc(50vw - 580px));
+}
+
+/* Mobil ve dar ekranlarda (1200px altı) dikey sidebar reklamlarını gizle */
+@media (max-width: 1200px) {
+    .saha-ad-vertical {
+        display: none !important;
+    }
+}
