@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1224,14 +1224,7 @@ function finishSeason() {
   } else {
     try { fetch('http://localhost:3001/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: Date.now(), game_type: '38-0', score: tp, details: JSON.stringify({ pts: mp, budget: S.budget, bonus: bb }) }) }).catch(() => {}); } catch (e) {}
   }
-  try {
-    const user = JSON.parse(localStorage.getItem('saha_current_user') || 'null');
-    if (user) {
-      let scores = JSON.parse(localStorage.getItem('saha_local_scores') || '[]');
-      scores.push({ id: Date.now(), user_id: user.id, username: user.username, game: '38-0', score: tp, date: new Date().toISOString().split('T')[0], meta: JSON.stringify({ pts: mp, budget: S.budget, bonus: bb }) });
-      localStorage.setItem('saha_local_scores', JSON.stringify(scores));
-    }
-  } catch (e) {}
+  // Puan kaydı SAHA.submitScore içinde zaten yapılıyor (hem localStorage hem sunucu)
   setTimeout(() => {
     scr('resultScreen');
     document.getElementById('rW').textContent = w;
@@ -1261,7 +1254,7 @@ initForm();
   </div>
   <div class="footer-copy">
     <span>SAHA</span><span class="sep">·</span><span>38-0</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span>
-    <span class="version-chip">v1.0</span>
+    <span class="version-chip">V2.1</span>
   </div>
 </footer>
 </body>
