@@ -794,8 +794,10 @@ function startDraft() {
   document.getElementById('btnRerollTeam').disabled = false;
   document.getElementById('btnRerollEra').disabled = true;
   setAddBtnEnabled(false);
-  // İlk takım otomatik gelsin
-  newTakimGetir();
+  // İlk başlangıçta takım seçilmesin
+    S.curTeam = null;
+    S.curEra = null;
+    updateRollUI();
 }
 
 // Yeni takım getir (mümkünse mevcut takımdan farklı olsun)
