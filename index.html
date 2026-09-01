@@ -127,8 +127,16 @@ filter: drop-shadow(0 -8px 24px rgba(8,20,32,0.55)); }
   .user-nav a:hover{ border-color:var(--pitch); color:var(--pitch); }
   .user-nav .logout{ border-color:rgba(193,75,58,0.3); color:var(--red); }
   .user-nav .logout:hover{ border-color:var(--red); }
-  .game-grid{ width:100%; max-width:920px; z-index:1; margin-top:28px; display:none; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  /* =====================================================================
+     Oyunlar Grid Düzeni (PC'de 3'lü, Mobilde 2'li, 38-0 En Üstte Tam Genişlik)
+  ===================================================================== */
+  .game-grid{ width:100%; max-width:920px; z-index:1; margin-top:28px; display:none; grid-template-columns:repeat(3,1fr); gap:16px; }
   .game-grid.show{ display:grid; animation: fadeIn 0.5s ease; }
+  
+  .game-card:nth-child(1) { grid-column: 1 / -1; display: grid; grid-template-columns: 70px 1fr; column-gap: 24px; row-gap: 8px; padding: 30px; align-items: center; }
+  .game-card:nth-child(1) .card-icon { grid-column: 1; grid-row: 1 / 5; width: 70px; height: 70px; font-size: 30px; margin: 0; align-self: center; }
+  .game-card:nth-child(1) > :not(.card-icon) { grid-column: 2; }
+  
   .game-card{ display:flex; flex-direction:column; gap:10px; background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:24px; text-decoration:none; color:inherit; transition: transform .18s, border-color .18s, box-shadow .18s; position:relative; overflow:hidden; }
   .game-card::before{ content:''; position:absolute; inset:0; background: linear-gradient(160deg, rgba(63,163,77,0.06), transparent 60%); pointer-events:none; }
   .game-card:hover{ border-color:var(--pitch); transform:translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
@@ -165,7 +173,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
         margin-top: 10px;
     }
     
-    /* Kullanıcı profil alanını mobilde dikey (alt alta) ve düzenli yap */
+        /* Kullanici profil alanini mobilde dikey (alt alta) ve duzenli yap */
     .user-info.show {
         flex-direction: column;
         gap: 12px;
@@ -180,107 +188,30 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
         margin-top: 8px;
     }
     
-    /* 38-0 ve diğer oyun kartları mobilde daha iyi görünsün */
+    /* 38-0 ve diger oyun kartlari mobilde 2 sutun (vitrin) */
     .game-grid {
-        /* grid-template-columns removed to allow 2-column layout */
-        padding: 0 10px;
-    }
-}
-
-/* =====================================================================
-   Oyunlar Grid Düzeni (PC'de 3'lü, Mobilde 2'li, 38-0 En Üstte Tam Genişlik)
-===================================================================== */
-.game-grid {
-    width: 100%;
-    max-width: 920px;
-    z-index: 1;
-    margin-top: 28px;
-    display: none;
-    /* Grid yapısını esnek yapalım */
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-}
-.game-grid.show {
-    display: grid;
-    animation: fadeIn 0.5s ease;
-}
-
-/* 38-0 Kartı (İlk kart) tüm satırı kaplasın */
-.game-card:nth-child(1) {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: row; /* PC'de ikon solda, yazı sağda yatay tasarım */
-    align-items: center;
-    padding: 30px;
-}
-.game-card:nth-child(1) .card-icon {
-    width: 70px;
-    height: 70px;
-    font-size: 30px;
-    margin-right: 20px;
-    flex-shrink: 0;
-}
-
-/* Diğer kartlar normal dikey tasarım */
-.game-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: var(--navy-2);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 24px;
-    text-decoration: none;
-    color: inherit;
-    transition: transform .18s, border-color .18s, box-shadow .18s;
-    position: relative;
-    overflow: hidden;
-}
-
-/* TABLET ve MOBİL DÜZENİ */
-@media (max-width: 768px) {
-    .game-grid {
-        grid-template-columns: repeat(2, 1fr); /* Mobilde diğer oyunlar yan yana 2'li */
+        grid-template-columns: repeat(2, 1fr) !important;
         padding: 0 10px;
         gap: 12px;
     }
     
-    /* 38-0 Kartı Mobilde de tam genişlik ama alt alta (dikey) */
     .game-card:nth-child(1) {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 24px;
-    }
-    .game-card:nth-child(1) .card-icon {
-        margin-right: 0;
-        margin-bottom: 16px;
-        width: 50px;
-        height: 50px;
-        font-size: 22px;
+        display: flex !important;
+        flex-direction: column !important;
+        padding: 24px !important;
     }
     
-    /* Mobilde diğer kartların içindeki yazıları biraz küçültelim ki 2'li sığsın */
-    .game-card {
-        padding: 16px;
+    .game-card:nth-child(1) .card-icon {
+        width: 50px !important;
+        height: 50px !important;
+        font-size: 22px !important;
+        margin-bottom: 8px !important;
     }
-    .card-title {
-        font-size: 18px;
-    }
-    .card-desc {
-        font-size: 11px;
-    }
-    .card-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 16px;
-    }
-}
-
-@media (max-width: 400px) {
-    /* Çok dar ekranlı telefonlarda (iPhone SE vb) oyunları mecbur tek sütun yapalım */
-    .game-grid {
-        grid-template-columns: 1fr;
-    }
+    
+    .game-card { padding: 16px; }
+    .card-title { font-size: 18px; }
+    .card-desc { font-size: 11px; }
+    .card-icon { width: 36px; height: 36px; font-size: 16px; }
 }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
