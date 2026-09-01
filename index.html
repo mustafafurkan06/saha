@@ -150,6 +150,42 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   .banner-item.success{ background:rgba(63,163,77,0.18); border:1px solid rgba(63,163,77,0.5); color:var(--chalk); }
   .banner-item.warn{ background:rgba(244,185,66,0.12); border:1px solid rgba(244,185,66,0.35); color:var(--amber); }
   .banner-item .banner-ico{ flex-shrink:0; }
+
+@media (max-width: 600px) {
+    /* Tema butonunu küçült ve köşeye sabitle */
+    .theme-widget {
+        top: 10px !important;
+        right: 10px !important;
+        transform: scale(0.85);
+        transform-origin: top right;
+    }
+    
+    /* Üst tarafa tema butonu için boşluk bırak */
+    header {
+        margin-top: 10px;
+    }
+    
+    /* Kullanıcı profil alanını mobilde dikey (alt alta) ve düzenli yap */
+    .user-info.show {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+    .user-detail {
+        text-align: center !important;
+    }
+    .user-detail .ud-stats {
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+    
+    /* 38-0 ve diğer oyun kartları mobilde daha iyi görünsün */
+    .game-grid {
+        grid-template-columns: 1fr !important;
+        padding: 0 10px;
+    }
+}
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
 </head>

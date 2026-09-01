@@ -1,8 +1,10 @@
-﻿/* =====================================================================
+/* =====================================================================
    SAHA REKLAM ALANLARI (AD BANNERS)
 ===================================================================== */
 
+/* Genel Reklam Kutusu Stili (AdSense onayı gelene kadar GİZLİ) */
 .saha-ad-container {
+    display: none !important; /* AdSense kodları gelene kadar kapalı */
     background-color: rgba(255, 255, 255, 0.03);
     border: 1px dashed rgba(255, 255, 255, 0.1);
     display: flex;
