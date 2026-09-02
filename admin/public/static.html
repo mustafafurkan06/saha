@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
@@ -32,15 +32,15 @@
       </span>
     </div>
     <nav class="sidebar-nav">
-      <div class="nav-group-label">Genel</div>
-      <button class="nav-item active" data-page="dashboard"><span class="nav-ico">📊</span><span>Genel Bakış</span></button>
+      
+      
       <div class="nav-group-label">Veritabanı</div>
-      <button class="nav-item" data-page="players"><span class="nav-ico">📋</span><span>Oyuncular</span></button>
+      <button class="nav-item active" data-page="players"><span class="nav-ico">📋</span><span>Oyuncular</span></button>
       <button class="nav-item" data-page="agent"><span class="nav-ico">🤖</span><span>Akıllı Ajan</span></button>
       <button class="nav-item" data-page="backup"><span class="nav-ico">💾</span><span>Yedekleme</span></button>
 <div class="nav-group-label">Oyunlar</div>
       <button class="nav-item" data-page="about"><span class="nav-ico">🎮</span><span>Oyun Yönetimi</span></button>
-      <button class="nav-item" data-page="teameras"><span class="nav-ico">📜</span><span>38-0 Dönem Oyuncuları</span></button>
+      
       <div class="nav-group-label">Geribildirim</div>
       <button class="nav-item" data-page="feedback"><span class="nav-ico">📬</span><span>Geri Bildirimler</span></button>
     </nav>
@@ -60,111 +60,10 @@
     <div id="toast" class="toast hidden"></div>
 
     <!-- ============ GENEL BAKIŞ ============ -->
-    <section class="page active" id="page-dashboard">
-      <div class="page-head">
-        <div>
-          <h1>Genel Bakış</h1>
-          <span class="page-sub">Yönetim paneli istatistikleri ve oyun veritabanı özeti</span>
-        </div>
-        <div class="head-actions">
-          <button id="refresh-btn" class="btn btn-ghost">↻ Yenile</button>
-        </div>
-      </div>
-
-      <div class="demo-banner">
-        <span>ℹ️</span>
-        <span><b>Sunucusuz mod.</b> Veriler <code>localStorage</code>'da saklanır. Değişiklikler oyun dosyalarına anında yansır.</span>
-      </div>
-
-      <!-- Birinci satır istatistik -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Toplam Oyuncu</div>
-          <div class="stat-value" id="stat-total">0</div>
-        </div>
-        <div class="stat-card accent-green">
-          <div class="stat-label">Ortalama Güç</div>
-          <div class="stat-value" id="stat-avg">0</div>
-          <div class="stat-bar"><div id="stat-avg-bar" class="stat-bar-fill" style="width:0%"></div></div>
-        </div>
-        <div class="stat-card accent-amber">
-          <div class="stat-label">En Yüksek Güç</div>
-          <div class="stat-value" id="stat-max">0</div>
-        </div>
-        <div class="stat-card accent-red">
-          <div class="stat-label">Takım Sayısı</div>
-          <div class="stat-value" id="stat-teams">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Mevki Sayısı</div>
-          <div class="stat-value" id="stat-mevki">0</div>
-        </div>
-      </div>
-
-      <!-- İkinci satır istatistik -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">Ortalama Yaş</div>
-          <div class="stat-value" id="stat-avgYas">0</div>
-        </div>
-        <div class="stat-card accent-green">
-          <div class="stat-label">En Değerli Oyuncu</div>
-          <div class="stat-value" id="stat-valuable" style="font-size:15px;">—</div>
-        </div>
-        <div class="stat-card accent-amber">
-          <div class="stat-label">Ortalama Değer</div>
-          <div class="stat-value" id="stat-avgdeger">0M</div>
-        </div>
-        <div class="stat-card accent-red">
-          <div class="stat-label">Lig Sayısı</div>
-          <div class="stat-value" id="stat-lig">0</div>
-        </div>
-        <div class="stat-card accent-blue">
-          <div class="stat-label">Yıldız (Güç 90+)</div>
-          <div class="stat-value" id="stat-yildiz">0</div>
-        </div>
-      </div>
-
-      <!-- Oyun veritabanı özeti -->
-      <div class="page-head" style="margin-bottom:14px;">
-        <div><h1 style="font-size:18px;">📚 Oyun Veritabanı Özeti</h1></div>
-      </div>
-      <div class="stats-grid" id="game-summary-cards">
-        <div class="stat-card accent-blue"><div class="stat-label">38-0 Takımları</div><div class="stat-value" id="g-t38">0</div></div>
-        <div class="stat-card"><div class="stat-label">KAYIP 11 Maçlar</div><div class="stat-value" id="g-k11">0</div></div>
-        <div class="stat-card accent-green"><div class="stat-label">ROTA Oyuncuları</div><div class="stat-value" id="g-rota">0</div></div>
-        <div class="stat-card accent-amber"><div class="stat-label">ORTAK FC Oyuncuları</div><div class="stat-value" id="g-common">0</div></div>
-        <div class="stat-card accent-red"><div class="stat-label">DRAFT Oyuncuları</div><div class="stat-value" id="g-draft">0</div></div>
-        <div class="stat-card"><div class="stat-label">KARİYER YOLU</div><div class="stat-value" id="g-kariyer">0</div></div>
-        <div class="stat-card accent-green"><div class="stat-label">IZGARA 9 Oyuncuları</div><div class="stat-value" id="g-izgara">0</div></div>
-        <div class="stat-card accent-amber"><div class="stat-label">ANAGRAM Oyuncuları</div><div class="stat-value" id="g-anagram">0</div></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head"><h3>Mevkilere Göre Dağılım</h3></div>
-          <div id="mevki-chart" class="chart"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>Kulüplere Göre Dağılım (İlk 10)</h3></div>
-          <div id="kulup-chart" class="chart"></div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head"><h3>Güç Dağılımı</h3></div>
-          <div id="guc-histogram" class="chart"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h3>En Güçlü 10 Oyuncu</h3></div>
-          <div id="top-players" class="chart"></div>
-        </div>
-      </div>
-    </section>
+    
 
     <!-- ============ OYUNCULAR ============ -->
-    <section class="page" id="page-players">
+    <section class="page active" id="page-players">
       <div class="page-head">
         <div>
           <h1>Oyuncular</h1>
@@ -557,56 +456,7 @@
       </div>
     </section>
 
-      <!-- ============ 38-0 DÖNEM OYUNCULARI (TOPLU EKLEME) ============ -->
-    <section class="page" id="page-teameras">
-      <div class="page-head">
-        <div>
-          <h1>38-0 Dönem Oyuncuları — Toplu Ekleme</h1>
-          <span class="page-sub">Buradan sadece oyuncu EKLERSİNİZ. Mevki/güç düzeltme, oyuncu çıkarma ve kadro görüntüleme için "Oyun Yönetimi → 38-0" sekmesini kullanın.</span>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h3>➕ Toplu Oyuncu Ekle</h3></div>
-        <p class="text-muted">
-          Format: her satıra bir oyuncu, <b>İsim Soyisim | Mevki | Güç</b> şeklinde (mevki ve güç opsiyonel).<br>
-          Örnek:<br>
-          <code style="display:block;background:var(--surface-3);padding:8px;border-radius:8px;margin-top:6px;white-space:pre-line;">Cristiano Ronaldo | Forvet | 91
-Kaka | Orta Saha | 88
-Filan Fistik</code>
-        </p>
-        <div style="margin-top:12px;">
-          <label class="text-muted" style="font-size:12px;">Takım</label>
-          <select id="tera-team" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-3);color:var(--chalk);"></select>
-        </div>
-        <div style="margin-top:10px;">
-          <label class="text-muted" style="font-size:12px;">Hangi dönem(ler)e eklensin? (birden fazla seçebilirsiniz — örn. hem 2010lar hem 2020lerde oynamışsa ikisini de işaretleyin)</label>
-          <div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap;">
-            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="1990lar"> 1990lar</label>
-            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="2000ler"> 2000ler</label>
-            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="2010lar" checked> 2010lar</label>
-            <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="checkbox" class="tera-era-check" value="2020ler" checked> 2020ler</label>
-          </div>
-        </div>
-        <div style="margin-top:14px; padding:12px; background:rgba(255,193,7,0.08); border:1px solid rgba(255,193,7,0.3); border-radius:10px;">
-          <h4 style="margin:0 0 8px 0; color:var(--amber);">🤖 Yapay Zeka ile Kadro Üret</h4>
-          <p class="text-muted" style="font-size:12px; margin-bottom:8px;">Takım adı ve dönemi yazın, yapay zeka kadroyu otomatik üretip aşağıdaki kutuya doldursun.</p>
-          <div style="display:flex; gap:8px; margin-bottom:8px;">
-            <input type="text" id="tera-ai-prompt" placeholder="Örn: Ankaragücü 1990-1999, Galatasaray 2000-2010..." class="form-control" style="flex:1;">
-            <button class="btn btn-primary" id="tera-ai-btn" onclick="window.teraGenerateAI()">✨ Üret</button>
-          </div>
-          <div style="margin-bottom:6px;">
-            <input type="password" id="tera-gemini-key" placeholder="Gemini API Key (bir kere girilir, hatırlanır)" class="form-control" style="width:100%; font-size:12px;">
-            <small style="color:var(--green);"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--green);">Ücretsiz API Key alın</a></small>
-          </div>
-          <div id="tera-ai-status" style="display:none; color:var(--amber); font-weight:bold; font-size:13px;">⏳ Yapay zeka kadroyu oluşturuyor...</div>
-        </div>
-        <textarea id="tera-paste" rows="8" style="width:100%;margin-top:10px;background:var(--surface-3);color:var(--chalk);border:1px solid var(--border-strong);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:13px;" placeholder="Cristiano Ronaldo | Forvet | 91&#10;Kaka | Orta Saha | 88"></textarea>
-        <div style="margin-top:10px;">
-          <button id="tera-add-btn" class="btn btn-success">➕ Ekle</button>
-        </div>
-        <div id="tera-status" class="text-muted pad"></div>
-      </div>
-    </section>
+      
 
     <!-- ============ GERİ BİLDİRİMLER ============ -->
     <section class="page" id="page-feedback">
