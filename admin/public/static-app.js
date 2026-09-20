@@ -616,6 +616,8 @@
       var teams = _t38Teams;
       teamSel.innerHTML = '<option value="">Takim secin...</option>' +
         _t38Teams.map(function (t) { return '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>'; }).join('');
+      var teraSel = document.getElementById('tera-team');
+      if (teraSel) { teraSel.innerHTML = teamSel.innerHTML; }
       if (statusEl) statusEl.textContent = '';
       syncRenameField();
     }).catch(function (err) {
