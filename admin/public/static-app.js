@@ -5,6 +5,83 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
+  // Akilli oyuncu metin ayristirici (Smart Parser)
+  // Ornek1: "Osimhen | Forvet | 88\nSara | Orta Saha"
+  // Ornek2: "Rade Zalad Kaleci 81 Gökhan Gedikali Sağ Bek 78"
+  // Ornek3: "Osimhen, Icardi, Sara"
+  function smartParsePlayers(text) {
+    if (!text) return [];
+    text = text.trim();
+    if (!text) return [];
+    
+    // Eger cizgi (|) veya yeni satir varsa (Standart Toplu Ekleme Formati)
+    if (text.indexOf('\n') !== -1 || text.indexOf('|') !== -1) {
+      var lines = text.split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+      var resultLines = [];
+      for (var i=0; i<lines.length; i++) {
+        var line = lines[i];
+        if (line.indexOf('|') !== -1) {
+          var p = line.split('|').map(function(s){ return s.trim(); });
+          if (p[0]) resultLines.push({ name: p[0], pos: p[1]||null, ovr: p[2] ? parseInt(p[2],10) : null });
+        } else {
+          // Alt alta tek isimler listesiyse (veya akilli satirsa)
+          // Her satiri akilli parse etmeyi deneyelim
+          var parsedLine = smartParsePlayers(line);
+          if (parsedLine.length === 1) {
+              resultLines.push(parsedLine[0]);
+          } else if (parsedLine.length > 1) {
+              for(var z=0; z<parsedLine.length; z++) resultLines.push(parsedLine[z]);
+          } else {
+              resultLines.push({ name: line });
+          }
+        }
+      }
+      if (resultLines.length > 0) return resultLines;
+    }
+
+    // Eger virgulle ayrilmissa
+    if (text.indexOf(',') !== -1 && text.indexOf('\n') === -1 && text.indexOf('|') === -1) {
+      return text.split(',').map(function(s) { return { name: s.trim() }; }).filter(function(p) { return p.name; });
+    }
+
+    // Akilli formati (Bosluksuz yapistirilmis tablo verisi, sayilar sinir)
+    // "Isim Mevki 88 Isim Mevki 77"
+    var regex = /([A-Za-zÇŞĞÜÖİçşğüöı\s\-\.]?[A-Za-zÇŞĞÜÖİçşğüöı\s\-]+?)\s*([0-9]{2})/g;
+    var matches = [];
+    var match;
+    while ((match = regex.exec(text)) !== null) {
+      matches.push({ rawNameAndPos: match[1].trim(), ovr: parseInt(match[2], 10) });
+    }
+    
+    if (matches.length > 0) {
+      var knownPositions = ["Kaleci", "Sağ Bek", "Sol Bek", "Stoper", "Ön Libero", "Merkez Orta Saha", "Orta Saha", "Sol Kanat", "Sağ Kanat", "On Numara", "Santrafor", "Forvet", "Defans", "Kanat"];
+      var resultSmart = [];
+      for (var j=0; j<matches.length; j++) {
+        var raw = matches[j].rawNameAndPos;
+        var ovr = matches[j].ovr;
+        var pos = null;
+        var name = raw;
+        for (var k=0; k<knownPositions.length; k++) {
+          var p = knownPositions[k];
+          var rawLower = raw.toLowerCase();
+          var pLower = p.toLowerCase();
+          if (rawLower.endsWith(pLower)) {
+            pos = p;
+            name = raw.substring(0, raw.length - p.length).trim();
+            break;
+          }
+        }
+        if (!name) name = raw;
+        // Basindaki/sonundaki bosluklari alalim
+        name = name.trim();
+        resultSmart.push({ name: name, pos: pos, ovr: ovr });
+      }
+      return resultSmart;
+    }
+
+    // Hicbiri degilse, tek oyuncu gibi dondur (isim, pos ve guc icinden cikabilir ama guvenli olsun)
+    return [{ name: text }];
+  }
   var STORAGE_KEY = 'saha_admin_players';
   var PAGE_SIZE = 20;
 
@@ -907,7 +984,7 @@
         var eraName = rows[i].querySelector('.t38-era-name').value.trim();
         var playersRaw = rows[i].querySelector('.t38-era-players').value.trim();
         if (!eraName || !playersRaw) continue;
-        var players = playersRaw.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+        var parsed = smartParsePlayers(playersRaw); var players = parsed.map(function (p) { return p.name; }).filter(Boolean);
         if (players.length) { eras[eraName] = players; valid++; }
       }
       if (!valid) { $('t38-status').textContent = 'Uyari: En az bir donem ve oyuncu listesi girin.'; return; }
@@ -1627,17 +1704,15 @@
       var token = window.getAdminToken ? window.getAdminToken() : null;
       if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
 
-      var lines = (pasteBox.value || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-      if (!lines.length) { statusEl.textContent = '❌ En az bir oyuncu satırı girin.'; return; }
+      var textValue = (pasteBox.value || '').trim();
+      if (!textValue) { statusEl.textContent = '❌ En az bir oyuncu girin.'; return; }
 
       var eraChecks = document.querySelectorAll('.tera-era-check:checked');
       var selectedEras = Array.prototype.map.call(eraChecks, function (c) { return c.value; });
       if (!selectedEras.length) { statusEl.textContent = '❌ En az bir dönem seçin.'; return; }
 
-      var players = lines.map(function (line) {
-        var parts = line.split('|').map(function (s) { return s.trim(); });
-        return { name: parts[0] || '', pos: parts[1] || null, ovr: parts[2] ? parseInt(parts[2], 10) : null };
-      }).filter(function (p) { return p.name; });
+      var players = smartParsePlayers(textValue);
+      if (!players.length) { statusEl.textContent = '❌ Oyuncu bulunamadı.'; return; }
 
       statusEl.textContent = 'Ekleniyor...';
       var requests = selectedEras.map(function (era) {
