@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // SAHA Yonetim Paneli - Statik (Sunucusuz) v3
 // ============================================================
 (function () {
@@ -595,8 +595,6 @@
         if (stillTera) teraSel.value = prevTera;
       }
     }
-  }
-    if (_t38EraSel) { _t38EraSel.innerHTML = '<option value="">Donem secin...</option>'; }
   }
 
   function setupT38Edit() {
