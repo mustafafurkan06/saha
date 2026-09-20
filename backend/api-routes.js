@@ -1,4 +1,5 @@
-﻿// ============================================================
+// ============================================================
+// ============================================================
 // SAHA REST API Uçları
 // ============================================================
 
@@ -14,6 +15,7 @@ const UsersStore = require('./users-store');
 const FeedbackStore = require('./feedback-store');
 const TeamErasStore = require('./team-eras-store');
 const TeamRenamesStore = require('./team-renames-store');
+const TeamExtrasStore = require('./team-extras-store');
 const SocialStore = require('./social-store');
 
 function handleError(res, err) {
@@ -429,6 +431,36 @@ router.delete('/admin/team-renames/:teamId', AdminAuth.requireAdmin, (req, res) 
   try {
     TeamRenamesStore.clearName(req.params.teamId);
     res.json({ ok: true });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---------------- Ekstra Takımlar (38-0 Yeni Takım Ekleme) ----------------
+
+router.get('/team-extras', (req, res) => {
+  try {
+    res.json(TeamExtrasStore.getAll());
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/admin/team-extras', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { id, name, eras } = req.body || {};
+    if (!id || !name) return res.status(400).json({ error: 'id ve name zorunlu' });
+    TeamExtrasStore.addTeam({ id, name, eras: eras || {} });
+    res.json({ ok: true, list: TeamExtrasStore.getAll() });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.delete('/admin/team-extras/:teamId', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const ok = TeamExtrasStore.removeTeam(req.params.teamId);
+    res.json({ ok });
   } catch (err) {
     handleError(res, err);
   }

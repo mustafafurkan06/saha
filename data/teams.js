@@ -123,7 +123,7 @@ const TEAMS_ERA = [
   },
   {
     id: 'antep',
-    name: 'Gaziantepspor (Eski)',
+    name: 'Gaziantepspor',
     eras: {
       '1990lar': ['Hakan Öztürk','İsmail Güner','Ergun Özkan','Selim Yıldız','Erol Tufan','Turgay Tüfekçi','Yılmaz Karan','Fahrettin Çelik','Mehmet Ali','Cemal Coşkun','Hasan Yıldırım'],
       '2000ler': ['Tabatze','Marius','Bekir Gök','Kerim Alıcı','Ramazan Kılıç','Kaya Kaya','İlhan Şen','Serdar Kılıç','İlhan Eren','Bülent Öztürk','Olcan']

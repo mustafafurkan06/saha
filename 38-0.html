@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -368,63 +368,74 @@ html, body { display: flex; flex-direction: column; }
 <script>
 SAHA.applyTheme();
 // ===== VERITABANI =====
-// Admin panelden yapılan DÜZENLEMELERİ (teams_era_edits, sunucuda saklı) ve
-// EKSTRA takımları (teams_era_extra, hâlâ yerel) DB_TEAMS'a uygular.
-// Önce temel veriyle hemen başlar, sunucudan gelen ekler hazır olunca
-// DB_TEAMS nesnesi YERİNDE güncellenir (referans aynı kaldığı için oyun
-// kodu ekstra bir şey yapmadan güncel veriyi görür).
-const __MERGE_TEAMS = (function () {
-  const base = (typeof TEAMS_ERA !== 'undefined' ? TEAMS_ERA : []);
-  let extra = [];
-  let renames = {};
-  try {
-    extra = JSON.parse(localStorage.getItem('teams_era_extra') || '[]') || [];
-    renames = JSON.parse(localStorage.getItem('teams_era_renames') || '{}') || {};
-  } catch (e) { /* localStorage erişilemezse yok say */ }
+// Admin panelden yapilan TUM duzenlemeler artik SUNUCUDAN okunur:
+//   /api/team-renames  - takim isim degisiklikleri
+//   /api/team-extras   - yeni eklenen takimlar
+//   /api/team-eras     - kadro duzenlemeleri
 
-  const merged = base.map(t => {
-    const eras = {};
-    for (const eraKey in (t.eras || {})) {
-      if (!Object.prototype.hasOwnProperty.call(t.eras, eraKey)) continue;
-      eras[eraKey] = t.eras[eraKey].slice();
-    }
-    const teamName = renames[t.id] ? renames[t.id] : t.name;
-    return { id: t.id, name: teamName, eras };
-  });
-
-  for (const t of extra) {
-    merged.push({ id: t.id, name: t.name, eras: t.eras || {} });
+const DB_TEAMS = (typeof TEAMS_ERA !== 'undefined' ? TEAMS_ERA : []).map(function(t) {
+  const eras = {};
+  for (const eraKey in (t.eras || {})) {
+    if (!Object.prototype.hasOwnProperty.call(t.eras, eraKey)) continue;
+    eras[eraKey] = t.eras[eraKey].slice();
   }
-  return merged;
-})();
+  return { id: t.id, name: t.name, eras: eras };
+});
 
-const DB_TEAMS = __MERGE_TEAMS;
-
-// Sunucudaki admin dönem eklerini (backend/team-eras-store.js) çek ve
-// DB_TEAMS'e uygula (eklenen oyuncular, temel kadronun ÜZERİNE eklenir).
 (function () {
-  fetch('/api/team-eras').then(function (res) {
-    return res.ok ? res.json() : {};
-  }).then(function (edits) {
-    for (const key in edits) {
-      if (!Object.prototype.hasOwnProperty.call(edits, key)) continue;
-      const parts = key.split('::');
-      const teamId = parts[0], era = parts[1];
-      const team = DB_TEAMS.find(function (t) { return t.id === teamId; });
+  Promise.all([
+    fetch('/api/team-renames').then(function(r) { return r.ok ? r.json() : {}; }).catch(function() { return {}; }),
+    fetch('/api/team-extras').then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; }),
+    fetch('/api/team-eras').then(function(r) { return r.ok ? r.json() : {}; }).catch(function() { return {}; })
+  ]).then(function(results) {
+    var renames = results[0] || {};
+    var extras = results[1] || [];
+    var eraEdits = results[2] || {};
+
+    // 1) Isim degisikliklerini uygula
+    for (var i = 0; i < DB_TEAMS.length; i++) {
+      if (renames[DB_TEAMS[i].id]) {
+        DB_TEAMS[i].name = renames[DB_TEAMS[i].id];
+      }
+    }
+
+    // 2) Ekstra takimlari ekle
+    for (var j = 0; j < extras.length; j++) {
+      var ext = extras[j];
+      if (!ext || !ext.id) continue;
+      var exists = false;
+      for (var k = 0; k < DB_TEAMS.length; k++) {
+        if (DB_TEAMS[k].id === ext.id) { exists = true; break; }
+      }
+      if (!exists) {
+        DB_TEAMS.push({ id: ext.id, name: ext.name, eras: ext.eras || {} });
+      }
+    }
+
+    // 3) Kadro duzenlemelerini uygula
+    for (var key in eraEdits) {
+      if (!Object.prototype.hasOwnProperty.call(eraEdits, key)) continue;
+      var parts = key.split('::');
+      var teamId = parts[0], era = parts[1];
+      var team = null;
+      for (var m = 0; m < DB_TEAMS.length; m++) {
+        if (DB_TEAMS[m].id === teamId) { team = DB_TEAMS[m]; break; }
+      }
       if (!team || !team.eras[era]) continue;
-      const existingNames = {};
-      team.eras[era].forEach(function (n) { existingNames[String(n).toLowerCase().trim()] = true; });
-      (edits[key] || []).forEach(function (p) {
+      var existingNames = {};
+      team.eras[era].forEach(function(n) { existingNames[String(n).toLowerCase().trim()] = true; });
+      (eraEdits[key] || []).forEach(function(p) {
         var name = p && p.name;
         if (!name) return;
-        var k = String(name).toLowerCase().trim();
-        if (existingNames[k]) return;
-        existingNames[k] = true;
+        var lk = String(name).toLowerCase().trim();
+        if (existingNames[lk]) return;
+        existingNames[lk] = true;
         team.eras[era].push(name);
       });
     }
-  }).catch(function (e) {
-    console.warn('[SAHA] 38-0 sunucu ekleri alınamadı:', e.message);
+    console.log('[SAHA] 38-0 sunucu verileri yuklendi: ' + DB_TEAMS.length + ' takim');
+  }).catch(function(e) {
+    console.warn('[SAHA] 38-0 sunucu verileri alinamadi:', e.message);
   });
 })();
 

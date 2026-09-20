@@ -18,6 +18,7 @@ const TeamErasStore = require('./team-eras-store');
 const UsersStore = require('./users-store');
 const FeedbackStore = require('./feedback-store');
 const TeamRenamesStore = require('./team-renames-store');
+const TeamExtrasStore = require('./team-extras-store');
 const SocialStore = require('./social-store');
 const Db = require('./db');
 
@@ -167,6 +168,7 @@ async function start() {
       FeedbackStore.init(),
       TeamErasStore.init(),
       TeamRenamesStore.init(),
+      TeamExtrasStore.init(),
       SocialStore.init(),
     ]);
     console.log('[SAHA] Tüm veriler yüklendi.');

@@ -515,7 +515,7 @@
     var result = src.map(function (t) {
       return { id: t.id, name: renames[t.id] || t.name, eras: t.eras || {} };
     });
-    var extras = getJSON('teams_era_extra') || [];
+    var extras = _t38ExtrasCache || [];
     for (var i = 0; i < extras.length; i++) {
       var t = extras[i];
       if (!t || !t.id) continue;
@@ -812,9 +812,19 @@
     renderEditPlayers();
   }
 
-  var T38_KEY = 'teams_era_extra';
-  function getT38Teams() { try { return JSON.parse(localStorage.getItem(T38_KEY) || '[]') || []; } catch (e) { return []; } }
-  function saveT38Teams(list) { localStorage.setItem(T38_KEY, JSON.stringify(list)); }
+  // 38-0 Ekstra Takimlar - artik SUNUCUDA saklanir (localStorage degil)
+  var _t38ExtrasCache = [];
+
+  function fetchT38Extras() {
+    var tk = window.getAdminToken ? window.getAdminToken() : null;
+    return fetch('/api/team-extras').then(function(r) { return r.ok ? r.json() : []; }).then(function(data) {
+      _t38ExtrasCache = data || [];
+      return _t38ExtrasCache;
+    }).catch(function() { _t38ExtrasCache = []; return []; });
+  }
+
+  function getT38Teams() { return _t38ExtrasCache || []; }
+
   function renderT38List() {
     var list = $('t38-list');
     if (!list) return;
@@ -831,22 +841,29 @@
         '<div class="m-label">' + escapeHtml(t.name) + '</div>' +
         '<div class="m-value" style="font-size:18px;">' + eraCount + ' donem | ' + totalPlayers + ' oyuncu</div>' +
         '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + Object.keys(t.eras || {}).map(escapeHtml).join(', ') + '</div>' +
-        '<button class="btn btn-ghost btn-sm" data-t38del="' + i + '" style="margin-top:8px;">Sil</button>' +
+        '<button class="btn btn-ghost btn-sm" data-t38del="' + escapeHtml(t.id) + '" style="margin-top:8px;">Sil</button>' +
         '</div>';
     }).join('');
     var dels = list.querySelectorAll('[data-t38del]');
     for (var d = 0; d < dels.length; d++) {
-      (function (idx) {
+      (function (teamId) {
         dels[d].addEventListener('click', function () {
-          var arr = getT38Teams();
-          arr.splice(idx, 1);
-          saveT38Teams(arr);
-          renderT38List();
-          renderGameLibrary();
-          if (typeof refreshT38EditTeams === 'function') refreshT38EditTeams();
-          toast('Takim silindi.', 'success');
+          var tk = window.getAdminToken ? window.getAdminToken() : null;
+          if (!tk) { toast('Oturum suresi doldu.', 'error'); return; }
+          fetch('/api/admin/team-extras/' + teamId, {
+            method: 'DELETE',
+            headers: { 'x-admin-token': tk }
+          }).then(function(res) {
+            if (!res.ok) throw new Error('Silinemedi');
+            return fetchT38Extras();
+          }).then(function() {
+            renderT38List();
+            renderGameLibrary();
+            if (typeof refreshT38EditTeams === 'function') refreshT38EditTeams();
+            toast('Takim silindi.', 'success');
+          }).catch(function(err) { toast('Hata: ' + err.message, 'error'); });
         });
-      })(parseInt(dels[d].dataset.t38del, 10));
+      })(dels[d].dataset.t38del);
     }
   }
   function addT38EraRow() {
@@ -864,6 +881,8 @@
     var addEraBtn = $('t38-add-era');
     if (!addBtn) return;
     if (addEraBtn) addEraBtn.addEventListener('click', addT38EraRow);
+    // Sayfa yuklenince sunucudan ekstra takimlari cek
+    fetchT38Extras().then(function() { renderT38List(); });
     addBtn.addEventListener('click', function () {
       var name = $('t38-name').value.trim();
       var id = $('t38-id').value.trim().toLowerCase();
@@ -879,31 +898,48 @@
         if (players.length) { eras[eraName] = players; valid++; }
       }
       if (!valid) { $('t38-status').textContent = 'Uyari: En az bir donem ve oyuncu listesi girin.'; return; }
-      var list = getT38Teams();
-      var dup = list.some(function (t) { return t.id === id; });
-      if (dup) { $('t38-status').textContent = 'Uyari: Bu ID zaten mevcut: ' + id; return; }
-      list.push({ id: id, name: name, eras: eras });
-      saveT38Teams(list);
-      renderT38List();
-      renderGameLibrary();
-      if (typeof refreshT38EditTeams === 'function') refreshT38EditTeams();
-      $('t38-name').value = ''; $('t38-id').value = '';
-      $('t38-eras-container').innerHTML = '';
-      addT38EraRow();
-      $('t38-status').textContent = 'Takim eklendi.';
-      toast('Takim kaydedildi.', 'success');
+      var tk = window.getAdminToken ? window.getAdminToken() : null;
+      if (!tk) { toast('Oturum suresi doldu.', 'error'); return; }
+      fetch('/api/admin/team-extras', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': tk },
+        body: JSON.stringify({ id: id, name: name, eras: eras })
+      }).then(function(res) {
+        if (!res.ok) return res.json().then(function(d) { throw new Error(d.error || 'Hata'); });
+        return fetchT38Extras();
+      }).then(function() {
+        renderT38List();
+        renderGameLibrary();
+        if (typeof refreshT38EditTeams === 'function') refreshT38EditTeams();
+        $('t38-name').value = ''; $('t38-id').value = '';
+        $('t38-eras-container').innerHTML = '';
+        addT38EraRow();
+        $('t38-status').textContent = 'Takim sunucuya kaydedildi.';
+        toast('Takim kaydedildi (kalici).', 'success');
+      }).catch(function(err) {
+        $('t38-status').textContent = 'Hata: ' + err.message;
+      });
     });
     if (clearBtn) {
       clearBtn.addEventListener('click', function () {
         if (!confirm('Tum ekstra 38-0 takimlari silinsin mi?')) return;
-        saveT38Teams([]);
-        renderT38List();
-        renderGameLibrary();
-        $('t38-status').textContent = 'Ekstra takimlar temizlendi.';
-        toast('Ekstra takimlar temizlendi.', 'success');
+        var tk = window.getAdminToken ? window.getAdminToken() : null;
+        if (!tk) { toast('Oturum suresi doldu.', 'error'); return; }
+        var teams = getT38Teams();
+        Promise.all(teams.map(function(t) {
+          return fetch('/api/admin/team-extras/' + t.id, {
+            method: 'DELETE', headers: { 'x-admin-token': tk }
+          });
+        })).then(function() {
+          return fetchT38Extras();
+        }).then(function() {
+          renderT38List();
+          renderGameLibrary();
+          $('t38-status').textContent = 'Ekstra takimlar temizlendi.';
+          toast('Ekstra takimlar temizlendi.', 'success');
+        });
       });
     }
-    renderT38List();
   }
 
   // ROTA
