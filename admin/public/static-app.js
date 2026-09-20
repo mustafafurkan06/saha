@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // SAHA Yonetim Paneli - Statik (Sunucusuz) v3
 // ============================================================
 (function () {
@@ -583,6 +583,19 @@
       for (var i = 0; i < _t38Teams.length; i++) if (_t38Teams[i].id === prevVal) { stillThere = true; break; }
       if (stillThere) _t38TeamSel.value = prevVal;
     }
+    if (_t38EraSel) { _t38EraSel.innerHTML = '<option value="">Donem secin...</option>'; }
+    var teraSel = document.getElementById('tera-team');
+    if (teraSel) {
+      var prevTera = teraSel.value;
+      teraSel.innerHTML = '<option value="">Takim secin...</option>' +
+        _t38Teams.map(function (t) { return '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>'; }).join('');
+      if (prevTera) {
+        var stillTera = false;
+        for (var j = 0; j < _t38Teams.length; j++) if (_t38Teams[j].id === prevTera) { stillTera = true; break; }
+        if (stillTera) teraSel.value = prevTera;
+      }
+    }
+  }
     if (_t38EraSel) { _t38EraSel.innerHTML = '<option value="">Donem secin...</option>'; }
   }
 
@@ -1602,27 +1615,24 @@
 
   // ===== 38-0 DÖNEM OYUNCULARI — SADECE TOPLU EKLEME (sunucu API üzerinden) =====
   // Düzenleme/silme/görüntüleme "Oyun Yönetimi > 38-0" sekmesinde yapılır (setupT38Edit).
+  // ===== 38-0 DÖNEM OYUNCULARI — SADECE TOPLU EKLEME (sunucu API üzerinden) =====
   function setupTeamEras() {
-    var teamSel = $('tera-team');
-    var pasteBox = $('tera-paste');
-    var addBtn = $('tera-add-btn');
-    var statusEl = $('tera-status');
-    if (!teamSel || typeof TEAMS_ERA === 'undefined') return;
+    var teamSel = document.getElementById('tera-team');
+    var pasteBox = document.getElementById('tera-paste');
+    var addBtn = document.getElementById('tera-add-btn');
+    var statusEl = document.getElementById('tera-status');
+    if (!teamSel || !addBtn) return;
 
-    teamSel.innerHTML = TEAMS_ERA.map(function (t) {
-      return '<option value="' + t.id + '">' + escapeHtml(t.name) + '</option>';
-    }).join('');
-
-    if (addBtn) addBtn.addEventListener('click', function () {
+    addBtn.addEventListener('click', function () {
       var token = window.getAdminToken ? window.getAdminToken() : null;
       if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
 
       var lines = (pasteBox.value || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-      if (!lines.length) { statusEl.textContent = '?? En az bir oyuncu satırı girin.'; return; }
+      if (!lines.length) { statusEl.textContent = '❌ En az bir oyuncu satırı girin.'; return; }
 
       var eraChecks = document.querySelectorAll('.tera-era-check:checked');
       var selectedEras = Array.prototype.map.call(eraChecks, function (c) { return c.value; });
-      if (!selectedEras.length) { statusEl.textContent = '?? En az bir dönem seçin.'; return; }
+      if (!selectedEras.length) { statusEl.textContent = '❌ En az bir dönem seçin.'; return; }
 
       var players = lines.map(function (line) {
         var parts = line.split('|').map(function (s) { return s.trim(); });
@@ -1643,11 +1653,23 @@
 
       Promise.all(requests).then(function (results) {
         var summary = results.map(function (r) { return r.era + ': ' + r.added + ' eklendi'; }).join(', ');
-        statusEl.textContent = '? ' + summary + '. Düzeltme/kontrol için "Oyun Yönetimi › 38-0" sekmesine bakabilirsiniz.';
+        statusEl.textContent = '✅ ' + summary + '. Düzeltme/kontrol için yukarıdan listeye bakabilirsiniz.';
         pasteBox.value = '';
-        toast('Oyuncular eklendi. Sitedeki oyuncu havuzuna da yansıdı.', 'success');
+        toast('Oyuncular eklendi.', 'success');
+        // Hemen yukarıdaki listeyi yenilemek için
+        if (typeof refreshT38EditTeams === 'function') refreshT38EditTeams();
+        // Eğer o takım ve o dönem seçiliyse onu da yenileyelim
+        var mainTeamSel = document.getElementById('t38-edit-team');
+        var mainEraSel = document.getElementById('t38-edit-era');
+        if (mainTeamSel && mainTeamSel.value === teamSel.value && mainEraSel && selectedEras.indexOf(mainEraSel.value) !== -1) {
+            // fetchTeamErasEdits() ardından renderEditPlayers() çağırmamız gerek
+            fetchTeamErasEdits().then(function() {
+               // renderEditPlayers fonksiyonuna erişim varsa (kapsam dışındaysa trigger edelim)
+               mainEraSel.dispatchEvent(new Event('change'));
+            });
+        }
       }).catch(function (err) {
-        statusEl.textContent = '?? Hata: ' + err.message;
+        statusEl.textContent = '❌ Hata: ' + err.message;
       });
     });
   }
