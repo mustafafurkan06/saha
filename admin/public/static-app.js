@@ -712,10 +712,10 @@
         eraSel.appendChild(opt);
       });
     }
-      var fastNameInput = t38-fast-name;
-      var fastPosSelect = t38-fast-pos;
-      var fastOvrInput = t38-fast-ovr;
-      var fastAddBtn = t38-fast-add;
+      var fastNameInput = document.getElementById('t38-fast-name');
+      var fastPosSelect = document.getElementById('t38-fast-pos');
+      var fastOvrInput = document.getElementById('t38-fast-ovr');
+      var fastAddBtn = document.getElementById('t38-fast-add');
 
       function fastAddPlayer() {
         if (!fastNameInput) return;
