@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
@@ -185,41 +185,27 @@
           </div>
           <div class="card-head" style="margin-top:12px;"><h4>📋 Kadro Listesi</h4></div>
           <div id="t38-edit-players" class="tag-list">Takım ve dönem seçin.</div>
-          <div class="json-actions" style="margin-top:10px;">
-            <button id="t38-edit-add" class="btn btn-ghost btn-sm">➕ Havuzdan Ekle</button>
-            <button id="t38-edit-manual" class="btn btn-ghost btn-sm">✍️ Elle Ekle</button>
-            <button id="t38-edit-reset" class="btn btn-danger btn-sm">↺ Sıfırla</button>
-          </div>
+            <div class="form-grid" style="align-items: end; background: var(--surface-2); padding: 12px; border-radius: 8px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px;">
+              <label style="flex: 2; min-width: 150px;">Hızlı Ekle (İsim) <input type="text" id="t38-fast-name" class="input full" placeholder="Örn: Hagi"></label>
+              <label style="flex: 1; min-width: 100px;">Mevki 
+                <select id="t38-fast-pos" class="input full">
+                  <option value="Kaleci">Kaleci</option>
+                  <option value="Defans">Defans</option>
+                  <option value="Orta Saha" selected>Orta Saha</option>
+                  <option value="Kanat">Kanat</option>
+                  <option value="Forvet">Forvet</option>
+                </select>
+              </label>
+              <label style="flex: 1; min-width: 80px;">Güç <input type="number" id="t38-fast-ovr" class="input full" placeholder="75"></label>
+              <button id="t38-fast-add" class="btn btn-primary" style="margin-bottom: 2px; padding: 0 16px;">➕ Ekle</button>
+            </div>
+            <div class="json-actions" style="margin-top:10px; justify-content: flex-end;">
+              <button id="t38-edit-reset" class="btn btn-danger btn-sm">🗑️ Dönemi Sıfırla</button>
+            </div>
           <div class="json-actions" style="margin-top:10px;">
             <button id="t38-edit-save" class="btn btn-success">💾 Kaydet</button>
             <span id="t38-edit-status" class="text-muted"></span>
           </div>
-            <div class="card-head" style="margin-top:24px;border-top:1px solid var(--border);padding-top:24px;">
-              <h3>📋 Toplu Oyuncu Ekleme (Elle)</h3>
-            </div>
-            <p class="text-muted">Oyuncuları alt alta liste şeklinde kopyalayıp yapıştırabilirsiniz.<br>
-            Format: <code>Oyuncu Adı | Mevki | Güç (OVR)</code></p>
-            <div class="form-grid">
-              <label>Takım Seç *
-                <select id="tera-team" class="input full"><option value="">Yükleniyor...</option></select>
-              </label>
-            </div>
-            <div style="margin-top:10px;">
-              <label>Hangi Dönemlere Eklensin? *</label>
-              <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;" id="tera-era-checks">
-                <label><input type="checkbox" class="tera-era-check" value="1990lar"> 1990lar</label>
-                <label><input type="checkbox" class="tera-era-check" value="2000ler"> 2000ler</label>
-                <label><input type="checkbox" class="tera-era-check" value="2010lar"> 2010lar</label>
-                <label><input type="checkbox" class="tera-era-check" value="2020ler" checked> 2020ler</label>
-              </div>
-            </div>
-            <label style="margin-top:10px;display:block;">Oyuncu Listesi *
-              <textarea id="tera-paste" class="input full" rows="8" placeholder="Osimhen | Forvet | 88&#10;Sara | Orta Saha | 83" style="font-family:monospace;"></textarea>
-            </label>
-            <div class="json-actions" style="margin-top:10px;">
-              <button id="tera-add-btn" class="btn btn-primary">➕ Toplu Ekle</button>
-              <span id="tera-status" class="text-muted"></span>
-            </div>
           <div class="card-head" style="margin-top:18px;"><h3>➕ Yeni Takım</h3></div>
           <div class="form-grid">
             <label>Takım Adı *<input type="text" id="t38-name" placeholder="örn: Galatasaray"></label>

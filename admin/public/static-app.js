@@ -712,159 +712,60 @@
         eraSel.appendChild(opt);
       });
     }
-    function promptAndAddPlayer(defaultName) {
-      var name = (defaultName || '').trim();
-      if (!name) {
-        name = prompt('Eklenecek oyuncu adi:');
-        if (!name || !name.trim()) return;
-        name = name.trim();
-      }
-      var teamId = teamSel.value, era = eraSel.value;
-      if (!teamId || !era) { if (statusEl) statusEl.textContent = 'Uyari: Once takim ve donem secin.'; return; }
-      var cur = getEffectiveSquad(teamId, era);
-      if (squadHasName(cur, name)) { if (statusEl) statusEl.textContent = 'Uyari: Bu oyuncu zaten listede.'; return; }
-      var mevkiRaw = prompt('Mevki (pozisyon): [Kaleci, Defans, Orta Saha, Kanat, Forvet]', 'Orta Saha');
-      if (mevkiRaw === null) return;
-      var mevki = mevkiRaw.trim();
-      var posMap = {
-        'kl':'Kaleci','kaleci':'Kaleci','defans':'Defans','stoper':'Defans',
-        'sol bek':'Defans','sag bek':'Defans','orta saha':'Orta Saha','orta':'Orta Saha',
-        'on libero':'Orta Saha','on numara':'Orta Saha','kanat':'Kanat','forvet':'Forvet',
-        'striker':'Forvet','gk':'Kaleci','df':'Defans','mf':'Orta Saha','fw':'Forvet','sag' : 'Sag'
-      };
-      var normalized = posMap[mevki.toLowerCase()];
-      if (normalized) mevki = normalized;
-      if (mevki !== 'Kaleci' && mevki !== 'Defans' && mevki !== 'Orta Saha' && mevki !== 'Kanat' && mevki !== 'Forvet') mevki = 'Orta Saha';
-      var ovrRaw = prompt('Reyting (guc, 0-99):', '75');
-      if (ovrRaw === null) return;
-      var ovr = parseInt(ovrRaw, 10);
-      if (isNaN(ovr)) ovr = 75;
-      ovr = Math.max(40, Math.min(99, ovr));
-      cur.push({ name: name, pos: mevki, ovr: ovr });
-      if (statusEl) statusEl.textContent = 'Kaydediliyor...';
-      saveEffectiveSquad(teamId, era, cur).then(function () {
-        renderEditPlayers();
-        if (statusEl) statusEl.textContent = '? Eklendi ve kaydedildi.';
-        toast('Oyuncu eklendi.', 'success');
-      }).catch(function (err) {
-        if (statusEl) statusEl.textContent = '?? Hata: ' + err.message;
-      });
-    }
-    function renderEditPlayers() {
-      var teamId = teamSel.value;
-      var era = eraSel.value;
-      if (!teamId || !era) { playersBox.innerHTML = '<div class="empty-msg">Takim ve donem secin.</div>'; return; }
-      var squad = getEffectiveSquad(teamId, era);
-      if (!squad.length) { playersBox.innerHTML = '<div class="empty-msg">Bu donem icin oyuncu listesi bos.</div>'; return; }
-      playersBox.innerHTML = squad.map(function (entry, i) {
-        return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-3);border:1px solid var(--border);border-radius:6px;padding:4px 8px;margin:3px;font-size:13px;">' +
-          entryRepr(entry) +
-          '<button data-t38rem="' + i + '" style="border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:14px;">x</button>' +
-          '</span>';
-      }).join('');
-      var rems = playersBox.querySelectorAll('[data-t38rem]');
-      for (var r = 0; r < rems.length; r++) {
-        (function (idx) {
-          rems[r].addEventListener('click', function () {
-            var teamId2 = teamSel.value, era2 = eraSel.value;
-            var cur = getEffectiveSquad(teamId2, era2);
-            cur.splice(idx, 1);
-            if (statusEl) statusEl.textContent = 'Kaydediliyor...';
-            saveEffectiveSquad(teamId2, era2, cur).then(function () {
-              renderEditPlayers();
-              if (statusEl) statusEl.textContent = '? Çıkarıldı ve kaydedildi.';
-            }).catch(function (err) {
-              if (statusEl) statusEl.textContent = '?? Hata: ' + err.message;
-            });
-          });
-        })(parseInt(rems[r].dataset.t38rem, 10));
-      }
-    }
-    teamSel.addEventListener('change', function () { fillEras(); renderEditPlayers(); syncRenameField(); });
-    eraSel.addEventListener('change', renderEditPlayers);
-    var nameInput = $('t38-edit-name');
-    var renameBtn = $('t38-rename-btn');
-    var renameClear = $('t38-rename-clear');
-    var renameStatus = $('t38-rename-status');
-    function syncRenameField() {
-      if (!nameInput || !teamSel.value) return;
-      var renames = _teamRenamesCache || {};
-      if (renames[teamSel.value]) { nameInput.value = renames[teamSel.value]; }
-      else {
-        var t = null;
-        for (var i = 0; i < _t38Teams.length; i++) if (_t38Teams[i].id === teamSel.value) { t = _t38Teams[i]; break; }
-        nameInput.value = t ? t.name : '';
-      }
-      updateRenameStatus();
-    }
-    function updateRenameStatus() {
-      if (!renameStatus) return;
-      var renames = _teamRenamesCache || {};
-      renameStatus.textContent = renames[teamSel.value] ? 'Bu takim icin yeniden adlandirma aktif.' : '';
-    }
-    var token = function () { return window.getAdminToken ? window.getAdminToken() : null; };
-    if (renameBtn) {
-      renameBtn.addEventListener('click', function () {
-        if (!teamSel.value) { if (renameStatus) renameStatus.textContent = 'Uyari: Once takim secin.'; return; }
-        var newName = (nameInput.value || '').trim();
-        if (!newName) { if (renameStatus) renameStatus.textContent = 'Uyari: Takim adi bos olamaz.'; return; }
-        var tk = token();
-        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
-        fetch('/api/admin/team-renames/' + teamSel.value, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'x-admin-token': tk },
-          body: JSON.stringify({ name: newName })
-        }).then(function (res) {
-          if (!res.ok) throw new Error('Kaydedilemedi');
-          if (!_teamRenamesCache) _teamRenamesCache = {};
-          _teamRenamesCache[teamSel.value] = newName;
-          var opt = teamSel.querySelector('option[value="' + teamSel.value + '"]');
-          if (opt) opt.textContent = newName;
-          updateRenameStatus();
-          if (renameStatus) renameStatus.textContent = 'Takim adi kaydedildi.';
-          toast('Takim adi yenilendi.', 'success');
-        }).catch(function (err) {
-          if (renameStatus) renameStatus.textContent = '?? Hata: ' + err.message;
-        });
-      });
-    }
-    if (renameClear) {
-      renameClear.addEventListener('click', function () {
-        if (!teamSel.value) return;
-        var tk = token();
-        if (!tk) { toast('Oturum süresi doldu.', 'error'); return; }
-        fetch('/api/admin/team-renames/' + teamSel.value, {
-          method: 'DELETE',
-          headers: { 'x-admin-token': tk }
-        }).then(function (res) {
-          if (!res.ok) throw new Error('Kaldırılamadı');
-          if (_teamRenamesCache) delete _teamRenamesCache[teamSel.value];
-          syncRenameField();
-          if (renameStatus) renameStatus.textContent = 'Yeniden adlandirma kaldirildi.';
-          toast('Yeniden adlandirma kaldirildi.', 'success');
-        }).catch(function (err) {
-          if (renameStatus) renameStatus.textContent = '?? Hata: ' + err.message;
-        });
-      });
-    }
-    if (addBtn) {
-      addBtn.addEventListener('click', function () {
+      var fastNameInput = t38-fast-name;
+      var fastPosSelect = t38-fast-pos;
+      var fastOvrInput = t38-fast-ovr;
+      var fastAddBtn = t38-fast-add;
+
+      function fastAddPlayer() {
+        if (!fastNameInput) return;
+        var name = (fastNameInput.value || '').trim();
+        if (!name) { if (statusEl) statusEl.textContent = '❌ Oyuncu adi girmediniz.'; return; }
         var teamId = teamSel.value, era = eraSel.value;
-        if (!teamId || !era) { if (statusEl) statusEl.textContent = 'Uyari: Once takim ve donem secin.'; return; }
-        var pool = (window['PLAYERS'] || []).map(function (p) { return p.name; }).filter(Boolean);
-        var teamObj = null;
-        for (var i = 0; i < _t38Teams.length; i++) if (_t38Teams[i].id === teamId) { teamObj = _t38Teams[i]; break; }
-        if (teamObj) {
-          Object.keys(teamObj.eras).forEach(function (e) {
-            teamObj.eras[e].forEach(function (n) { if (pool.indexOf(n) === -1) pool.push(n); });
-          });
-        }
-        var name = prompt('Eklenecek oyuncu adi (havuzdan veya elle yazin):\n\nOneriler: ' + pool.slice(0, 20).join(', '));
-        if (!name || !name.trim()) { if (statusEl) statusEl.textContent = 'Ekleme iptal edildi.'; return; }
-        promptAndAddPlayer(name.trim());
-      });
-    }
-    if (manualBtn) manualBtn.addEventListener('click', function () { promptAndAddPlayer(''); });
+        if (!teamId || !era) { if (statusEl) statusEl.textContent = '⚠️ Once takim ve donem secin.'; return; }
+        var cur = getEffectiveSquad(teamId, era);
+        if (squadHasName(cur, name)) { if (statusEl) statusEl.textContent = '⚠️ Bu oyuncu zaten listede.'; return; }
+        var mevki = fastPosSelect ? fastPosSelect.value : 'Orta Saha';
+        var ovrRaw = fastOvrInput ? (fastOvrInput.value || '').trim() : '';
+        var ovr = parseInt(ovrRaw, 10);
+        if (isNaN(ovr)) ovr = 75;
+        ovr = Math.max(40, Math.min(99, ovr));
+        cur.push({ name: name, pos: mevki, ovr: ovr });
+        if (statusEl) statusEl.textContent = 'Kaydediliyor...';
+        fastNameInput.disabled = true; if(fastAddBtn) fastAddBtn.disabled = true;
+        saveEffectiveSquad(teamId, era, cur).then(function () {
+          fastNameInput.disabled = false; if(fastAddBtn) fastAddBtn.disabled = false;
+          renderEditPlayers();
+          fastNameInput.value = '';
+          if(fastOvrInput) fastOvrInput.value = '';
+          fastNameInput.focus();
+          if (statusEl) statusEl.textContent = '✅ Eklendi ve kaydedildi.';
+          toast('Oyuncu eklendi.', 'success');
+        }).catch(function (err) {
+          fastNameInput.disabled = false; if(fastAddBtn) fastAddBtn.disabled = false;
+          if (statusEl) statusEl.textContent = '❌ Hata: ' + err.message;
+        });
+      }
+
+      if (fastAddBtn) {
+        fastAddBtn.addEventListener('click', fastAddPlayer);
+      }
+      if (fastNameInput) {
+        fastNameInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                fastAddPlayer();
+            }
+        });
+      }
+      if (fastOvrInput) {
+        fastOvrInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                fastAddPlayer();
+            }
+        });
+      }
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
         var teamId = teamSel.value, era = eraSel.value;
