@@ -29,6 +29,48 @@ const ROOT_DIR = path.join(__dirname, '..'); // proje kök dizini (HTML dosyalar
 app.use(cors());
 app.use(express.json());
 
+// ================= GÜVENLİK YAMASI (saha-izleme) =================
+// Render gibi proxy arkasında gerçek istemci IP'sini kullan
+app.set('trust proxy', 1);
+
+// Temel güvenlik başlıkları
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Başarısız girişleri sınırla (yalnızca 401 dönen denemeler sayılır;
+// doğru giriş yapan gerçek kullanıcılar etkilenmez).
+function failedLoginLimiter(maxFails, windowMs) {
+  const fails = new Map(); // ip -> { count, reset }
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of fails) if (v.reset < now) fails.delete(k);
+  }, 60 * 1000).unref();
+  return (req, res, next) => {
+    const key = req.ip;
+    const now = Date.now();
+    const rec = fails.get(key);
+    if (rec && rec.reset > now && rec.count >= maxFails) {
+      res.setHeader('Retry-After', Math.ceil((rec.reset - now) / 1000));
+      return res.status(429).json({ error: 'Çok fazla hatalı deneme. Lütfen daha sonra tekrar deneyin.' });
+    }
+    res.on('finish', () => {
+      if (res.statusCode === 401) {
+        const r = fails.get(key);
+        if (!r || r.reset < Date.now()) fails.set(key, { count: 1, reset: Date.now() + windowMs });
+        else r.count++;
+      }
+    });
+    next();
+  };
+}
+app.post('/api/admin/login', failedLoginLimiter(5, 15 * 60 * 1000));
+app.post('/api/login', failedLoginLimiter(15, 15 * 60 * 1000));
+// =================================================================
+
+
 // ---- API uçları ----
 app.use('/api', apiRoutes);
 
@@ -115,6 +157,26 @@ app.use('/admin', express.static(path.join(ROOT_DIR, 'admin', 'public'), {
     }
   }
 }));
+
+// GÜVENLİK YAMASI: proje kökünün tamamı yayınlanmasın.
+// Yalnızca oyunun ihtiyaç duyduğu dosyalar dışarı verilir:
+// kök dizindeki .html sayfaları ve css/, js/, data/ klasörleri.
+// backend/, .py/.md/.txt dosyaları ve diğer geliştirme dosyaları 404 döner.
+const PUBLIC_DIRS = new Set(['css', 'js', 'data']);
+app.use((req, res, next) => {
+  let p;
+  try { p = decodeURIComponent(req.path); } catch (e) { return res.status(400).json({ error: 'Geçersiz istek' }); }
+  const parts = p.split('/').filter(Boolean);
+  if (parts.length === 0) return next();
+  if (parts.some((x) => x === '..' || x.startsWith('.'))) return res.status(404).json({ error: 'Bulunamadı' });
+  if (parts.length === 1) {
+    const f = parts[0];
+    if (/\.(html?|ico|png|jpe?g|svg|webp|gif)$/i.test(f) || !f.includes('.')) return next();
+    return res.status(404).json({ error: 'Bulunamadı' });
+  }
+  if (PUBLIC_DIRS.has(parts[0])) return next();
+  return res.status(404).json({ error: 'Bulunamadı' });
+});
 
 // ---- Oyunun statik dosyaları (HTML, CSS, JS, data) ----
 // JS/CSS dosyaları için "no-cache" gönderiyoruz: tarayıcı dosyayı hâlâ
