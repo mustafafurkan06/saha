@@ -712,6 +712,101 @@
         eraSel.appendChild(opt);
       });
     }
+      function renderEditPlayers() {
+        var teamId = teamSel.value;
+        var era = eraSel.value;
+        if (!teamId || !era) { playersBox.innerHTML = '<div class="empty-msg">Takim ve donem secin.</div>'; return; }
+        var squad = getEffectiveSquad(teamId, era);
+        if (!squad.length) { playersBox.innerHTML = '<div class="empty-msg">Bu donem icin oyuncu listesi bos.</div>'; return; }
+        playersBox.innerHTML = squad.map(function (entry, i) {
+          return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-3);border:1px solid var(--border);border-radius:6px;padding:4px 8px;margin:3px;font-size:13px;">' +
+            entryRepr(entry) +
+            '<button data-t38rem="' + i + '" style="border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:14px;">x</button>' +
+            '</span>';
+        }).join('');
+        var rems = playersBox.querySelectorAll('[data-t38rem]');
+        for (var r = 0; r < rems.length; r++) {
+          (function (idx) {
+            rems[r].addEventListener('click', function () {
+              var teamId2 = teamSel.value, era2 = eraSel.value;
+              var cur = getEffectiveSquad(teamId2, era2);
+              cur.splice(idx, 1);
+              if (statusEl) statusEl.textContent = 'Kaydediliyor...';
+              saveEffectiveSquad(teamId2, era2, cur).then(function () {
+                renderEditPlayers();
+                if (statusEl) statusEl.textContent = '✅ Çıkarıldı ve kaydedildi.';
+              }).catch(function (err) {
+                if (statusEl) statusEl.textContent = '❌ Hata: ' + err.message;
+              });
+            });
+          })(parseInt(rems[r].dataset.t38rem, 10));
+        }
+      }
+      teamSel.addEventListener('change', function () { fillEras(); renderEditPlayers(); syncRenameField(); });
+      eraSel.addEventListener('change', renderEditPlayers);
+      var nameInput = $('t38-edit-name');
+      var renameBtn = $('t38-rename-btn');
+      var renameClear = $('t38-rename-clear');
+      var renameStatus = $('t38-rename-status');
+      function syncRenameField() {
+        if (!nameInput || !teamSel.value) return;
+        var renames = _teamRenamesCache || {};
+        if (renames[teamSel.value]) { nameInput.value = renames[teamSel.value]; }
+        else {
+          var t = null;
+          for (var i = 0; i < _t38Teams.length; i++) if (_t38Teams[i].id === teamSel.value) { t = _t38Teams[i]; break; }
+          nameInput.value = t ? t.name : '';
+        }
+        updateRenameStatus();
+      }
+      function updateRenameStatus() {
+        if (!renameStatus) return;
+        var renames = _teamRenamesCache || {};
+        renameStatus.textContent = renames[teamSel.value] ? 'Bu takim icin yeniden adlandirma aktif.' : '';
+      }
+      if (renameBtn) {
+        renameBtn.addEventListener('click', function () {
+          var teamId = teamSel.value;
+          if (!teamId) { if (renameStatus) renameStatus.textContent = 'Once takim secin.'; return; }
+          var newName = (nameInput.value || '').trim();
+          if (!newName) { if (renameStatus) renameStatus.textContent = 'Takim adi bos olamaz.'; return; }
+          var tk = window.getAdminToken ? window.getAdminToken() : null;
+          if (!tk) { toast('Oturum suresi doldu.', 'error'); return; }
+          fetch('/api/admin/team-renames/' + teamId, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'x-admin-token': tk },
+            body: JSON.stringify({ name: newName })
+          }).then(function (res) {
+            if (!res.ok) throw new Error('Sunucu hatasi');
+            _teamRenamesCache[teamId] = newName;
+            syncRenameField();
+            refreshT38EditTeams();
+            toast('Takim adi duzenlendi.', 'success');
+          }).catch(function (err) {
+            if (renameStatus) renameStatus.textContent = 'Hata: ' + err.message;
+          });
+        });
+      }
+      if (renameClear) {
+        renameClear.addEventListener('click', function () {
+          var teamId = teamSel.value;
+          if (!teamId) return;
+          var tk = window.getAdminToken ? window.getAdminToken() : null;
+          if (!tk) { toast('Oturum suresi doldu.', 'error'); return; }
+          fetch('/api/admin/team-renames/' + teamId, {
+            method: 'DELETE',
+            headers: { 'x-admin-token': tk }
+          }).then(function (res) {
+            if (!res.ok) throw new Error('Silinemedi');
+            delete _teamRenamesCache[teamId];
+            syncRenameField();
+            refreshT38EditTeams();
+            toast('Degisiklik sifirlandi.', 'success');
+          }).catch(function (err) {
+            if (renameStatus) renameStatus.textContent = 'Hata: ' + err.message;
+          });
+        });
+      }
       var fastNameInput = document.getElementById('t38-fast-name');
       var fastPosSelect = document.getElementById('t38-fast-pos');
       var fastOvrInput = document.getElementById('t38-fast-ovr');
