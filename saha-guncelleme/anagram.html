@@ -1,0 +1,448 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANAGRAM — Karışık Harflerden Futbolcu Bul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=14">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{ 0%,100%{ transform:translateX(-56%) rotate(-3deg);} 50%{ transform:translateX(-44%) rotate(3deg);} }
+  @media (prefers-reduced-motion: reduce){ .floodlight{ animation:none; } }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,64px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; max-width:520px; text-align:center; }
+
+  .topline{ display:flex; gap:18px; margin:14px 0 8px; z-index:1; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--grey); flex-wrap:wrap; justify-content:center; }
+  .topline b{ color:var(--chalk); }
+  .topline .highlight{ color:var(--amber); }
+
+  /* Karışık harf alanı */
+  .anagram-box{ z-index:1; width:100%; max-width:640px; margin:24px 0 8px; padding:32px 24px; background:var(--navy-2); border:1px solid var(--line); border-radius:16px; text-align:center; min-height:120px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; }
+  .anagram-letter{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:clamp(22px,5vw,34px); color:var(--amber); background:rgba(244,185,66,0.08); border:1px solid rgba(244,185,66,0.25); border-radius:8px; padding:6px 10px; min-width:34px; letter-spacing:0.02em; animation: pop .4s ease; }
+  .anagram-space{ width:14px; }
+  @keyframes pop{ from{ transform:scale(0.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+  .progress{ z-index:1; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--grey); margin-top:6px; }
+
+  .guess-wrap{ z-index:1; width:100%; max-width:480px; display:flex; gap:10px; margin-top:20px; }
+input#guessInput{ flex:1; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput:focus{ border-color:var(--pitch); }
+  input#guessInput:disabled{ opacity:0.5; }
+  input#guessInput::placeholder{ color:var(--grey); }
+  button.primary-btn{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; padding:10px 22px; border-radius:8px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; transition: transform .15s; }
+  button.primary-btn:hover{ transform:translateY(-2px); box-shadow:0 8px 20px rgba(63,163,77,0.3); }
+  button.primary-btn:disabled{ opacity:0.5; cursor:not-allowed; transform:none; }
+
+  .status{ z-index:1; margin-top:20px; text-align:center; font-family:'Oswald',sans-serif; font-size:20px; letter-spacing:0.02em; min-height:26px; }
+  .status.correct{ color:var(--pitch); }
+  .status.wrong{ color:var(--red); }
+
+  /* Toast */
+  .toast{ position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--navy-2); border:1px solid var(--line); border-radius:10px; padding:14px 24px; font-family:'Inter',sans-serif; font-size:14px; color:var(--chalk); z-index:100; opacity:0; transition: all .3s ease; box-shadow:0 12px 30px rgba(0,0,0,0.4); max-width:80vw; text-align:center; }
+  .toast.show{ transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.correct{ border-color:var(--pitch); }
+  .toast.wrong{ border-color:var(--red); }
+
+  .controls{ z-index:1; margin-top:24px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; padding:9px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  button.mode-btn:hover{ border-color:var(--pitch); color:var(--pitch); }
+  button.mode-btn:disabled{ opacity:0.35; cursor:not-allowed; }
+
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+</style>
+  <link rel="stylesheet" href="css/ads.css?v=1">
+<script src="js/game-extras.js?v=1"></script>
+</head>
+<body>
+<!-- SAHA REKLAM - SOL SIDEBAR -->
+<div class="saha-ad-container saha-ad-vertical saha-ad-left"></div>
+<!-- SAHA REKLAM - SAG SIDEBAR -->
+<div class="saha-ad-container saha-ad-vertical saha-ad-right"></div>
+
+
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Karışık Harflerden Futbolcu Bul</div>
+  <h1>ANAGRAM<span>!</span></h1>
+  <div class="sub">Harfler karıştı. Gizli futbolcuyu tahmin et. Doğru bildiğinde otomatik yeni soru gelir.</div>
+</header>
+
+<div class="topline">
+  <div>Doğru: <b id="correctCount">0</b></div>
+  <div>Yanlış: <b id="wrongCount">0</b></div>
+  <div>Kalan: <b id="remainingCount">0</b></div>
+  <div>Puan: <b class="highlight" id="pointDisplay">0</b></div>
+</div>
+
+<div class="anagram-box" id="anagramBox">
+  <div id="anagramLetters" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;"></div>
+</div>
+
+<div class="progress" id="progressText"></div>
+
+<div class="guess-wrap">
+  <input id="guessInput" type="text" placeholder="Futbolcu adını yaz..." autocomplete="off" maxlength="40">
+  <button class="primary-btn" id="guessBtn">Tahmin Et</button>
+</div>
+
+<div class="status" id="status"></div>
+
+<div class="controls">
+  <button class="mode-btn" id="newGameBtn">🔄 Oyunu Baştan Başlat</button>
+</div>
+
+
+<!-- SAHA REKLAM - FOOTER USTU (YATAY) -->
+<div class="saha-ad-container saha-ad-horizontal"></div>
+<footer>
+  <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+  </div>
+  <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>ANAGRAM</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span></div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/saha-core.js?v=14"></script>
+<script>
+SAHA.applyTheme();
+(function() {
+  'use strict';
+
+// ============================================================
+  // VERİ HAVUZU — MKE Ankaragücü + geniş yıldız listesi
+  // ============================================================
+  const PLAYER_POOL = [
+    // MKE Ankaragücü
+    { id: 1, name: 'Gelson Dala', club: 'MKE Ankaragücü' },
+    { id: 2, name: 'Olimpiu Morutan', club: 'MKE Ankaragücü' },
+    { id: 3, name: 'Emre Kılınç', club: 'MKE Ankaragücü' },
+    { id: 4, name: 'Uros Radakovic', club: 'MKE Ankaragücü' },
+    { id: 5, name: 'Federico Macheda', club: 'MKE Ankaragücü' },
+    { id: 6, name: 'Riad Bajic', club: 'MKE Ankaragücü' },
+    // Bilindik yıldızlar
+    { id: 7, name: 'Erling Haaland', club: 'Manchester City' },
+    { id: 8, name: 'Kylian Mbappe', club: 'Real Madrid' },
+    { id: 9, name: 'Lionel Messi', club: 'Inter Miami' },
+    { id: 10, name: 'Cristiano Ronaldo', club: 'Al Nassr' },
+    { id: 11, name: 'Arda Güler', club: 'Real Madrid' },
+    { id: 12, name: 'Kenan Yıldız', club: 'Juventus' },
+    { id: 13, name: 'Hakan Çalhanoğlu', club: 'Inter' },
+    { id: 14, name: 'Jude Bellingham', club: 'Real Madrid' },
+    { id: 15, name: 'Mohamed Salah', club: 'Liverpool' },
+    { id: 16, name: 'Harry Kane', club: 'Bayern Münih' },
+    { id: 17, name: 'Vinicius Junior', club: 'Real Madrid' },
+    { id: 18, name: 'Lamine Yamal', club: 'Barcelona' },
+    { id: 20, name: 'Victor Osimhen', club: 'Galatasaray' },
+    // Ek yıldızlar (tekrarı önlemek için geniş havuz)
+    { id: 21, name: 'Bukayo Saka', club: 'Arsenal' },
+    { id: 22, name: 'Cole Palmer', club: 'Chelsea' },
+    { id: 23, name: 'Rodri', club: 'Manchester City' },
+    { id: 24, name: 'Kevin De Bruyne', club: 'Manchester City' },
+    { id: 25, name: 'Robert Lewandowski', club: 'Barcelona' },
+    { id: 26, name: 'Pedri', club: 'Barcelona' },
+    { id: 27, name: 'Jamal Musiala', club: 'Bayern Münih' },
+    { id: 28, name: 'Florian Wirtz', club: 'Bayer Leverkusen' },
+    { id: 29, name: 'Phil Foden', club: 'Manchester City' },
+    { id: 30, name: 'Federico Valverde', club: 'Real Madrid' },
+    { id: 31, name: 'Declan Rice', club: 'Arsenal' },
+    { id: 32, name: 'Lautaro Martinez', club: 'Inter' },
+    { id: 33, name: 'Rafael Leao', club: 'AC Milan' },
+    { id: 34, name: 'Antoine Griezmann', club: 'Atletico Madrid' },
+    { id: 35, name: 'Khvicha Kvaratskhelia', club: 'PSG' },
+    { id: 36, name: 'Ousmane Dembele', club: 'PSG' },
+    { id: 37, name: 'Bruno Fernandes', club: 'Manchester United' },
+    { id: 38, name: 'Marcus Rashford', club: 'Manchester United' },
+    { id: 39, name: 'Son Heung-min', club: 'Tottenham' },
+    { id: 40, name: 'Neymar', club: 'Santos' },
+    { id: 41, name: 'Dusan Vlahovic', club: 'Juventus' },
+    { id: 42, name: 'Victor Gyokeres', club: 'Sporting CP' },
+    { id: 43, name: 'Alexander Isak', club: 'Newcastle' },
+    { id: 44, name: 'Martin Odegaard', club: 'Arsenal' },
+    { id: 45, name: 'Trent Alexander-Arnold', club: 'Real Madrid' },
+    { id: 46, name: 'Barış Alper Yılmaz', club: 'Galatasaray' },
+    { id: 47, name: 'İrfan Can Kahveci', club: 'Fenerbahçe' },
+    { id: 48, name: 'Ferdi Kadıoğlu', club: 'Brighton' },
+    { id: 49, name: 'Orkun Kökçü', club: 'Brighton' },
+    { id: 50, name: 'Ciro Immobile', club: 'Beşiktaş' },
+    { id: 51, name: 'Edin Dzeko', club: 'Fenerbahçe' },
+    { id: 52, name: 'Dusan Tadic', club: 'Fenerbahçe' },
+].filter((p, i, arr) => arr.findIndex(x => x.name.toLowerCase() === p.name.toLowerCase()) === i); // tekrarları kaldır
+
+  // ============================================================
+  // EKSTRA OYUNCULARI YÜKLE (admin static panel -> localStorage 'anagram_extra')
+  // ============================================================
+  // Admin panel "ANAGRAM" bölümünden eklenen oyuncular { id, name, club }
+  // PLAYER_POOL dizisine eklenir. localStorage erişilemezse sessizce yok sayılır.
+  (function () {
+    try {
+      const extra = JSON.parse(localStorage.getItem('anagram_extra') || '[]') || [];
+      let maxId = PLAYER_POOL.reduce((m, p) => Math.max(m, p.id || 0), 0);
+      for (const e of extra) {
+        if (!e || !e.name) continue;
+        const dup = PLAYER_POOL.some(p => p.name.toLowerCase() === e.name.toLowerCase());
+        if (dup) continue;
+        PLAYER_POOL.push({
+          id: e.id || ++maxId,
+          name: e.name,
+          club: e.club || ''
+        });
+      }
+      if (extra.length) console.log('[SAHA ANAGRAM] ' + extra.length + ' ekstra oyuncu havuzuna eklendi.');
+    } catch (e) { /* localStorage erişilemezse yok say */ }
+  })();
+
+  // ============================================================
+  // OYUN DURUMU (State Management)
+  // ============================================================
+  const SCORE_KEY = 'saha_anagram_score';
+  let currentPlayer = null;
+  let askedPlayers = [];      // Sorulan oyuncuların id'leri (tekrar önleme)
+  let correctCount = 0;
+  let wrongCount = 0;
+  let points = 0;
+  let gameFinished = false;
+
+  // ==== Kalıcı skor (localStorage) ====
+  function loadScore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SCORE_KEY) || 'null');
+      if (saved) {
+        correctCount = saved.correct || 0;
+        wrongCount = saved.wrong || 0;
+        points = saved.points || 0;
+      }
+    } catch (e) { /* yok say */ }
+  }
+  function saveScore() {
+    try {
+      localStorage.setItem(SCORE_KEY, JSON.stringify({
+        correct: correctCount,
+        wrong: wrongCount,
+        points: points
+      }));
+    } catch (e) { /* yok say */ }
+  }
+
+  const $ = id => document.getElementById(id);
+
+  // ============================================================
+  // KARIŞTIRMA ALGORİTMASI (Fisher-Yates Shuffle — Gelişmiş)
+  // ============================================================
+  // Tüm harfler (boşluklar dahil) BİR ARADA karıştırılır ki
+  // kelime uzunlukları ipucu vermesin. Orijinal dizilim asla
+  // korunmaz; 8+ harfli isimlerde en az 4 harf yer değiştirmiş
+  // olması garantilenir (çok zor tahmin için).
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  // İki dizinin kaç konumda farklı olduğunu sayar
+  function countDifferences(a, b) {
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) diff++;
+    }
+    return diff;
+  }
+
+  function scrambleName(name) {
+    const original = name.toLowerCase().split('');
+    // Boşlukların da yerini değiştirmek için boşlukları koru ama
+    // harflerle birlikte global karıştır. Boşluğu ilk/orta/son fark
+    // etmeksizin karıştır — kelime sınırları ipucu olmasın.
+    let chars = original.slice();
+    let shuffled = shuffleArray(chars.slice());
+
+    // Minimum fark gereksinimi: 4+ harfli isimlerde en az 4 fark,
+    // daha kısa isimlerde en az 1 fark. Orijinal dizilim asla kabul edilmez.
+    const minDiff = name.replace(/ /g, '').length >= 8 ? 4 : 1;
+    let guard = 0;
+    while (countDifferences(original, shuffled) < minDiff && guard < 100) {
+      shuffled = shuffleArray(chars.slice());
+      guard++;
+    }
+    return shuffled.join('');
+  }
+
+  // ============================================================
+  // SORU SEÇİMİ (Tekrarı Önleme)
+  // ============================================================
+  function pickNextPlayer() {
+    // Henüz sorulmamış oyuncuları filtrele
+    const available = PLAYER_POOL.filter(p => !askedPlayers.includes(p.id));
+    if (available.length === 0) {
+      return null; // Havuz tükendi
+    }
+    const idx = Math.floor(Math.random() * available.length);
+    return available[idx];
+  }
+
+  // ============================================================
+  // UI GÜNCELLEME
+  // ============================================================
+  function updateStats() {
+    $('correctCount').textContent = correctCount;
+    $('wrongCount').textContent = wrongCount;
+    $('remainingCount').textContent = Math.max(0, PLAYER_POOL.length - askedPlayers.length);
+    $('pointDisplay').textContent = points;
+    saveScore();
+  }
+
+  function renderAnagram(player) {
+    const scrambled = scrambleName(player.name);
+    const box = $('anagramLetters');
+    box.innerHTML = '';
+
+    // Karışık harfleri tek tek karakter kutusu olarak göster
+    for (const ch of scrambled) {
+      if (ch === ' ') {
+        const space = document.createElement('div');
+        space.className = 'anagram-space';
+        box.appendChild(space);
+      } else {
+        const letter = document.createElement('div');
+        letter.className = 'anagram-letter';
+        letter.textContent = ch;
+        box.appendChild(letter);
+      }
+    }
+    $('progressText').textContent = `İsimde ${player.name.split(' ').length} kelime, ${player.name.replace(/ /g,'').length} harf var.`;
+  }
+
+  function showToast(message, type) {
+    const toast = $('toast');
+    toast.textContent = message;
+    toast.className = 'toast show ' + type;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { toast.className = 'toast'; }, 2200);
+  }
+
+  function setStatus(text, cls) {
+    const status = $('status');
+    status.textContent = text;
+    status.className = 'status' + (cls ? ' ' + cls : '');
+  }
+
+  // ============================================================
+  // ANA OYUN AKIŞI
+  // ============================================================
+  function startNewQuestion() {
+    if (gameFinished) return;
+
+    const next = pickNextPlayer();
+    if (!next) {
+      // Tükenme durumu
+      finishGame();
+      return;
+    }
+
+    currentPlayer = next;
+    askedPlayers.push(next.id);
+    renderAnagram(next);
+    $('guessInput').value = '';
+    $('guessInput').disabled = false;
+    $('guessBtn').disabled = false;
+    $('guessInput').focus();
+    setStatus('', '');
+    updateStats();
+  }
+
+  function handleGuess() {
+    if (gameFinished || !currentPlayer) return;
+
+    const guess = $('guessInput').value.trim().toLowerCase()
+      .replaceAll('ı','i').replaceAll('İ','i').replaceAll('ş','s')
+      .replaceAll('ğ','g').replaceAll('ü','u').replaceAll('ö','o')
+      .replaceAll('ç','c').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+    if (!guess) return;
+
+    const target = currentPlayer.name.toLowerCase()
+      .replaceAll('ı','i').replaceAll('İ','i').replaceAll('ş','s')
+      .replaceAll('ğ','g').replaceAll('ü','u').replaceAll('ö','o')
+      .replaceAll('ç','c').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+    if (guess === target) {
+      // DOĞRU — puan ekle, otomatik yeni soruya geç
+      correctCount++;
+      points += 10;
+      updateStats();
+      showToast('✅ Doğru! ' + currentPlayer.name + ' (+10 puan)', 'correct');
+      setStatus('Doğru!', 'correct');
+
+      // Kısa gecikme ile yeni soruya geç
+      $('guessInput').disabled = true;
+      $('guessBtn').disabled = true;
+      setTimeout(startNewQuestion, 1200);
+    } else {
+      // YANLIŞ
+      wrongCount++;
+      updateStats();
+      showToast('❌ Yanlış, tekrar dene!', 'wrong');
+      setStatus('Yanlış, tekrar dene.', 'wrong');
+      $('guessInput').value = '';
+      $('guessInput').focus();
+    }
+  }
+
+  function finishGame() {
+    gameFinished = true;
+    $('guessInput').disabled = true;
+    $('guessBtn').disabled = true;
+    $('anagramLetters').innerHTML = '<div style="font-size:20px;color:var(--pitch);">🏆</div>';
+    setStatus('Tüm futbolcuları bildin! Belli başta tahmin ettin.', 'correct');
+    showToast('🎉 Tüm futbolcuları bildin! ' + correctCount + ' doğru, ' + points + ' puan!', 'correct');
+  }
+
+  function resetGame() {
+    currentPlayer = null;
+    askedPlayers = [];
+    correctCount = 0;
+    wrongCount = 0;
+    points = 0;
+    gameFinished = false;
+    try { localStorage.removeItem(SCORE_KEY); } catch (e) {}
+    updateStats();
+    startNewQuestion();
+  }
+
+  // ============================================================
+  // OLAY DİNLİYİCİLERİ
+  // ============================================================
+  $('guessBtn').addEventListener('click', handleGuess);
+  $('guessInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleGuess();
+  });
+  $('newGameBtn').addEventListener('click', () => {
+    if (confirm('Mevcut oyunu sıfırlayıp baştan başlatmak istediğinize emin misiniz?')) {
+      resetGame();
+    }
+  });
+
+  // ============================================================
+  // BAŞLAT
+  // ============================================================
+  loadScore();
+  updateStats();
+  startNewQuestion();
+})();
+</script>
+</body>
+</html>

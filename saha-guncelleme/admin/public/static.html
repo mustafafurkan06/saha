@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAHA Yönetim Paneli — Statik Sürüm</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== GİRİŞ EKRANI ===== -->
+<div id="admin-login-screen" class="admin-login-screen">
+  <form id="admin-login-form" class="admin-login-box">
+    <div class="admin-login-logo">⚽</div>
+    <h2>SAHA Yönetim Paneli</h2>
+    <p class="text-muted">Devam etmek için şifreyi girin</p>
+    <input type="password" id="admin-login-password" placeholder="Şifre" autocomplete="current-password" required />
+    <button type="submit" class="btn btn-success" style="width:100%;margin-top:10px;">Giriş Yap</button>
+    <div id="admin-login-error" class="admin-login-error hidden"></div>
+  </form>
+</div>
+
+<div class="layout" id="admin-layout" style="display:none;">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-logo">⚽</span>
+      <span class="brand-text-block">
+        <span class="brand-text">SAHA</span>
+        <span class="brand-sub">Yönetim Paneli</span>
+      </span>
+    </div>
+    <nav class="sidebar-nav">
+      
+      
+      <div class="nav-group-label">Veritabanı</div>
+      <button class="nav-item active" data-page="players"><span class="nav-ico">📋</span><span>Oyuncular</span></button>
+      <button class="nav-item" data-page="agent"><span class="nav-ico">🤖</span><span>Akıllı Ajan</span></button>
+      <button class="nav-item" data-page="backup"><span class="nav-ico">💾</span><span>Yedekleme</span></button>
+<div class="nav-group-label">Oyunlar</div>
+      <button class="nav-item" data-page="about"><span class="nav-ico">🎮</span><span>Oyun Yönetimi</span></button>
+      
+      <div class="nav-group-label">Geribildirim</div>
+      <button class="nav-item" data-page="feedback"><span class="nav-ico">📬</span><span>Geri Bildirimler</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="admin-chip">
+        <span class="admin-avatar">L</span>
+        <span class="admin-meta">
+          <span class="admin-user">Yerel Veri</span>
+          <span class="admin-role">Statik Mod</span>
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== ANA İÇERİK ===== -->
+  <main class="main">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ============ GENEL BAKIŞ ============ -->
+    
+
+    <!-- ============ OYUNCULAR ============ -->
+    <section class="page active" id="page-players">
+      <div class="page-head">
+        <div>
+          <h1>Oyuncular</h1>
+          <span class="page-sub">Oyuncu havuzunu yönetin</span>
+        </div>
+        <div class="head-actions">
+          <button id="add-player-btn" class="btn btn-primary">+ Yeni Oyuncu</button>
+          <button id="ai-btn" class="btn btn-ghost">🤖 AI Asistan</button>
+          <button id="export-btn" class="btn btn-ghost">📤 Dışa Aktar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filters">
+          <input type="text" id="search-input" placeholder="İsim / uyruk ara..." class="input">
+          <select id="kulup-filter" class="input"><option value="">Tüm Takımlar</option></select>
+          <select id="mevki-filter" class="input">
+            <option value="">Tüm Mevkiler</option>
+            <option>Kaleci</option><option>Defans</option>
+            <option>Orta Saha</option><option>Forvet</option><option>Kanat</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th><th>İsim</th><th>Takım</th><th>Lig</th><th>Mevki</th>
+                <th>Yaş</th><th>No</th><th>Güç</th><th>Değer</th><th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="players-body"></tbody>
+          </table>
+          <div id="table-empty" class="empty-msg hidden">Veri bulunamadı.</div>
+        </div>
+
+        <div class="pagination">
+          <span id="page-info">Sayfa 1/1</span>
+          <div class="page-btns">
+            <button id="prev-btn" class="btn btn-ghost btn-sm">‹ Önceki</button>
+            <button id="next-btn" class="btn btn-ghost btn-sm">Sonraki ›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ YEDEKLEME ============ -->
+    <section class="page" id="page-backup">
+      <div class="page-head">
+        <div>
+          <h1>Yedekleme</h1>
+          <span class="page-sub">Veri yönetimi</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3>💾 JSON Yedeği</h3></div>
+          <p class="text-muted">Mevcut oyuncu verisini JSON olarak indirir.</p>
+          <button id="backup-download" class="btn btn-success">⬇ İndir</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>📥 JSON İçe Aktar</h3></div>
+          <p class="text-muted">Bir JSON dosyasından oyuncu listesi yükler.</p>
+          <button id="import-btn" class="btn btn-primary">📥 İçe Aktar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🏆 Liderlik Tablosunu Sıfırla</h3></div>
+        <p class="text-muted">Kullanıcı adı gönderilmeden kaydedilmiş eski/bozuk puan kayıtlarını ("Kullanıcı 123" görünenler) temizler. Tüm puanlar ve rozetler silinir, kullanıcı hesapları kalır.</p>
+        <button id="leaderboard-reset-btn" class="btn btn-danger">🗑 Liderlik Tablosunu Sıfırla</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>🔄 Tüm Oyun Verilerini Sıfırla</h3></div>
+        <p class="text-muted">Oyuncuları ve tüm oyunlara (38-0, KAYIP 11, ROTA, ORTAK FC, DRAFT, KARİYER YOLU, IZGARA 9, ANAGRAM) eklenen ekstra verileri sıfırlar.</p>
+        <button id="reset-page-btn" class="btn btn-danger">↺ Tüm Veriyi Sıfırla</button>
+      </div>
+    </section>
+
+    <!-- ============ OYUN YÖNETİMİ ============ -->
+    <section class="page" id="page-about">
+      <div class="page-head">
+        <div>
+          <h1>Oyun Yönetimi</h1>
+          <span class="page-sub">Tüm oyun içeriklerini düzenleyin</span>
+        </div>
+      </div>
+
+      <!-- Oyun sekmeleri -->
+      <div class="game-tabs">
+        <button class="game-tab active" data-game="t38">🏟️ 38-0</button>
+        <button class="game-tab" data-game="k11">📜 KAYIP 11</button>
+        <button class="game-tab" data-game="rota">🗺️ ROTA</button>
+        <button class="game-tab" data-game="common">🤝 ORTAK FC</button>
+        <button class="game-tab" data-game="draft">⭐ DRAFT</button>
+        <button class="game-tab" data-game="kariyer">🛤️ KARİYER YOLU</button>
+        <button class="game-tab" data-game="izgara">🧩 IZGARA 9</button>
+        <button class="game-tab" data-game="anagram">🔤 ANAGRAM</button>
+      </div>
+
+      <!-- ===== 38-0 ===== -->
+      <div class="game-panel active" id="game-t38">
+        <div class="card">
+          <div class="card-head"><h3>🏟️ 38-0 — Takım & Dönem Yönetimi</h3></div>
+          <p class="text-muted">Takım ve dönem kadrolarını düzenleyin. Değişiklikler <code>38-0.html</code> oyununa yansır.</p>
+          <div class="form-grid">
+            <label>Takım Seç *
+              <select id="t38-edit-team" class="input full"><option value="">Yükleniyor...</option></select>
+            </label>
+            <label>Dönem Seç *
+              <select id="t38-edit-era" class="input full"><option value="">Önce takım seçin</option></select>
+            </label>
+          </div>
+          <div class="form-grid" style="margin-top:10px;">
+            <label>Takım Adı<input type="text" id="t38-edit-name" class="input full" placeholder="Yeni takım adı..."></label>
+            <div style="display:flex;align-items:flex-end;gap:8px;">
+              <button id="t38-rename-btn" class="btn btn-ghost btn-sm" style="flex:1;">✏️ Kaydet</button>
+              <button id="t38-rename-clear" class="btn btn-ghost btn-sm">↺</button>
+            </div>
+          </div>
+          <div class="card-head" style="margin-top:12px;"><h4>📋 Kadro Listesi</h4></div>
+          <div id="t38-edit-players" class="tag-list">Takım ve dönem seçin.</div>
+            <div class="form-grid" style="align-items: end; background: var(--surface-2); padding: 12px; border-radius: 8px; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px;">
+              <label style="flex: 2; min-width: 150px;">Hızlı Ekle (İsim) <input type="text" id="t38-fast-name" class="input full" placeholder="Örn: Hagi"></label>
+              <label style="flex: 1; min-width: 100px;">Mevki 
+                <select id="t38-fast-pos" class="input full">
+                  <option value="Kaleci">Kaleci</option>
+                  <option value="Defans">Defans</option>
+                  <option value="Orta Saha" selected>Orta Saha</option>
+                  <option value="Kanat">Kanat</option>
+                  <option value="Forvet">Forvet</option>
+                </select>
+              </label>
+              <label style="flex: 1; min-width: 80px;">Güç <input type="number" id="t38-fast-ovr" class="input full" placeholder="75"></label>
+              <button id="t38-fast-add" class="btn btn-primary" style="margin-bottom: 2px; padding: 0 16px;">➕ Ekle</button>
+            </div>
+            <div class="json-actions" style="margin-top:10px; justify-content: flex-end;">
+              <button id="t38-edit-reset" class="btn btn-danger btn-sm">🗑️ Dönemi Sıfırla</button>
+            </div>
+          <div class="json-actions" style="margin-top:10px;">
+            <button id="t38-edit-save" class="btn btn-success">💾 Kaydet</button>
+            <span id="t38-edit-status" class="text-muted"></span>
+          </div>
+          <div class="card-head" style="margin-top:18px;"><h3>➕ Yeni Takım</h3></div>
+          <div class="form-grid">
+            <label>Takım Adı *<input type="text" id="t38-name" placeholder="örn: Galatasaray"></label>
+            <label>Takım ID *<input type="text" id="t38-id" placeholder="örn: gs"></label>
+          </div>
+          <div id="t38-eras-container">
+            <div class="form-grid t38-era-row">
+              <label>Dönem<input type="text" class="t38-era-name" placeholder="2020ler"></label>
+              <label>Oyuncular<input type="text" class="t38-era-players" placeholder="Victor Osimhen, ..."></label>
+            </div>
+          </div>
+          <div class="json-actions">
+            <button id="t38-add-era" class="btn btn-ghost btn-sm">➕ Dönem Ekle</button>
+          </div>
+          <div class="json-actions" style="margin-top:12px;">
+            <button id="t38-save" class="btn btn-primary">💾 Takımı Kaydet</button>
+            <button id="t38-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+          <div id="t38-status" class="text-muted pad"></div>
+          <div id="t38-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ===== KAYIP 11 ===== -->
+      <div class="game-panel" id="game-k11">
+        <div class="card">
+          <div class="card-head"><h3>📜 KAYIP 11 — Maç Yönetimi</h3></div>
+          <p class="text-muted">Buradan eklediğiniz maçlar <code>localStorage</code>'da saklanır ve <code>kayip11.html</code> oyununda mevcut maçların ardına eklenir.</p>
+          <div class="form-grid">
+            <label>Maç ID (benzersiz)<input type="text" id="k11-id" placeholder="örn: bar2009"></label>
+            <label>Maç Başlığı *<input type="text" id="k11-title" placeholder="örn: Roma Finali"></label>
+            <label>Takım Adı *<input type="text" id="k11-team" placeholder="örn: Barcelona"></label>
+            <label>Maç Skoru *<input type="text" id="k11-score" placeholder="2-0"></label>
+            <label>Etiketler<input type="text" id="k11-tags" placeholder="2009, Final"></label>
+          </div>
+          <label>Oyuncular JSON (11 kişi)</label>
+          <textarea id="k11-players" rows="6" class="input full"></textarea>
+          <div class="json-actions">
+            <button id="k11-add" class="btn btn-primary">➕ Maçı Kaydet</button>
+            <button id="k11-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+          <div id="k11-status" class="text-muted pad"></div>
+          <div class="card-head" style="margin-top:14px;"><h4>📋 Maç Listesi</h4></div>
+          <div id="k11-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ===== ROTA ===== -->
+      <div class="game-panel" id="game-rota">
+        <div class="card">
+          <div class="card-head"><h3>🗺️ ROTA — Kariyer Rotası Yönetimi</h3></div>
+          <p class="text-muted">Eklediğiniz rotalar <code>rota.html</code> oyununun havuzuna eklenir.</p>
+          <div class="form-grid">
+            <label>Oyuncu Adı *<input type="text" id="rota-name" placeholder="örn: Arda Güler"></label>
+            <label>Zorluk *
+              <select id="rota-zorluk">
+                <option value="1">1 (Kolay)</option>
+                <option value="2">2 (Orta)</option>
+                <option value="3">3 (Zor)</option>
+              </select>
+            </label>
+          </div>
+          <label>Kariyer Rotası (virgülle) *<input type="text" id="rota-route" class="full" placeholder="örn: Türkiye, İspanya, Almanya"></label>
+          <div class="json-actions">
+            <button id="rota-add" class="btn btn-primary">➕ Kaydet</button>
+            <button id="rota-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+          <div id="rota-status" class="text-muted pad"></div>
+          <div class="card-head" style="margin-top:14px;"><h4>📋 Rota Listesi</h4></div>
+          <div id="rota-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ===== ORTAK FC ===== -->
+      <div class="game-panel" id="game-common">
+        <div class="card">
+          <div class="card-head"><h3>🤝 ORTAK FC — Ortak Oyuncu Yönetimi</h3></div>
+          <p class="text-muted">İki takımda da oynamış oyuncuları yönetin. <code>ortak-futbolcu.html</code> oyununa yansır.</p>
+          <div class="form-grid">
+            <label>Oyuncu Adı *<input type="text" id="common-name" placeholder="örn: Arda Güler"></label>
+            <label>Takım 1 *<input type="text" id="common-team1" placeholder="örn: Galatasaray"></label>
+            <label>Takım 2 *<input type="text" id="common-team2" placeholder="örn: Real Madrid"></label>
+            <label>Zorluk *
+              <select id="common-zorluk">
+                <option value="1">1 (Çok Kolay)</option>
+                <option value="2">2 (Kolay)</option>
+                <option value="3">3 (Orta)</option>
+                <option value="4">4 (Zor)</option>
+                <option value="5">5 (Çok Zor)</option>
+              </select>
+            </label>
+          </div>
+          <label>İpucu<input type="text" id="common-ipucu" class="full" placeholder="örn: Türk orta saha."></label>
+          <div class="json-actions">
+            <button id="common-add" class="btn btn-primary">➕ Kaydet</button>
+            <button id="common-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+          <div id="common-status" class="text-muted pad"></div>
+          <div class="card-head" style="margin-top:14px;"><h4>📋 Oyuncu Listesi</h4></div>
+          <div id="common-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ===== DRAFT ===== -->
+      <div class="game-panel" id="game-draft">
+        <div class="card">
+          <div class="card-head"><h3>⭐ DRAFT — Oyuncu Yönetimi</h3></div>
+          <p class="text-muted">Eklediğiniz oyuncular <code>draft.html</code> oyununun havuzuna eklenir. Güç, bedele göre otomatik hesaplanır.</p>
+          <div class="form-grid">
+            <label>Oyuncu Adı *<input type="text" id="draft-name" placeholder="örn: Arda Güler"></label>
+            <label>Piyasa Değeri (M€) *<input type="number" id="draft-fee" placeholder="örn: 45"></label>
+          </div>
+          <div class="json-actions">
+            <button id="draft-add" class="btn btn-primary">➕ Kaydet</button>
+            <button id="draft-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+          <div id="draft-status" class="text-muted pad"></div>
+          <div class="card-head" style="margin-top:14px;"><h4>📋 Oyuncu Listesi</h4></div>
+          <div id="draft-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ===== KARİYER YOLU ===== -->
+      <div class="game-panel" id="game-kariyer">
+        <div class="card">
+          <div class="card-head"><h3>🛤️ KARİYER YOLU — Kulüp Geçmişi Yönetimi</h3></div>
+          <p class="text-muted">Eklediğiniz kariyerler <code>kariyer-yolu.html</code> oyununun havuzuna eklenir.</p>
+          <div class="form-grid">
+            <label>Oyuncu Adı *<input type="text" id="kariyer-name" placeholder="örn: Arda Güler"></label>
+            <label>&nbsp;</label>
+          </div>
+          <label>Kulüp Geçmişi (virgülle: "Kulüp Yıllar") *<input type="text" id="kariyer-clubs" class="full" placeholder="örn: Fenerbahçe 2019-2023, Real Madrid 2023-"></label>
+          <div class="json-actions">
+            <button id="kariyer-add" class="btn btn-primary">➕ Kaydet</button>
+            <button id="kariyer-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+          <div id="kariyer-status" class="text-muted pad"></div>
+          <div class="card-head" style="margin-top:14px;"><h4>📋 Kariyer Listesi</h4></div>
+          <div id="kariyer-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ===== IZGARA 9 ===== -->
+      <div class="game-panel" id="game-izgara">
+        <div class="card">
+          <div class="card-head"><h3>🧩 IZGARA 9 — Oyuncu Yönetimi</h3></div>
+          <p class="text-muted">Eklediğiniz oyuncular <code>izgara9.html</code> oyunundaki veritabanına eklenir.</p>
+          <div class="form-grid">
+            <label>Oyuncu Adı *<input type="text" id="izgara-name" placeholder="örn: Arda Güler"></label>
+            <label>&nbsp;</label>
+          </div>
+          <label>Özellikler (virgülle) *<input type="text" id="izgara-traits" class="full" placeholder="örn: Fenerbahçe, Real Madrid, Türkiye"></label>
+          <div class="json-actions">
+            <button id="izgara-add" class="btn btn-primary">➕ Kaydet</button>
+            <button id="izgara-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+          <div id="izgara-status" class="text-muted pad"></div>
+          <div class="card-head" style="margin-top:14px;"><h4>📋 Oyuncu Listesi</h4></div>
+          <div id="izgara-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ===== ANAGRAM ===== -->
+      <div class="game-panel" id="game-anagram">
+        <div class="card">
+          <div class="card-head"><h3>🔤 ANAGRAM — Oyuncu Yönetimi</h3></div>
+          <p class="text-muted">Eklediğiniz oyuncular <code>anagram.html</code> oyunundaki harf havuzuna eklenir.</p>
+          <div class="form-grid">
+            <label>Oyuncu Adı *<input type="text" id="anagram-name" placeholder="örn: Arda Güler"></label>
+            <label>Kulüp<input type="text" id="anagram-club" placeholder="örn: Real Madrid"></label>
+          </div>
+          <div class="json-actions">
+            <button id="anagram-add" class="btn btn-primary">➕ Kaydet</button>
+            <button id="anagram-clear" class="btn btn-danger">🗑 Temizle</button>
+          </div>
+<div id="anagram-status" class="text-muted pad"></div>
+          <div class="card-head" style="margin-top:14px;"><h4>📋 Oyuncu Listesi</h4></div>
+          <div id="anagram-list" class="empty-cards">Yükleniyor...</div>
+        </div>
+      </div>
+    </section>
+
+        <!-- ============ AKILLI AJAN (VER� G�R���) ============ -->
+    <section class="page" id="page-agent">
+      <div class="page-head">
+        <div>
+          <h1>🤖 Akıllı Ajan (Veri Aktarımı)</h1>
+          <span class="page-sub">Yeni nesil API bağlantısı ile oyuncuları direkt sisteminize çekin.</span>
+        </div>
+      </div>
+      
+      <div class="agent-tabs" style="display:flex; gap:10px; margin-bottom:20px;">
+        <button class="btn btn-outline active" onclick="switchAgentTab('guncel')">1. Güncel Kadro</button>
+        <button class="btn btn-outline" onclick="switchAgentTab('efsane')">2. 38-0 Efsaneleri</button>
+        <button class="btn btn-outline" onclick="switchAgentTab('ortak')">3. Ortak FC (Kariyer)</button>
+      </div>
+
+      <!-- Güncel Kadro SEKME -->
+      <div id="agent-tab-guncel" class="agent-tab-content card">
+        <h3 style="margin-top:0; color:var(--green);">Kadro Çekici (API ile Otomatik)</h3>
+        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Herhangi bir takımı arayıp seçin. Sistem kadroyu dünyadan otomatik çeksin.</p>
+        
+        <!-- ARAMA KUTUSU -->
+        <div style="display:flex; gap:10px; margin-bottom:15px; align-items:center;">
+          <input type="text" id="agent-team-search" placeholder="Takım ara... (örn: Samsunspor, Barcelona, Eyüpspor)" class="form-control" style="flex:1;" onkeyup="if(event.key==='Enter') searchTeamApi()">
+          <button class="btn btn-success" onclick="searchTeamApi()" style="white-space:nowrap;">Ara</button>
+        </div>
+
+        <!-- ARAMA SONUÇLARI -->
+        <div id="agent-search-results" style="margin-bottom:15px;"></div>
+
+        <!-- ÖNİZLEME (API'den çekilenler buraya gelir) -->
+        <div id="agent-guncel-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
+
+        <!-- EKLENEN OYUNCULAR TABLOSU -->
+        <div style="margin-top:25px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;">
+          <h4 style="color:var(--amber); margin-bottom:10px;">Son Eklenen Oyuncular</h4>
+          <div id="agent-added-log" style="max-height:300px; overflow-y:auto; font-size:13px; color:#ccc;">
+            <em>Henüz oyuncu eklenmedi. Yukarıdaki arama ile başlayabilirsiniz.</em>
+          </div>
+        </div>
+      </div>
+                    <!-- EFSANE KADRO SEKME (YAPAY ZEKA) -->
+        <div id="agent-tab-efsane" class="agent-tab-content card" style="display:none;">
+          <h3 style="margin-top:0; color:var(--amber);">✨ Efsane Kadro Üretici (Yapay Zeka Destekli)</h3>
+          <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Gemini Yapay Zeka modelini kullanarak istediğiniz dönemin efsane kadrosunu (yaş, güç ve mevki tahminleriyle) otomatik üretin.</p>
+          
+          <div style="margin-bottom:15px; padding:10px; background:rgba(255,255,255,0.05); border-radius:8px; border:1px solid var(--border-strong);">
+            <label style="font-size:12px; color:var(--chalk);">Gemini API Key (Bir kere girmeniz yeterli):</label>
+            <input type="password" id="gemini-api-key" placeholder="AI Studio'dan aldığınız API Key..." class="form-control" style="width:100%; margin-top:5px; margin-bottom:5px;">
+            <small style="color:var(--green);"><a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--green);">Buradan ücretsiz alabilirsiniz</a></small>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <input type="text" id="ai-squad-prompt" placeholder="Örn: 2000'li Yıllar Galatasaray, 1990'lar Brezilya..." class="form-control" style="flex:1;">
+            <select id="agent-efsane-era" class="form-control" style="width:110px;">
+              <option value="1990lar">1990'lar</option>
+              <option value="2000ler">2000'ler</option>
+              <option value="2010lar">2010'lar</option>
+              <option value="2020ler">2020'ler</option>
+            </select>
+            <button class="btn btn-primary" onclick="generateAiSquad()">✨ Kadro Üret</button>
+          </div>
+          
+          <div id="ai-squad-loading" style="display:none; color:var(--amber); margin-bottom:10px; font-weight:bold;">Yapay zeka kadroyu oluşturuyor, lütfen bekleyin (10-15 saniye sürebilir)...</div>
+          
+          <div id="agent-efsane-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
+        </div>
+
+        <!-- ORTAK FC SEKME -->
+      <div id="agent-tab-ortak" class="agent-tab-content card" style="display:none;">
+        <h3 style="margin-top:0; color:var(--amber);">Kariyer �ekici (Ortak FC)</h3>
+        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt oyuncu profilindeki "Transfer Ge�mi�i" tablosunu kopyalay�n. Oynad��� T�rk tak�mlar�n� bulup otomatik e�le�tirir.</p>
+        <input type="text" id="agent-ortak-oyuncu" placeholder="Oyuncu Ad� (�rn: Caner Erkin)" class="form-control" style="margin-bottom:10px; max-width:300px;">
+        <textarea id="agent-ortak-text" class="form-control" rows="8" placeholder="23/24  1 Eyl 2023  Galatasaray  Paris SG  10.00m �..."></textarea>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+           <button class="btn btn-success" onclick="parseAgentOrtak()">��z�mle & Ekle</button>
+        </div>
+        <div id="agent-ortak-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
+      </div>
+    </section>
+
+      
+
+    <!-- ============ GERİ BİLDİRİMLER ============ -->
+    <section class="page" id="page-feedback">
+      <div class="page-head">
+        <div>
+          <h1>📬 Geri Bildirimler</h1>
+          <span class="page-sub">Kullanıcılardan gelen hata bildirimleri ve oyun önerileri</span>
+        </div>
+        <div class="head-actions">
+          <button id="fb-refresh" class="btn btn-ghost">↻ Yenile</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Gelen Mesajlar</h3></div>
+        <div id="feedback-list" class="empty-cards">Yükleniyor...</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===== OYUNCU MODAL ===== -->
+<div id="player-modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title">Yeni Oyuncu</h3>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <form id="player-form">
+      <div class="form-grid">
+        <label>İsim *<input type="text" id="f-name" required></label>
+        <label>Uyruk<input type="text" id="f-uyruk"></label>
+        <label>Lig<input type="text" id="f-lig"></label>
+        <label>Takım<input type="text" id="f-kulup"></label>
+        <label>Mevki
+          <select id="f-mevki">
+            <option>Kaleci</option><option>Defans</option>
+            <option>Orta Saha</option><option>Forvet</option><option>Kanat</option>
+          </select>
+        </label>
+        <label>Yaş<input type="number" id="f-yas" min="15" max="60" value="25"></label>
+        <label>Forma No<input type="number" id="f-no" min="0" max="99" value="0"></label>
+        <label>Ayak<select id="f-ayak"><option>Sağ</option><option>Sol</option></select></label>
+        <label>Güç *<input type="number" id="f-guc" min="0" max="99" value="70" required></label>
+        <label>Değer (M€)<input type="number" id="f-deger" min="0" value="1"></label>
+        <label>Zorluk
+          <select id="f-zorluk">
+            <option value="1">1 (Kolay)</option>
+            <option value="2">2 (Orta)</option>
+            <option value="3">3 (Zor)</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn btn-ghost">İptal</button>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== AI ASİSTAN MODAL ===== -->
+<div id="ai-modal" class="modal hidden">
+  <div class="modal-box modal-wide">
+    <div class="modal-head">
+      <h3>🤖 AI Asistan</h3>
+      <button class="modal-close" id="ai-modal-close">✕</button>
+    </div>
+    <p class="text-muted">Oyuncu düzenleme komutlarını yazın. <b>Desteklenen alanlar:</b> takım, mevki, güç, yaş, değer, forma no, uyruk, lig, ayak, zorluk.</p>
+
+    <div class="ai-help" style="background:var(--surface-3, rgba(255,255,255,0.04));border:1px solid var(--border, rgba(255,255,255,0.1));border-radius:8px;padding:12px;margin-bottom:12px;font-size:12.5px;line-height:1.7;">
+      <b style="color:var(--amber)">📝 Komut Örnekleri:</b><br>
+      • <code>Arda Güler - Fenerbahçe</code> <span style="opacity:.7">(takım değiştir)</span><br>
+      • <code>Kenan Yıldız - mevki: Kanat, güç: 88</code> <span style="opacity:.7">(çoklu alan)</span><br>
+      • <code>Barış Alper - yaş: 24, değer: 30, no: 7</code><br>
+      • <code>Hakan Çalhanoğlu - uyruk: Türkiye, ayak: Sol</code><br>
+      • <code>Arda Güler'ün takımını Real Madrid yap ve gücünü 90 yap</code> <span style="opacity:.7">(doğal dil)</span><br>
+      • <code>Erling Haaland - zorluk: 1</code><br>
+      <span style="opacity:.8">Aynı anda birden fazla satır / <code>;</code> ile ayrılmış komut girebilirsiniz.</span>
+    </div>
+
+    <textarea id="ai-command" rows="4" class="input full" placeholder="Örn: Arda Güler - mevki: Kanat, güç: 85&#10;Kenan Yıldız - Fenerbahçe"></textarea>
+
+    <div class="form-grid" style="margin-top:10px;">
+      <label>Alan Görünümü
+        <select id="ai-filter-field" class="input full">
+          <option value="">Hepsi</option>
+          <option value="takim">Takım</option>
+          <option value="mevki">Mevki</option>
+          <option value="guc">Güç</option>
+          <option value="deger">Değer</option>
+          <option value="yas">Yaş</option>
+          <option value="no">Forma No</option>
+          <option value="uyruk">Uyruk</option>
+          <option value="lig">Lig</option>
+          <option value="ayak">Ayak</option>
+          <option value="zorluk">Zorluk</option>
+        </select>
+      </label>
+      <label>&nbsp;</label>
+    </div>
+
+    <div class="json-actions">
+      <button id="ai-apply" class="btn btn-success">⚡ Algıla & Uygula</button>
+      <button id="ai-clear" class="btn btn-ghost">🗑 Temizle</button>
+    </div>
+    <div id="ai-status" class="text-muted pad"></div>
+    <div class="card-head" style="margin-top:10px;"><h4>🔍 Bulunan & Uygulanan Değişiklikler</h4></div>
+    <div id="ai-pairs" class="text-muted" style="max-height:220px;overflow-y:auto;">Henüz komut girilmedi.</div>
+  </div>
+</div>
+
+<!-- js/players.js ve data/teams.js'den gerçek oyuncu / takım verisi
+     ?v= parametresi tarayıcı önbelleğini kırar; en güncel statik JS yüklenir -->
+<script src="auth.js"></script>
+<script src="../../js/players.js?v=4"></script>
+<script src="../../data/teams.js?v=3"></script>
+<script src="../../data/kayip11-matches.js?v=3"></script>
+<script src="../../data/rota-players.js?v=3"></script>
+<script src="../../data/common-players.js?v=3"></script>
+<script src="static-app.js?v=11"></script>
+<script src="extras-sync.js?v=1"></script>
+</body>
+</html>
+

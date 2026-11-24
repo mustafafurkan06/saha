@@ -1,0 +1,347 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAYIP 11 — Efsane Maçların Kadrosunu Bul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=14">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{ 0%,100%{ transform:translateX(-56%) rotate(-3deg);} 50%{ transform:translateX(-44%) rotate(3deg);} }
+  @media (prefers-reduced-motion: reduce){ .floodlight{ animation:none; } }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; max-width:480px; text-align:center; }
+  .match-grid{ width:100%; max-width:900px; z-index:1; margin-top:28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .match-card{ background:var(--navy-2); border:1px solid var(--line); border-radius:10px; padding:18px 20px; cursor:pointer; text-align:left; transition: transform .15s, border-color .15s; }
+  .match-card:not(.locked):hover{ border-color:var(--pitch); transform:translateY(-2px); }
+  .match-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .match-card .mc-eyebrow{ font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.1em; color:var(--amber); text-transform:uppercase; margin-bottom:6px; }
+  .match-card h3{ font-family:'Oswald',sans-serif; font-size:19px; margin:0 0 4px; font-weight:600; }
+  .match-card .mc-score{ color:var(--grey); font-size:13px; margin-bottom:8px; }
+  .match-card .mc-tags{ display:flex; gap:6px; }
+  .tag{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.05em; background:rgba(63,163,77,0.15); color:var(--pitch); border:1px solid rgba(63,163,77,0.4); padding:3px 8px; border-radius:12px; text-transform:uppercase; }
+  
+  .congrats-banner { grid-column: 1 / -1; text-align: center; padding: 24px; background: rgba(63,163,77,0.1); border: 1px solid var(--pitch); border-radius: 12px; animation: pop 0.5s ease; }
+  .congrats-banner h2 { color: var(--pitch); font-family: 'Oswald', sans-serif; font-size: 32px; margin: 0 0 8px; }
+  .congrats-banner p { color: var(--chalk); font-size: 15px; margin-bottom: 16px; }
+
+  #gameScreen{ display:none; width:100%; max-width:640px; z-index:1; flex-direction:column; align-items:center; }
+  .game-header{ text-align:center; margin-top:10px; }
+  .game-header .gh-title{ font-family:'Oswald',sans-serif; font-size:22px; font-weight:600; }
+  .game-header .gh-score{ color:var(--grey); font-size:13px; margin-top:2px; }
+  .statline{ display:flex; gap:18px; margin:14px 0; z-index:1; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--grey); }
+  .statline b{ color:var(--chalk); }
+  .pitch-wrap{ width:100%; max-width:420px; aspect-ratio: 420 / 620; background: repeating-linear-gradient( to bottom, #245c33 0px, #245c33 60px, #1f5230 60px, #1f5230 120px ); border:2px solid rgba(245,245,240,0.25); border-radius:8px; position:relative; overflow:hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+  .pitch-wrap svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .slot{ position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:3px; width:64px; }
+  .slot .jersey{ width:36px; height:36px; border-radius:50%; background:rgba(11,30,45,0.75); border:2px dashed rgba(245,245,240,0.4); display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); transition: all .3s; }
+  .slot.filled .jersey{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:2px solid var(--pitch); color:#08160b; font-weight:700; font-size:13px; animation: pop .35s ease; }
+  @keyframes pop{ 0%{ transform:scale(0.5); opacity:0; } 70%{ transform:scale(1.1); } 100%{ transform:scale(1); opacity:1; } }
+  .slot .plabel{ font-family:'Inter',sans-serif; font-size:10px; text-align:center; color:var(--chalk); line-height:1.15; text-shadow:0 1px 3px rgba(0,0,0,0.8); max-width:70px; }
+  .slot .plabel.pos-only{ color:var(--grey); font-family:'JetBrains Mono',monospace; letter-spacing:0.05em; font-size:9.5px; }
+  .search-wrap{ position:relative; width:100%; max-width:420px; z-index:5; margin-top:20px; }
+  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput:focus{ border-color:var(--pitch); }
+  input#guessInput:disabled{ opacity:0.5; }
+  input#guessInput::placeholder{ color:var(--grey); }
+  .suggestions{ position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; overflow:hidden; max-height:220px; overflow-y:auto; display:none; box-shadow:0 12px 30px rgba(0,0,0,0.4); }
+  .suggestions div{ padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid var(--line); }
+  .suggestions div:last-child{ border-bottom:none; }
+  .suggestions div:hover, .suggestions div.active{ background:rgba(63,163,77,0.15); }
+  .shake{ animation: shake .35s; }
+  @keyframes shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+  .status{ z-index:1; margin-top:18px; text-align:center; font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:0.02em; min-height:26px; }
+  .status.win{ color:var(--pitch); }
+  .controls{ z-index:1; margin-top:16px; display:flex; gap:10px; }
+  button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; padding:9px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  button.mode-btn:hover{ border-color:var(--pitch); color:var(--pitch); }
+  button.mode-btn.danger:hover{ border-color:var(--red); color:#f0a08f; }
+  button.primary-btn { background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; padding:10px 20px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: transform .15s; }
+  button.primary-btn:hover { transform:translateY(-2px); }
+
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+  @media (max-width:480px){ .slot{ width:52px; } .slot .jersey{ width:30px; height:30px; font-size:10px; } .slot .plabel{ font-size:9px; max-width:56px; } }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+</style>
+  <link rel="stylesheet" href="css/ads.css?v=1">
+<script src="js/game-extras.js?v=1"></script>
+</head>
+<body>
+<!-- SAHA REKLAM - SOL SIDEBAR -->
+<div class="saha-ad-container saha-ad-vertical saha-ad-left"></div>
+<!-- SAHA REKLAM - SAG SIDEBAR -->
+<div class="saha-ad-container saha-ad-vertical saha-ad-right"></div>
+
+
+<div class="floodlight"></div>
+
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Efsane Maçlar</div>
+  <h1>KAYIP <span>11</span></h1>
+  <div class="sub">Tarihe geçen bir maçı seç, o günkü ilk 11'i hafızandan çıkar. (Önceki maçı geçerek yenilerini aç)</div>
+</header>
+
+<div class="match-grid" id="matchGrid"></div>
+
+<div id="gameScreen">
+  <div class="game-header">
+    <div class="gh-title" id="ghTitle"></div>
+    <div class="gh-score" id="ghScore"></div>
+  </div>
+  <div class="statline">
+    <div>Bulunan: <b id="foundCount">0</b>/11</div>
+    <div>Yanlış: <b id="wrongCount">0</b></div>
+  </div>
+  <div class="pitch-wrap" id="pitchWrap">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <rect x="1" y="1" width="98" height="98" fill="none" stroke="rgba(245,245,240,0.35)" stroke-width="0.4"/>
+      <line x1="1" y1="50" x2="99" y2="50" stroke="rgba(245,245,240,0.35)" stroke-width="0.4"/>
+      <circle cx="50" cy="50" r="9" fill="none" stroke="rgba(245,245,240,0.35)" stroke-width="0.4"/>
+      <circle cx="50" cy="50" r="0.6" fill="rgba(245,245,240,0.35)"/>
+      <rect x="20" y="1" width="60" height="16" fill="none" stroke="rgba(245,245,240,0.35)" stroke-width="0.4"/>
+      <rect x="20" y="83" width="60" height="16" fill="none" stroke="rgba(245,245,240,0.35)" stroke-width="0.4"/>
+      <rect x="36" y="1" width="28" height="6" fill="none" stroke="rgba(245,245,240,0.35)" stroke-width="0.4"/>
+      <rect x="36" y="93" width="28" height="6" fill="none" stroke="rgba(245,245,240,0.35)" stroke-width="0.4"/>
+    </svg>
+    <div id="slotsLayer"></div>
+  </div>
+  <div class="search-wrap">
+    <input id="guessInput" type="text" placeholder="Bir oyuncu adı yaz..." autocomplete="off">
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="controls">
+    <button class="mode-btn" id="backBtn">← Maç Seç</button>
+    <button class="mode-btn danger" id="giveUpBtn">Pes Et</button>
+  </div>
+</div>
+
+
+<!-- SAHA REKLAM - FOOTER USTU (YATAY) -->
+<div class="saha-ad-container saha-ad-horizontal"></div>
+<footer>Kadrolar ve dizilişler yaklaşıktır · Tarihi maç arşivlerinden derlenmiştir · <span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(0,255,135,.12);color:#00ff87;padding:2px 8px;border-radius:20px;border:1px solid rgba(0,255,135,.25);margin-left:6px;">V2.1</span></footer>
+
+<script src="data/kayip11-matches.js"></script>
+<script>
+// Temel maçlar data/kayip11-matches.js'den gelir (window.MATCHES / MATCHES).
+// Statik/sunucu panelinde eklenen maçlar localStorage'da tutulur.
+// NOT: MATCHES burada TEKRAR tanımlanmaz (data dosyası zaten tanımlar);
+// ekstra maçlar mevcut diziye eklenir. Bozuk JSON otomatik temizlenir.
+if (typeof window.MATCHES === 'undefined') {
+  console.warn('[KAYIP11] data/kayip11-matches.js bulunamadı; boş havuz ile devam ediliyor.');
+  window.MATCHES = [];
+}
+var EXTRA_MATCHES = [];
+try {
+  EXTRA_MATCHES = JSON.parse(localStorage.getItem('kayip11_extra') || '[]') || [];
+} catch (e) {
+  console.warn('[KAYIP11] kayip11_extra bozuk JSON, sıfırlanıyor.');
+  try { localStorage.removeItem('kayip11_extra'); } catch (e2) {}
+}
+if (EXTRA_MATCHES.length) {
+  window.MATCHES.push.apply(window.MATCHES, EXTRA_MATCHES);
+}
+// MATCHES artık veri dosyasındaki global dizidir (ekstralar dahil).
+
+let currentMatch = null;
+let foundIds = new Set();
+let wrongCount = 0;
+let unlockedMatch = parseInt(localStorage.getItem('kayip11_unlocked')) || 0;
+
+function norm(s){
+  return s.toLowerCase()
+    .replaceAll('ı','i').replaceAll('İ','i').replaceAll('ş','s').replaceAll('ğ','g')
+    .replaceAll('ü','u').replaceAll('ö','o').replaceAll('ç','c')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .trim();
+}
+
+function resetProgress() {
+    if(confirm("Tüm bölümleri sıfırlayıp baştan başlamak istediğine emin misin?")) {
+        localStorage.removeItem('kayip11_unlocked');
+        unlockedMatch = 0;
+        buildMatchGrid();
+    }
+}
+
+function buildMatchGrid(){
+  const grid = document.getElementById('matchGrid');
+  grid.innerHTML = '';
+
+  // Uzman Modu: tüm maçlar tamamlandıysa tüm kartlar açık
+  const expertMode = unlockedMatch >= MATCHES.length;
+
+  if (expertMode) {
+       grid.innerHTML = `<div class="congrats-banner">
+         <h2>TEBRİKLER! 🎉</h2>
+         <p>Uzman Modu aktif — artık tüm efsane maçları serbestçe tekrar oynayabilirsin. Yeni maçlar geldikçe buradan da oynayabilirsin.</p>
+         <button class="primary-btn" onclick="resetProgress()">İlerlemeyi Sıfırla ve Baştan Başla</button>
+       </div>`;
+  }
+
+  MATCHES.forEach((m, i) => {
+    const isLocked = !expertMode && i > unlockedMatch;
+    const card = document.createElement('div');
+    card.className = 'match-card' + (isLocked ? ' locked' : '');
+    card.innerHTML = `
+      <div class="mc-eyebrow">${isLocked ? '🔒 KİLİTLİ BÖLÜM' : m.team}</div>
+      <h3>${m.title}</h3>
+      <div class="mc-score">${isLocked ? 'Önceki maçı geçerek kilidi açın' : m.score}</div>
+      <div class="mc-tags">${m.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    `;
+    if(!isLocked){
+      card.addEventListener('click', () => startMatch(m.id));
+    }
+    grid.appendChild(card);
+  });
+}
+
+function startMatch(id){
+  currentMatch = MATCHES.find(m => m.id === id);
+  foundIds = new Set();
+  wrongCount = 0;
+  document.getElementById('matchGrid').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'flex';
+  document.getElementById('ghTitle').textContent = currentMatch.title;
+  document.getElementById('ghScore').textContent = currentMatch.score;
+  document.getElementById('foundCount').textContent = '0';
+  document.getElementById('wrongCount').textContent = '0';
+  document.getElementById('status').textContent = '';
+  document.getElementById('status').className = 'status';
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').disabled = false;
+  renderSlots();
+  hideSuggestions();
+}
+
+function renderSlots(){
+  const layer = document.getElementById('slotsLayer');
+  layer.innerHTML = '';
+  currentMatch.players.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'slot'; div.style.left = p.x + '%'; div.style.top = p.y + '%'; div.id = 'slot-' + i;
+    div.innerHTML = `<div class="jersey">?</div><div class="plabel pos-only">${p.pos}</div>`;
+    layer.appendChild(div);
+  });
+}
+
+function fillSlot(idx){
+  const p = currentMatch.players[idx];
+  const div = document.getElementById('slot-' + idx);
+  div.classList.add('filled');
+  div.innerHTML = `<div class="jersey">${p.no}</div><div class="plabel">${p.name}</div>`;
+}
+
+function submitGuess(raw){
+  if(!currentMatch) return;
+  const q = norm(raw);
+  if(!q || q.length < 3) return;
+
+  const idx = currentMatch.players.findIndex((p, i) => {
+    if(foundIds.has(i)) return false;
+    const full = norm(p.name);
+    const surname = norm(p.name.split(' ').slice(-1)[0]);
+    return full === q || surname === q;
+  });
+
+  if(idx === -1){
+    wrongCount++;
+    document.getElementById('wrongCount').textContent = wrongCount;
+    const wrap = document.getElementById('pitchWrap');
+    wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+  } else {
+    foundIds.add(idx); fillSlot(idx);
+    document.getElementById('foundCount').textContent = foundIds.size;
+    if(foundIds.size === currentMatch.players.length){ finishGame(true); }
+  }
+  document.getElementById('guessInput').value = ''; hideSuggestions();
+}
+
+function finishGame(won){
+  document.getElementById('guessInput').disabled = true;
+  const status = document.getElementById('status');
+  if(won){
+    const earnedPoints = Math.max(10, 100 - wrongCount * 10);
+    status.textContent = `Kadroyu tamamladın! ${wrongCount} yanlış tahminle. +${earnedPoints} puan`;
+    status.className = 'status win';
+    
+    SAHA.submitScore('kayip11', earnedPoints, JSON.stringify({ wrongCount, matchId: currentMatch.id }));
+    
+    const matchIndex = MATCHES.findIndex(m => m.id === currentMatch.id);
+    if(matchIndex === unlockedMatch && unlockedMatch < MATCHES.length){
+      unlockedMatch++;
+      localStorage.setItem('kayip11_unlocked', unlockedMatch);
+      setTimeout(() => {
+        if(unlockedMatch >= MATCHES.length) {
+            alert('Tebrikler! Oyundaki tüm maçları tamamladın.');
+        } else {
+            alert('Tebrikler! Sonraki maçın kilidi açıldı.');
+        }
+        document.getElementById('gameScreen').style.display = 'none';
+        document.getElementById('matchGrid').style.display = 'grid';
+        buildMatchGrid();
+        currentMatch = null;
+      }, 1500);
+    }
+  } else {
+    currentMatch.players.forEach((p,i) => { if(!foundIds.has(i)) fillSlot(i); });
+    status.textContent = `İlk 11 açıklandı.`;
+    status.className = 'status';
+  }
+}
+
+const input = document.getElementById('guessInput');
+const suggBox = document.getElementById('suggestions');
+let activeIdx = -1;
+
+function showSuggestions(list){
+  if(list.length === 0){ hideSuggestions(); return; }
+  suggBox.innerHTML = '';
+  list.slice(0,7).forEach(p => {
+    const d = document.createElement('div'); d.textContent = p.name;
+    d.addEventListener('click', () => submitGuess(p.name));
+    suggBox.appendChild(d);
+  });
+  suggBox.style.display = 'block'; activeIdx = -1;
+}
+function hideSuggestions(){ suggBox.style.display = 'none'; suggBox.innerHTML = ''; activeIdx = -1; }
+
+input.addEventListener('input', () => {
+  const q = norm(input.value);
+  if(q.length < 2){ hideSuggestions(); return; }
+  const available = currentMatch.players.filter((p,i) => !foundIds.has(i));
+  const matches = available.filter(p => {
+    const words = norm(p.name).split(' ');
+    return words.some(w => w.startsWith(q));
+  });
+  showSuggestions(matches);
+});
+
+input.addEventListener('keydown', (e) => {
+  const items = suggBox.querySelectorAll('div');
+  if(e.key === 'ArrowDown'){ e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); items.forEach((it,i)=>it.classList.toggle('active', i===activeIdx)); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); items.forEach((it,i)=>it.classList.toggle('active', i===activeIdx)); }
+  else if(e.key === 'Enter'){ e.preventDefault(); if(activeIdx >= 0 && items[activeIdx]) items[activeIdx].click(); else submitGuess(input.value); }
+  else if(e.key === 'Escape'){ hideSuggestions(); }
+});
+
+document.addEventListener('click', (e) => { if(!e.target.closest('.search-wrap')) hideSuggestions(); });
+document.getElementById('backBtn').addEventListener('click', () => { document.getElementById('gameScreen').style.display = 'none'; document.getElementById('matchGrid').style.display = 'grid'; buildMatchGrid(); currentMatch = null; });
+document.getElementById('giveUpBtn').addEventListener('click', () => { if(!currentMatch) return; finishGame(false); });
+
+buildMatchGrid();
+</script>
+<script src="js/saha-core.js?v=14"></script>
+<script>SAHA.applyTheme();</script>
+</body>
+</html>

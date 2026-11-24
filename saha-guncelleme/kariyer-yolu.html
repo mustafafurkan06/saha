@@ -1,0 +1,400 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARİYER YOLU — Kulüp Geçmişinden Futbolcuyu Bul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=14">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(36px,8.5vw,58px); letter-spacing:0.02em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; max-width:460px; text-align:center; }
+  .statline{ display:flex; gap:18px; margin:18px 0 8px; z-index:1; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--grey); }
+  .statline b{ color:var(--chalk); }
+  .timeline{ width:100%; max-width:440px; z-index:1; margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+  .stop{ display:flex; align-items:center; gap:12px; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:12px 16px; opacity:0.3; transform:translateX(-8px); transition: all .35s ease; }
+  .stop.revealed{ opacity:1; transform:translateX(0); border-color:rgba(63,163,77,0.3); }
+  .stop .dot{ width:10px; height:10px; border-radius:50%; flex-shrink:0; background:var(--grey); border:2px solid var(--grey); }
+  .stop.revealed .dot{ background:var(--pitch); border-color:var(--pitch); box-shadow:0 0 8px rgba(63,163,77,0.6); }
+  .stop .stop-club{ font-family:'Oswald',sans-serif; font-size:15.5px; font-weight:600; }
+  .stop .stop-years{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); margin-left:auto; }
+  .stop.hidden-stop .stop-club{ color:var(--grey); font-style:normal; }
+  .search-wrap{ position:relative; width:100%; max-width:420px; z-index:5; margin-top:20px; }
+  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput:focus{ border-color:var(--pitch); }
+  input#guessInput:disabled{ opacity:0.5; }
+  .suggestions{ position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; overflow:hidden; max-height:220px; overflow-y:auto; display:none; box-shadow:0 12px 30px rgba(0,0,0,0.4); }
+  .suggestions div{ padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid var(--line); }
+  .suggestions div:hover, .suggestions div.active{ background:rgba(63,163,77,0.15); }
+  .shake{ animation: shake .35s; }
+  @keyframes shake{ 0%,100%{ transform:translateX(0);} 25%{ transform:translateX(-6px);} 75%{ transform:translateX(6px);} }
+  .status{ z-index:1; margin-top:16px; text-align:center; font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:0.02em; min-height:26px; }
+  .status.win{ color:var(--pitch); }
+  .controls{ z-index:1; margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; padding:9px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
+  button.mode-btn:hover:not(:disabled){ border-color:var(--pitch); color:var(--pitch); }
+  button.mode-btn.danger:hover:not(:disabled){ border-color:var(--red); color:#f0a08f; }
+  button.mode-btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+</style>
+  <link rel="stylesheet" href="css/ads.css?v=1">
+<script src="js/game-extras.js?v=1"></script>
+</head>
+<body>
+<!-- SAHA REKLAM - SOL SIDEBAR -->
+<div class="saha-ad-container saha-ad-vertical saha-ad-left"></div>
+<!-- SAHA REKLAM - SAG SIDEBAR -->
+<div class="saha-ad-container saha-ad-vertical saha-ad-right"></div>
+
+
+<div class="floodlight"></div>
+<header>
+  <a class="home-link" href="index.html">← SAHA</a>
+  <div class="eyebrow">Kulüp Geçmişi Bulmacası</div>
+  <h1>KARİYER <span>YOLU</span></h1>
+  <div class="sub">Bir futbolcunun kulüp geçmişi sırayla açılıyor. Ne kadar erken bilirsen o kadar iyi.</div>
+</header>
+<div class="statline">
+  <div>İpucu: <b id="clueCount">1</b>/<b id="maxClues">-</b></div>
+  <div>Yanlış: <b id="wrongCount">0</b></div>
+</div>
+<div class="timeline" id="timeline"></div>
+<div class="search-wrap">
+  <input id="guessInput" type="text" placeholder="Bir futbolcu adı yaz..." autocomplete="off">
+  <div class="suggestions" id="suggestions"></div>
+</div>
+<div class="status" id="status"></div>
+<div class="controls">
+  <button class="mode-btn" id="hintBtn">Sıradaki İpucu</button>
+  <button class="mode-btn danger" id="giveUpBtn">Pes Et</button>
+  <button class="mode-btn" id="newBtn">Yeni Oyuncu (Antrenman)</button>
+</div>
+
+<!-- SAHA REKLAM - FOOTER USTU (YATAY) -->
+<div class="saha-ad-container saha-ad-horizontal"></div>
+<footer>Kulüp geçmişleri ve yıllar yaklaşıktır · Kariyer arşivlerinden derlenmiştir · <span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(0,255,135,.12);color:#00ff87;padding:2px 8px;border-radius:20px;border:1px solid rgba(0,255,135,.25);margin-left:6px;">V2.1</span></footer>
+
+<script src="js/saha-core.js?v=14"></script>
+<script>
+SAHA.applyTheme();
+const CAREERS = [
+  {name:'Cristiano Ronaldo', clubs:[{club:'Sporting CP', years:'2002–2003'},{club:'Manchester United', years:'2003–2009'},{club:'Real Madrid', years:'2009–2018'},{club:'Juventus', years:'2018–2021'},{club:'Manchester United', years:'2021–2022'},{club:'Al-Nassr', years:'2023–'},]},
+  {name:'Lionel Messi', clubs:[{club:'Barcelona', years:'2004–2021'},{club:'Paris Saint-Germain', years:'2021–2023'},{club:'Inter Miami', years:'2023–'},]},
+  {name:'Zlatan Ibrahimović', clubs:[{club:'Malmö FF', years:'1999–2001'},{club:'Ajax', years:'2001–2004'},{club:'Juventus', years:'2004–2006'},{club:'Inter', years:'2006–2009'},{club:'Barcelona', years:'2009–2010'},{club:'AC Milan', years:'2010–2012'},{club:'Paris Saint-Germain', years:'2012–2016'},{club:'Manchester United', years:'2016–2018'},{club:'LA Galaxy', years:'2018–2019'},{club:'AC Milan', years:'2020–2023'},]},
+  {name:'Robert Lewandowski', clubs:[{club:'Znicz Pruszków', years:'2006–2008'},{club:'Lech Poznań', years:'2008–2010'},{club:'Borussia Dortmund', years:'2010–2014'},{club:'Bayern Münih', years:'2014–2022'},{club:'Barcelona', years:'2022–'},]},
+  {name:'Neymar Jr', clubs:[{club:'Santos', years:'2009–2013'},{club:'Barcelona', years:'2013–2017'},{club:'Paris Saint-Germain', years:'2017–2023'},{club:'Al-Hilal', years:'2023–2025'},{club:'Santos', years:'2025–'},]},
+  {name:'Luka Modrić', clubs:[{club:'Dinamo Zagreb', years:'2003–2008'},{club:'Tottenham Hotspur', years:'2008–2012'},{club:'Real Madrid', years:'2012–'},]},
+  {name:'Kevin De Bruyne', clubs:[{club:'Genk', years:'2008–2012'},{club:'Chelsea', years:'2012–2014'},{club:'Wolfsburg', years:'2014–2015'},{club:'Manchester City', years:'2015–2025'},{club:'Napoli', years:'2025–'},]},
+  {name:'Antoine Griezmann', clubs:[{club:'Real Sociedad', years:'2009–2014'},{club:'Atletico Madrid', years:'2014–2019'},{club:'Barcelona', years:'2019–2021'},{club:'Atletico Madrid', years:'2021–'},]},
+  {name:'Karim Benzema', clubs:[{club:'Lyon', years:'2004–2009'},{club:'Real Madrid', years:'2009–2023'},{club:'Al-Ittihad', years:'2023–'},]},
+  {name:'Sergio Ramos', clubs:[{club:'Sevilla', years:'2004–2005'},{club:'Real Madrid', years:'2005–2021'},{club:'Paris Saint-Germain', years:'2021–2023'},{club:'Sevilla', years:'2023–2024'},{club:'Monterrey', years:'2024–'},]},
+  {name:'Gareth Bale', clubs:[{club:'Southampton', years:'2006–2007'},{club:'Tottenham Hotspur', years:'2007–2013'},{club:'Real Madrid', years:'2013–2022'},{club:'LAFC', years:'2022–2023'},]},
+  {name:'Thierry Henry', clubs:[{club:'Monaco', years:'1994–1999'},{club:'Juventus', years:'1999'},{club:'Arsenal', years:'1999–2007'},{club:'Barcelona', years:'2007–2010'},{club:'New York Red Bulls', years:'2010–2014'},]},
+  {name:'Ronaldinho', clubs:[{club:'Grêmio', years:'1998–2001'},{club:'Paris Saint-Germain', years:'2001–2003'},{club:'Barcelona', years:'2003–2008'},{club:'AC Milan', years:'2008–2011'},{club:'Flamengo', years:'2011–2012'},{club:'Atlético Mineiro', years:'2012–2014'},]},
+  {name:'David Beckham', clubs:[{club:'Manchester United', years:'1992–2003'},{club:'Real Madrid', years:'2003–2007'},{club:'LA Galaxy', years:'2007–2012'},{club:'AC Milan (kiralık)', years:'2009 & 2010'},{club:'Paris Saint-Germain', years:'2013'},]},
+  {name:'Wayne Rooney', clubs:[{club:'Everton', years:'2002–2004'},{club:'Manchester United', years:'2004–2017'},{club:'Everton', years:'2017–2018'},{club:'DC United', years:'2018–2019'},{club:'Derby County', years:'2019–2020'},]},
+  {name:'Fernando Torres', clubs:[{club:'Atletico Madrid', years:'2001–2007'},{club:'Liverpool', years:'2007–2011'},{club:'Chelsea', years:'2011–2014'},{club:'AC Milan (kiralık)', years:'2014–2015'},{club:'Atletico Madrid', years:'2015–2018'},]},
+  {name:'Luis Suárez', clubs:[{club:'Nacional', years:'2005–2006'},{club:'Groningen', years:'2006–2007'},{club:'Ajax', years:'2007–2011'},{club:'Liverpool', years:'2011–2014'},{club:'Barcelona', years:'2014–2020'},{club:'Atletico Madrid', years:'2020–2022'},{club:'Gremio', years:'2023'},{club:'Inter Miami', years:'2023–'},]},
+  {name:'Didier Drogba', clubs:[{club:'Le Mans', years:'1998–2002'},{club:'Guingamp', years:'2002–2003'},{club:'Marseille', years:'2003–2004'},{club:'Chelsea', years:'2004–2012'},{club:'Shanghai Shenhua', years:'2012–2013'},{club:'Galatasaray', years:'2013–2014'},{club:'Chelsea', years:'2014–2015'},{club:'Montreal Impact', years:'2015–2016'},{club:'Phoenix Rising', years:'2017–2018'},]},
+  {name:'Andrea Pirlo', clubs:[{club:'Brescia', years:'1994–1998'},{club:'Inter', years:'1998–2001'},{club:'AC Milan', years:'2001–2011'},{club:'Juventus', years:'2011–2015'},{club:'New York City FC', years:'2015–2017'},]},
+  {name:'Xabi Alonso', clubs:[{club:'Real Sociedad', years:'1999–2004'},{club:'Liverpool', years:'2004–2009'},{club:'Real Madrid', years:'2009–2014'},{club:'Bayern Münih', years:'2014–2017'},]},
+  {name:'Radamel Falcao', clubs:[{club:'River Plate', years:'2005–2009'},{club:'Porto', years:'2009–2011'},{club:'Atletico Madrid', years:'2011–2013'},{club:'Monaco', years:'2013–2019'},{club:'Galatasaray', years:'2019–2022'},{club:'Rayo Vallecano', years:'2022–2024'},]},
+  {name:'Edinson Cavani', clubs:[{club:'Danubio', years:'2006–2007'},{club:'Palermo', years:'2007–2010'},{club:'Napoli', years:'2010–2013'},{club:'Paris Saint-Germain', years:'2013–2020'},{club:'Manchester United', years:'2020–2022'},{club:'Valencia', years:'2022–2023'},{club:'Boca Juniors', years:'2023–'},]},
+  {name:'Mesut Özil', clubs:[{club:'Schalke 04', years:'2006–2008'},{club:'Werder Bremen', years:'2008–2010'},{club:'Real Madrid', years:'2010–2013'},{club:'Arsenal', years:'2013–2021'},{club:'Fenerbahçe', years:'2021–2022'},{club:'Istanbulspor', years:'2022–2023'},]},
+  {name:'Arjen Robben', clubs:[{club:'Groningen', years:'2000–2002'},{club:'PSV Eindhoven', years:'2002–2004'},{club:'Chelsea', years:'2004–2007'},{club:'Real Madrid', years:'2007–2009'},{club:'Bayern Münih', years:'2009–2019'},{club:'Groningen', years:'2020–2021'},]},
+  // ===== GÜNCEL SÜPERSTARLAR =====
+  {name:'Harry Kane', clubs:[{club:'Leyton Orient (kiralık)', years:'2011'},{club:'Millwall (kiralık)', years:'2012'},{club:'Norwich City (kiralık)', years:'2012'},{club:'Tottenham Hotspur', years:'2012–2023'},{club:'Bayern Münih', years:'2023–'},]},
+  {name:'Kylian Mbappé', clubs:[{club:'Monaco', years:'2015–2017'},{club:'Paris Saint-Germain', years:'2017–2024'},{club:'Real Madrid', years:'2024–'},]},
+  {name:'Erling Haaland', clubs:[{club:'Bryne', years:'2016–2017'},{club:'Molde', years:'2017–2019'},{club:'Red Bull Salzburg', years:'2019'},{club:'Borussia Dortmund', years:'2020–2022'},{club:'Manchester City', years:'2022–'},]},
+  {name:'Jude Bellingham', clubs:[{club:'Birmingham City', years:'2019–2020'},{club:'Borussia Dortmund', years:'2020–2023'},{club:'Real Madrid', years:'2023–'},]},
+  {name:'Vinícius Júnior', clubs:[{club:'Flamengo', years:'2017–2018'},{club:'Real Madrid', years:'2018–'},]},
+  {name:'Rodri', clubs:[{club:'Villarreal', years:'2015–2018'},{club:'Atletico Madrid', years:'2018–2019'},{club:'Manchester City', years:'2019–'},]},
+  {name:'Mohamed Salah', clubs:[{club:'El Mokawloon', years:'2010–2012'},{club:'Basel', years:'2012–2014'},{club:'Chelsea', years:'2014–2016'},{club:'Fiorentina (kiralık)', years:'2015'},{club:'AS Roma', years:'2015–2017'},{club:'Liverpool', years:'2017–'},]},
+  {name:'Bernardo Silva', clubs:[{club:'Benfica', years:'2013–2015'},{club:'Monaco', years:'2015–2017'},{club:'Manchester City', years:'2017–'},]},
+  {name:'Virgil van Dijk', clubs:[{club:'Groningen', years:'2011–2013'},{club:'Celtic', years:'2013–2015'},{club:'Southampton', years:'2015–2018'},{club:'Liverpool', years:'2018–'},]},
+  {name:'Alisson Becker', clubs:[{club:'Internacional', years:'2013–2016'},{club:'AS Roma', years:'2016–2018'},{club:'Liverpool', years:'2018–'},]},
+  {name:'Toni Kroos', clubs:[{club:'Bayern Münih', years:'2007–2014'},{club:'Bayer Leverkusen (kiralık)', years:'2009–2010'},{club:'Real Madrid', years:'2014–2024'},]},
+  {name:'İlkay Gündoğan', clubs:[{club:'Nürnberg', years:'2009–2011'},{club:'Borussia Dortmund', years:'2011–2016'},{club:'Manchester City', years:'2016–2023'},{club:'Barcelona', years:'2023–2024'},{club:'Manchester City', years:'2024–'},]},
+  {name:'Sadio Mané', clubs:[{club:'Metz', years:'2011–2012'},{club:'Red Bull Salzburg', years:'2012–2014'},{club:'Southampton', years:'2014–2016'},{club:'Liverpool', years:'2016–2022'},{club:'Bayern Münih', years:'2022–2023'},{club:'Al-Nassr', years:'2023–'},]},
+  // ===== TÜRK YILDIZLAR =====
+  {name:'Arda Güler', clubs:[{club:'Gençlerbirliği (alt yapı)', years:'2014–2019'},{club:'Fenerbahçe', years:'2019–2023'},{club:'Real Madrid', years:'2023–'},]},
+  {name:'Kenan Yıldız', clubs:[{club:'Bayern Münih (alt yapı)', years:'2012–2023'},{club:'Juventus', years:'2023–'},]},
+  {name:'Hakan Çalhanoğlu', clubs:[{club:'Karlsruher SC', years:'2013–2014'},{club:'Hamburg', years:'2014'},{club:'Bayer Leverkusen', years:'2014–2017'},{club:'AC Milan', years:'2017–2021'},{club:'Inter', years:'2021–'},]},
+  {name:'Çağlar Söyüncü', clubs:[{club:'Altınordu', years:'2014–2016'},{club:'SC Freiburg', years:'2016–2018'},{club:'Leicester City', years:'2018–2022'},{club:'Atletico Madrid (kiralık)', years:'2022–2023'},{club:'Fenerbahçe', years:'2024–'},]},
+  {name:'Merih Demiral', clubs:[{club:'Alanyaspor', years:'2016–2017'},{club:'Sassuolo', years:'2017–2019'},{club:'Juventus', years:'2019–2022'},{club:'Atalanta', years:'2022–2023'},{club:'Al-Ahli', years:'2023–'},]},
+  {name:'Ferdi Kadıoğlu', clubs:[{club:'NEC Nijmegen', years:'2016–2018'},{club:'Fenerbahçe', years:'2018–2024'},{club:'Brighton', years:'2024–'},]},
+  {name:'Orkun Kökçü', clubs:[{club:'Feyenoord', years:'2018–2023'},{club:'Benfica', years:'2023–2024'},{club:'Brighton', years:'2024–'},]},
+  {name:'Cengiz Ünder', clubs:[{club:'Altınordu', years:'2015–2016'},{club:'İstanbul Başakşehir', years:'2016–2017'},{club:'AS Roma', years:'2017–2021'},{club:'Leicester City (kiralık)', years:'2020–2021'},{club:'Marseille (kiralık)', years:'2021–2022'},{club:'Fenerbahçe', years:'2023–'},]},
+  {name:'Yusuf Yazıcı', clubs:[{club:'Trabzonspor', years:'2015–2019'},{club:'Lille', years:'2019–2024'},{club:'CSKA Moskova (kiralık)', years:'2022'},{club:'Olympiakos (kiralık)', years:'2024'},{club:'Olympiakos', years:'2024–'},]},
+  {name:'Burak Yılmaz', clubs:[{club:'Antalyaspor', years:'2006–2008'},{club:'Fenerbahçe', years:'2008–2010'},{club:'Trabzonspor', years:'2010–2012'},{club:'Galatasaray', years:'2012–2016'},{club:'Beijing Guoan', years:'2016–2017'},{club:'Lille', years:'2020–2022'},]},
+  {name:'Cenk Tosun', clubs:[{club:'Gaziantepspor', years:'2011–2014'},{club:'Beşiktaş', years:'2014–2018'},{club:'Everton', years:'2018–2022'},{club:'Crystal Palace (kiralık)', years:'2021'},{club:'Beşiktaş', years:'2022–2024'},{club:'Trabzonspor', years:'2025–'},]},
+  {name:'Emre Belözoğlu', clubs:[{club:'Galatasaray', years:'1996–2001'},{club:'Inter', years:'2001–2005'},{club:'Newcastle United', years:'2005–2008'},{club:'Atletico Madrid (kiralık)', years:'2008'},{club:'Fenerbahçe', years:'2008–2012'},{club:'Atletico Madrid', years:'2012–2013'},{club:'Fenerbahçe', years:'2013–2015'},{club:'İstanbul Başakşehir', years:'2015–2020'},]},
+  {name:'Hamit Altıntop', clubs:[{club:'Schalke 04', years:'2003–2007'},{club:'Bayern Münih', years:'2007–2010'},{club:'Real Madrid', years:'2011–2012'},{club:'Galatasaray', years:'2012–2016'},{club:'Borussia Dortmund', years:'2017–2018'},]},
+  {name:'Nihat Kahveci', clubs:[{club:'Beşiktaş', years:'1997–2001'},{club:'Real Sociedad', years:'2001–2006'},{club:'Villarreal', years:'2006–2009'},{club:'Beşiktaş', years:'2009–2011'},]},
+  {name:'Tuncay Şanlı', clubs:[{club:'Sakaryaspor', years:'2000–2002'},{club:'Fenerbahçe', years:'2002–2007'},{club:'Middlesbrough', years:'2007–2009'},{club:'Stoke City', years:'2009–2011'},{club:'Bolton Wanderers', years:'2011–2012'},{club:'Bursaspor', years:'2014–2015'},]},
+  {name:'Hakan Şükür', clubs:[{club:'Sakaryaspor', years:'1988–1990'},{club:'Galatasaray', years:'1992–1995'},{club:'Torino', years:'1995'},{club:'Galatasaray', years:'1995–2000'},{club:'Inter', years:'2000–2002'},{club:'Parma (kiralık)', years:'2002'},{club:'Blackburn Rovers (kiralık)', years:'2002'},{club:'Galatasaray', years:'2003–2008'},]},
+  {name:'Rüştü Reçber', clubs:[{club:'Fenerbahçe', years:'1993–2003'},{club:'Barcelona', years:'2003–2004'},{club:'Fenerbahçe', years:'2004–2007'},{club:'Beşiktaş', years:'2007–2012'},]},
+  {name:'Ümit Davala', clubs:[{club:'Galatasaray', years:'1996–2001'},{club:'AC Milan', years:'2001–2003'},{club:'Inter', years:'2003'},{club:'Galatasaray', years:'2004–2006'},]},
+  {name:'Nuri Şahin', clubs:[{club:'Borussia Dortmund', years:'2005–2011'},{club:'Feyenoord (kiralık)', years:'2007–2008'},{club:'Real Madrid', years:'2011–2012'},{club:'Liverpool (kiralık)', years:'2012–2013'},{club:'Borussia Dortmund', years:'2013–2018'},{club:'Werder Bremen', years:'2018–2020'},{club:'Antalyaspor', years:'2020–2022'},]},
+  {name:'Selçuk İnan', clubs:[{club:'Dardanelspor', years:'2002–2005'},{club:'Manisaspor', years:'2008–2010'},{club:'Trabzonspor', years:'2010–2011'},{club:'Galatasaray', years:'2011–2020'},]},
+  {name:'Kerem Aktürkoğlu', clubs:[{club:'İstanbul Başakşehir (alt yapı)', years:'2011–2014'},{club:'Bodrumspor', years:'2019–2020'},{club:'Galatasaray', years:'2020–2024'},{club:'Benfica', years:'2024–'},]},
+  {name:'Yunus Akgün', clubs:[{club:'Galatasaray', years:'2018–2024'},{club:'Adana Demirspor (kiralık)', years:'2021–2022'},{club:'Leicester City (kiralık)', years:'2022–2023'},{club:'Galatasaray', years:'2024–'},]},
+  {name:'Rıdvan Yılmaz', clubs:[{club:'Beşiktaş', years:'2019–2022'},{club:'Rangers', years:'2022–'},]},
+  // ===== YABANCI EFSANELER =====
+  {name:'Zinedine Zidane', clubs:[{club:'Cannes', years:'1989–1992'},{club:'Bordeaux', years:'1992–1996'},{club:'Juventus', years:'1996–2001'},{club:'Real Madrid', years:'2001–2006'},]},
+  {name:'Ronaldo Nazário', clubs:[{club:'Cruzeiro', years:'1993–1994'},{club:'PSV Eindhoven', years:'1994–1996'},{club:'Barcelona', years:'1996–1997'},{club:'Inter', years:'1997–2002'},{club:'Real Madrid', years:'2002–2007'},{club:'AC Milan', years:'2007–2008'},{club:'Corinthians', years:'2009–2011'},]},
+  {name:'Roberto Carlos', clubs:[{club:'Palmeiras', years:'1993–1995'},{club:'Inter', years:'1995–1996'},{club:'Real Madrid', years:'1996–2007'},{club:'Fenerbahçe', years:'2007–2009'},{club:'Corinthians', years:'2011–2012'},]},
+  {name:'Steven Gerrard', clubs:[{club:'Liverpool', years:'1998–2015'},{club:'LA Galaxy', years:'2015–2016'},]},
+  {name:'Frank Lampard', clubs:[{club:'West Ham United', years:'1995–2001'},{club:'Chelsea', years:'2001–2014'},{club:'Manchester City', years:'2014–2015'},{club:'New York City FC', years:'2015–2016'},]},
+  {name:'Sergio Agüero', clubs:[{club:'Independiente', years:'2003–2006'},{club:'Atletico Madrid', years:'2006–2011'},{club:'Manchester City', years:'2011–2021'},{club:'Barcelona', years:'2021'},]},
+  {name:'Gabriel Batistuta', clubs:[{club:'Newell\'s Old Boys', years:'1988–1990'},{club:'River Plate', years:'1990–1991'},{club:'Boca Juniors', years:'1991–1993'},{club:'Fiorentina', years:'1993–2000'},{club:'AS Roma', years:'2000–2003'},{club:'Inter', years:'2003'},{club:'Al-Arabi', years:'2003–2005'},]},
+  {name:'Dennis Bergkamp', clubs:[{club:'Ajax', years:'1986–1993'},{club:'Inter', years:'1993–1995'},{club:'Arsenal', years:'1995–2006'},]},
+  {name:'Ruud van Nistelrooy', clubs:[{club:'Den Bosch', years:'1993–1997'},{club:'Heerenveen', years:'1997–1998'},{club:'PSV Eindhoven', years:'1998–2001'},{club:'Manchester United', years:'2001–2006'},{club:'Real Madrid', years:'2006–2010'},{club:'Hamburg', years:'2010–2011'},{club:'Málaga', years:'2011–2012'},]},
+  {name:'Gianluigi Buffon', clubs:[{club:'Parma', years:'1995–2001'},{club:'Juventus', years:'2001–2018'},{club:'Paris Saint-Germain', years:'2018–2019'},{club:'Juventus', years:'2019–2021'},{club:'Parma', years:'2021–2023'},]},
+  {name:'Alessandro Nesta', clubs:[{club:'Lazio', years:'1993–2002'},{club:'AC Milan', years:'2002–2012'},{club:'Montreal Impact', years:'2012–2014'},]},
+  {name:'Patrick Kluivert', clubs:[{club:'Ajax', years:'1994–1997'},{club:'AC Milan', years:'1997–1998'},{club:'Barcelona', years:'1998–2004'},{club:'Newcastle United', years:'2004–2005'},{club:'Valencia', years:'2005–2006'},{club:'PSV Eindhoven', years:'2006–2007'},{club:'Lille', years:'2007–2008'},]},
+  {name:'Gheorghe Hagi', clubs:[{club:'Sportul Studențesc', years:'1982–1983'},{club:'Steaua București', years:'1983–1987'},{club:'Real Madrid', years:'1990–1992'},{club:'Brescia', years:'1992–1994'},{club:'Barcelona', years:'1994–1996'},{club:'Galatasaray', years:'1996–2001'},]},
+  {name:'Michael Owen', clubs:[{club:'Liverpool', years:'1996–2004'},{club:'Real Madrid', years:'2004–2005'},{club:'Newcastle United', years:'2005–2009'},{club:'Manchester United', years:'2009–2012'},{club:'Stoke City', years:'2012–2013'},]},
+  {name:'Carlos Tevez', clubs:[{club:'Boca Juniors', years:'2001–2005'},{club:'Corinthians', years:'2005–2006'},{club:'West Ham United', years:'2006–2007'},{club:'Manchester United', years:'2007–2009'},{club:'Manchester City', years:'2009–2013'},{club:'Juventus', years:'2013–2015'},{club:'Boca Juniors', years:'2015–2021'},]},
+  {name:'Robin van Persie', clubs:[{club:'Feyenoord', years:'2001–2004'},{club:'Arsenal', years:'2004–2012'},{club:'Manchester United', years:'2012–2015'},{club:'Fenerbahçe', years:'2015–2018'},{club:'Feyenoord', years:'2018–2019'},]},
+  {name:'Andrés Iniesta', clubs:[{club:'Barcelona', years:'2002–2018'},{club:'Vissel Kobe', years:'2018–2023'},{club:'Emirates Club', years:'2023–2024'},]},
+  {name:'Samuel Eto\'o', clubs:[{club:'Real Madrid', years:'1997–2000'},{club:'Mallorca', years:'2000–2004'},{club:'Barcelona', years:'2004–2009'},{club:'Inter', years:'2009–2011'},{club:'Anzhi', years:'2011–2013'},{club:'Chelsea', years:'2013'},{club:'Everton', years:'2014'},{club:'Sampdoria', years:'2015'},{club:'Antalyaspor', years:'2018–2019'},]},
+  {name:'Didier Drogba', clubs:[{club:'Le Mans', years:'1998–2002'},{club:'Guingamp', years:'2002–2003'},{club:'Marseille', years:'2003–2004'},{club:'Chelsea', years:'2004–2012'},{club:'Shanghai Shenhua', years:'2012–2013'},{club:'Galatasaray', years:'2013–2014'},{club:'Chelsea', years:'2014–2015'},{club:'Montreal Impact', years:'2015–2016'},{club:'Phoenix Rising', years:'2017–2018'},]},
+  {name:'Wesley Sneijder', clubs:[{club:'Ajax', years:'2002–2007'},{club:'Real Madrid', years:'2007–2009'},{club:'Inter', years:'2009–2013'},{club:'Galatasaray', years:'2013–2017'},{club:'Nice', years:'2017–2018'},]},
+  {name:'Sergio Ramos', clubs:[{club:'Sevilla', years:'2004–2005'},{club:'Real Madrid', years:'2005–2021'},{club:'Paris Saint-Germain', years:'2021–2023'},{club:'Sevilla', years:'2023–2024'},{club:'Monterrey', years:'2024–'},]},
+  // ===== SÜPER LİG YILDIZLARI =====
+  {name:'Fernando Muslera', clubs:[{club:'Nacional', years:'2004–2008'},{club:'Lazio', years:'2008–2011'},{club:'Galatasaray', years:'2011–'},]},
+  {name:'Mauro Icardi', clubs:[{club:'Sampdoria', years:'2012–2013'},{club:'Inter', years:'2013–2020'},{club:'Paris Saint-Germain', years:'2020–2023'},{club:'Galatasaray', years:'2023–'},]},
+  {name:'Victor Osimhen', clubs:[{club:'Wolfsburg', years:'2017–2019'},{club:'Charleroi (kiralık)', years:'2018–2019'},{club:'Lille', years:'2019–2020'},{club:'Napoli', years:'2020–2024'},{club:'Galatasaray (kiralık)', years:'2024–2025'},{club:'Galatasaray', years:'2025–'},]},
+  {name:'Edin Džeko', clubs:[{club:'Željezničar', years:'2003–2005'},{club:'Teplice', years:'2005–2007'},{club:'Wolfsburg', years:'2007–2011'},{club:'Manchester City', years:'2011–2016'},{club:'AS Roma', years:'2016–2021'},{club:'Inter', years:'2021–2023'},{club:'Fenerbahçe', years:'2023–'},]},
+  {name:'Dušan Tadić', clubs:[{club:'Vojvodina', years:'2008–2010'},{club:'FC Groningen', years:'2010–2012'},{club:'Twente', years:'2012–2014'},{club:'Southampton', years:'2014–2018'},{club:'Ajax', years:'2018–2023'},{club:'Fenerbahçe', years:'2023–'},]},
+  {name:'Dries Mertens', clubs:[{club:'Utrecht', years:'2009–2011'},{club:'PSV Eindhoven', years:'2011–2013'},{club:'Napoli', years:'2013–2022'},{club:'Galatasaray', years:'2022–'},]},
+  {name:'Ciro Immobile', clubs:[{club:'Juventus', years:'2009–2012'},{club:'Pescara (kiralık)', years:'2011'},{club:'Torino', years:'2013–2014'},{club:'Borussia Dortmund', years:'2014–2015'},{club:'Sevilla', years:'2015–2016'},{club:'Lazio', years:'2016–2024'},{club:'Beşiktaş', years:'2024–'},]},
+  {name:'Josef de Souza', clubs:[{club:'Vasco da Gama', years:'2008–2012'},{club:'Porto', years:'2012–2014'},{club:'Fenerbahçe', years:'2015–2018'},{club:'Al-Ahli', years:'2018–2020'},{club:'Beşiktaş', years:'2020–2023'},{club:'Giresunspor', years:'2023–2024'},]},
+  {name:'Emmanuel Adebayor', clubs:[{club:'Metz', years:'2001–2003'},{club:'Monaco', years:'2003–2006'},{club:'Arsenal', years:'2006–2009'},{club:'Manchester City', years:'2009–2011'},{club:'Real Madrid (kiralık)', years:'2011'},{club:'Tottenham Hotspur', years:'2011–2015'},{club:'Crystal Palace', years:'2016'},{club:'İstanbul Başakşehir', years:'2017–2019'},]},
+];
+
+// ===== EKSTRA OYUNCULARI YÜKLE (admin static panel -> localStorage 'kariyer_extra') =====
+// Admin panel "KARİYER YOLU" bölümünden eklenen oyuncular { name, clubs:[{club, years}] }
+// CAREERS dizisine eklenir. localStorage erişilemezse sessizce yok sayılır.
+(function () {
+  try {
+    const extra = JSON.parse(localStorage.getItem('kariyer_extra') || '[]') || [];
+    for (const e of extra) {
+      if (!e || !e.name || !Array.isArray(e.clubs) || !e.clubs.length) continue;
+      const dup = CAREERS.some(c => norm(c.name) === norm(e.name));
+      if (dup) continue;
+      const clubs = e.clubs
+        .filter(c => c && c.club)
+        .map(c => ({ club: c.club, years: c.years || '' }));
+      if (clubs.length) CAREERS.push({ name: e.name, clubs: clubs });
+    }
+    if (extra.length) console.log('[SAHA KARİYER] ' + extra.length + ' ekstra oyuncu havuzuna eklendi.');
+  } catch (e) { /* localStorage erişilemezse yok say */ }
+})();
+
+let target = null; let clueIndex = 1; let wrongCount = 0; let finished = false; let isDaily = true;
+
+function norm(s){ return s.toLowerCase().replaceAll('ı','i').replaceAll('İ','i').replaceAll('ş','s').replaceAll('ğ','g').replaceAll('ü','u').replaceAll('ö','o').replaceAll('ç','c').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+function dailySeed(){ const d = new Date(); return d.getFullYear()*372 + (d.getMonth()+1)*31 + d.getDate(); }
+
+// Antrenman modunda kullanılmış oyuncuları hatırla (localStorage)
+function getUsedPractice(){
+  try { return JSON.parse(localStorage.getItem('saha_kariyeryolu_used') || '[]'); } catch(e){ return []; }
+}
+function addUsedPractice(name){
+  const list = getUsedPractice(); if(!list.includes(name)) list.push(name);
+  localStorage.setItem('saha_kariyeryolu_used', JSON.stringify(list));
+}
+function clearUsedPractice(){ localStorage.removeItem('saha_kariyeryolu_used'); }
+
+function pickTarget(seedMode){
+  let idx;
+  if(seedMode){
+    idx = dailySeed() % CAREERS.length;
+  } else {
+    // Antrenman: kullanılmamış oyuncuları seç, hepsi bittiyse haber ver
+    const used = getUsedPractice();
+    const available = CAREERS.filter(c => !used.includes(c.name));
+    if(available.length === 0){
+      return null; // tüm oyuncular kullanıldı
+    }
+    idx = Math.floor(Math.random() * available.length);
+    return available[idx];
+  }
+  return CAREERS[idx];
+}
+
+function saveState() {
+  if(!isDaily) return;
+  localStorage.setItem('saha_kariyeryolu_state', JSON.stringify({
+    date: new Date().toDateString(), clueIndex, wrongCount, finished,
+    won: document.getElementById('status').classList.contains('win')
+  }));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('saha_kariyeryolu_state');
+  if(saved) {
+    const state = JSON.parse(saved);
+    if(state.date === new Date().toDateString()) {
+      clueIndex = state.clueIndex; wrongCount = state.wrongCount; finished = state.finished;
+      document.getElementById('clueCount').textContent = clueIndex;
+      document.getElementById('wrongCount').textContent = wrongCount;
+      if(finished) {
+        const status = document.getElementById('status');
+        if(state.won) {
+          status.textContent = `Doğru! ${clueIndex} ipucuyla, ${wrongCount} yanlış tahminle buldun.`;
+          status.className = 'status win';
+        } else {
+          status.textContent = `Cevap: ${target.name}`;
+          status.className = 'status';
+        }
+        document.getElementById('guessInput').disabled = true;
+        document.getElementById('hintBtn').disabled = true;
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+function resetGame(seedMode){
+  isDaily = seedMode;
+  target = pickTarget(seedMode);
+
+  // Antrenman modunda tüm oyuncular kullanıldıysa havuzu sıfırla ve bilgilendir
+  if(!isDaily && target === null){
+    clearUsedPractice();
+    target = pickTarget(false);
+    const status = document.getElementById('status');
+    status.textContent = '🎉 Tüm oyuncuları tamamladın! Havuz sıfırlandı.';
+    status.className = 'status win';
+  }
+
+  if(isDaily && loadState()) {
+    document.getElementById('maxClues').textContent = target.clubs.length;
+    document.getElementById('hintBtn').disabled = (clueIndex >= target.clubs.length || finished);
+    renderTimeline();
+    return;
+  }
+
+  clueIndex = 1; wrongCount = 0; finished = false;
+  document.getElementById('maxClues').textContent = target.clubs.length;
+  document.getElementById('clueCount').textContent = clueIndex;
+  document.getElementById('wrongCount').textContent = '0';
+  const status = document.getElementById('status');
+  status.textContent = isDaily ? '' : 'Antrenman modu — aynı oyuncu tekrar gelmez!';
+  status.className = 'status';
+  status.classList.add('win');
+  document.getElementById('guessInput').value = '';
+  document.getElementById('guessInput').disabled = false;
+  document.getElementById('hintBtn').disabled = (clueIndex >= target.clubs.length);
+  renderTimeline(); hideSuggestions();
+  if(isDaily) saveState();
+}
+
+function renderTimeline(){
+  const tl = document.getElementById('timeline'); tl.innerHTML = '';
+  target.clubs.forEach((c, i) => {
+    const div = document.createElement('div'); const revealed = i < clueIndex;
+    div.className = 'stop' + (revealed ? ' revealed' : ' hidden-stop');
+    div.innerHTML = `<div class="dot"></div><div class="stop-club">${revealed ? c.club : '??? Kulüp'}</div><div class="stop-years">${revealed ? c.years : '—'}</div>`;
+    tl.appendChild(div);
+  });
+}
+
+function revealNextClue(){
+  if(clueIndex < target.clubs.length){
+    clueIndex++; document.getElementById('clueCount').textContent = clueIndex; renderTimeline();
+    if(isDaily) saveState();
+  }
+  document.getElementById('hintBtn').disabled = (clueIndex >= target.clubs.length);
+}
+
+function submitGuess(raw){
+  if(finished) return;
+  const q = norm(raw); if(q.length < 3) return;
+  if(norm(target.name) === q){ finishGame(true); } 
+  else {
+    wrongCount++; document.getElementById('wrongCount').textContent = wrongCount;
+    const tl = document.getElementById('timeline');
+    tl.classList.remove('shake'); void tl.offsetWidth; tl.classList.add('shake');
+    revealNextClue();
+    if(isDaily) saveState();
+  }
+  document.getElementById('guessInput').value = ''; hideSuggestions();
+}
+
+function calculateKariyerPoints(clueIndex, wrongCount, totalClues) {
+  const baseScore = 60;
+  const clueBonus = (totalClues - clueIndex) * 15;
+  const wrongPenalty = wrongCount * 5;
+  return Math.max(10, baseScore + clueBonus - wrongPenalty);
+}
+
+function finishGame(won){
+  finished = true; document.getElementById('guessInput').disabled = true; document.getElementById('hintBtn').disabled = true;
+  clueIndex = target.clubs.length; renderTimeline();
+  const status = document.getElementById('status');
+  if(won){
+    const earnedPoints = calculateKariyerPoints(clueIndex, wrongCount, target.clubs.length);
+    status.textContent = `Doğru! ${clueIndex} ipucuyla, ${wrongCount} yanlış tahminle buldun. +${earnedPoints} puan`;
+    status.className = 'status win';
+    if(isDaily) {
+      SAHA.submitScore('kariyer', earnedPoints, JSON.stringify({ clueIndex, wrongCount, totalClues: target.clubs.length }));
+    }
+  } else {
+    status.textContent = `Cevap: ${target.name}`;
+    status.className = 'status';
+  }
+  // Antrenman modunda oyuncuyu kullanılmış listesine ekle (tekrar gelmesin)
+  if(!isDaily && target && target.name) addUsedPractice(target.name);
+  if(isDaily) saveState();
+}
+
+const input = document.getElementById('guessInput'); const suggBox = document.getElementById('suggestions'); let activeIdx = -1;
+function showSuggestions(list){
+  if(list.length === 0){ hideSuggestions(); return; }
+  suggBox.innerHTML = '';
+  list.slice(0,7).forEach(p => {
+    const d = document.createElement('div'); d.textContent = p.name;
+    d.addEventListener('click', () => submitGuess(p.name)); suggBox.appendChild(d);
+  });
+  suggBox.style.display = 'block'; activeIdx = -1;
+}
+function hideSuggestions(){ suggBox.style.display = 'none'; suggBox.innerHTML = ''; activeIdx = -1; }
+
+input.addEventListener('input', () => {
+  const q = norm(input.value); if(q.length < 2){ hideSuggestions(); return; }
+  const matches = CAREERS.filter(p => { const words = norm(p.name).split(' '); return words.some(w => w.startsWith(q)); });
+  showSuggestions(matches);
+});
+
+input.addEventListener('keydown', (e) => {
+  const items = suggBox.querySelectorAll('div');
+  if(e.key === 'ArrowDown'){ e.preventDefault(); activeIdx = Math.min(activeIdx+1, items.length-1); items.forEach((it,i)=>it.classList.toggle('active', i===activeIdx)); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); activeIdx = Math.max(activeIdx-1, 0); items.forEach((it,i)=>it.classList.toggle('active', i===activeIdx)); }
+  else if(e.key === 'Enter'){ e.preventDefault(); if(activeIdx >= 0 && items[activeIdx]) items[activeIdx].click(); else submitGuess(input.value); }
+  else if(e.key === 'Escape'){ hideSuggestions(); }
+});
+
+document.addEventListener('click', (e) => { if(!e.target.closest('.search-wrap')) hideSuggestions(); });
+document.getElementById('hintBtn').addEventListener('click', () => { if(!finished) revealNextClue(); });
+document.getElementById('giveUpBtn').addEventListener('click', () => { if(!finished) finishGame(false); });
+document.getElementById('newBtn').addEventListener('click', () => resetGame(false));
+
+resetGame(true);
+</script>
+</body>
+</html>
