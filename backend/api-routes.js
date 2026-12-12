@@ -20,6 +20,7 @@ const GameExtrasStore = require('./game-extras-store');
 const SocialStore = require('./social-store');
 const UpdatesStore = require('./updates-store');
 const SiteConfigStore = require('./site-config-store');
+const Db = require('./db');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -645,6 +646,23 @@ router.delete('/admin/updates/:id', AdminAuth.requireAdmin, (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// ---- Veri durumu (kalıcı Postgres mi, geçici dosya mı) ----
+router.get('/data-health', (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const persistent = Db.isConfigured();
+    res.json({
+      mode: persistent ? 'postgres' : 'file',
+      persistent,
+      hint: persistent
+        ? 'Kalıcı Postgres depolama aktif — veriler Render deployları arasında korunur.'
+        : 'Dosya modu: Render her deploy\'ta diski sıfırlar, veriler kaybolabilir. Çözüm: Render → Environment → DATABASE_URL ekleyin (Neon ücretsiz Postgres).'
+    });
+  } catch (err) {
+    handleError(res, err);
   }
 });
 

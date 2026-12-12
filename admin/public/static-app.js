@@ -355,6 +355,29 @@
     load();
   }
 
+  // ----- Veri Durumu (kalıcı Postgres / geçici dosya) -----
+  function setupStorageHealth() {
+    var el = $('storage-health');
+    if (!el) return;
+    fetch('/api/data-health', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.persistent) {
+          el.innerHTML = '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">' +
+            '<span class="badge badge-success">Kalıcı — Postgres bağlı</span>' +
+            '<span class="text-muted">' + escapeHtml(d.hint || '') + '</span></div>';
+        } else {
+          el.innerHTML = '<div style="display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap;">' +
+            '<span class="badge badge-warn">Geçici — dosya modu</span>' +
+            '<div class="text-muted" style="flex:1; min-width:220px;">' + escapeHtml(d.hint || '') +
+            '<br><b>Adımlar:</b>1) <a href="https://console.neon.tech" target="_blank" style="color:var(--pitch);">Neon</a>\'da ücretsiz Postgres oluşturun ' +
+            '2) Connection string\'i kopyalayın 3) Render → saha-3833 → Environment → <code>DATABASE_URL</code> ekleyip Save deyin ' +
+            '(sunucu kendiliğinden yeniden başlar ve "Kalıcı veritabanı" logunu yazarsa başarılıdır).</div></div>';
+        }
+      })
+      .catch(function () { el.innerHTML = '<div class="empty-msg">Durum kontrol edilemedi.</div>'; });
+  }
+
   // ----- Site Görünümü (başlık / duyurular) -----
   function setupSiteConfig() {
     var titleEl = $('sc-title');
@@ -2173,6 +2196,7 @@
   setupTeamEras();
   setupUpdates();
   setupSiteConfig();
+  setupStorageHealth();
 
   // Giriş yapıldıktan sonra (token o an hazır olduğunda) geri bildirimleri
   // tekrar yükle — sayfa ilk açıldığında henüz giriş yapılmamış olabilir.
