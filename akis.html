@@ -6,7 +6,7 @@
 <title>SAHA — Akış</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=14">
+<link rel="stylesheet" href="css/themes.css?v=15">
 <style>
   *{ box-sizing:border-box; margin:0; padding:0; }
   body{
@@ -203,6 +203,7 @@
       if (!r.ok || r.j.error) { err.textContent = r.j.error || 'Paylaşılamadı'; return; }
       $('postText').value = '';
       updateCounter();
+      if (window.SAHA && SAHA.sfx) SAHA.sfx.play('post');
       loadFeed();
     }).catch(function () { btn.disabled = false; err.textContent = 'Bağlantı hatası'; });
   }
@@ -341,6 +342,7 @@
           if (!r.ok) return;
           b.classList.toggle('on', r.j.liked);
           b.innerHTML = (r.j.liked ? '♥' : '♡') + ' <span class="lc">' + r.j.likeCount + '</span>';
+          if (r.j.liked && window.SAHA && SAHA.sfx) SAHA.sfx.play('like');
         });
       };
     });

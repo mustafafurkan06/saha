@@ -65,7 +65,10 @@ window.SAHA = {
             this.setLocalUser(apiUser);
             if (pin) localStorage.setItem('saha_pin', pin);
             // Günlük görev: giriş XP'si bildirimi
-            if (apiUser.questGain) this.notifyQuestGain(apiUser.questGain);
+            if (apiUser.questGain) {
+                this.notifyQuestGain(apiUser.questGain);
+                if (apiUser.questGain.completed && apiUser.questGain.completed.length) this.sfx.play('quest');
+            }
             try { window.dispatchEvent(new CustomEvent('saha:login')); } catch (e) {}
             return apiUser;
         }
@@ -146,6 +149,16 @@ window.SAHA = {
                                 : c.result === 'lose' ? 'Meydan okuma kaybedildi'
                                 : 'Meydan okuma berabere';
                             prefix = label + ': ' + c.myScore + ' - ' + c.oppScore + (c.opponent ? ' (' + c.opponent + ')' : '');
+                        }
+                        // Ses efektleri (öncelik: meydan okuma > seviye > görev > pozitif skor)
+                        if (data.challenge && data.challenge.done) {
+                            this.sfx.play(data.challenge.result === 'win' ? 'win' : data.challenge.result === 'lose' ? 'lose' : 'draw');
+                        } else if (data.quests && data.quests.levelUp) {
+                            this.sfx.play('level');
+                        } else if (data.quests && data.quests.completed && data.quests.completed.length) {
+                            this.sfx.play('quest');
+                        } else if (numericScore > 0) {
+                            this.sfx.play('win');
                         }
                         if (data.quests) this.notifyQuestGain(data.quests, prefix);
                         else if (prefix) this.notifyQuestGain(null, prefix);
@@ -298,7 +311,11 @@ window.SAHA = {
         retro:     { name: 'Retro / Arşiv',   icon: '📼', desc: '90\'lar CRT ve arşiv nostaljisi',          requiredScore: 2500,  requiredLevel: 10 },
         maestro:   { name: 'Maestro Gecesi',  icon: '🎭', desc: 'Şampiyonlar gecesi, altın spot ışığı',     requiredScore: 5000,  requiredLevel: 14 },
         neon:      { name: 'Siber Neon',      icon: '⚡', desc: 'Cyberpunk tarzı, göz alıcı neon ışıklar',  requiredScore: 10000, requiredLevel: 18 },
-        galaktiko: { name: 'Galaktiko',       icon: '🌌', desc: 'Uzay derinliği, yıldızlar ve nebula',      requiredScore: 20000, requiredLevel: 25 }
+        galaktiko: { name: 'Galaktiko',       icon: '🌌', desc: 'Uzay derinliği, yıldızlar ve nebula',      requiredScore: 20000, requiredLevel: 25 },
+        // Faz5 — yeni temalar
+        buz:       { name: 'Kutup Gecesi',    icon: '❄️', desc: 'Buz mavisi kutup atmosferi, kar taneleri', requiredScore: 7500,  requiredLevel: 16 },
+        gunbatimi: { name: 'Gün Batımı',      icon: '🌇', desc: 'Turuncu-mor gün batımı, sıcak ambiyans',   requiredScore: 15000, requiredLevel: 21 },
+        orman:     { name: 'Orman Feneri',    icon: '🌲', desc: 'Derin yeşil orman, sisli projektör ışığı', requiredScore: 30000, requiredLevel: 30 }
     },
     // Test modu: tüm temalar kilitli olmadan denenebilir.
     // URL'ye ?testthemes=1 eklersen veya localStorage'a saha_theme_test=1 yazarsan aktif olur.
@@ -356,7 +373,8 @@ window.SAHA = {
     },
     // Aktif tema sınıflarını <body> üzerinde temizle ve yenisini ekle
     applyThemeClass: function(name) {
-        const valid = ['klasik','taktik','tribun','retro','maestro','neon','galaktiko'];
+        // Geçerli tema listesi THEMES objesinden dinamik üretilir (yeni temalar otomatik desteklenir)
+        const valid = Object.keys(this.THEMES || {});
         const b = document.body;
         if (!b) return;
         valid.forEach(k => b.classList.remove('theme-' + k));
@@ -537,6 +555,75 @@ window.SAHA = {
             if (g && g.levelUp) msg = (msg ? msg + '  |  ' : '') + 'SEVİYE ATLADIN → ' + g.levelUp;
             if (msg) this.showNotification(msg, 'success', (g && g.levelUp) ? 4500 : 4000);
         } catch (e) { /* yoksay */ }
+    },
+    // ---------- Ses efektleri (Faz5) — Web Audio ile sentezlenir, dosya yok ----------
+    sfx: {
+        _ctx: null,
+        isEnabled: function() {
+            try { return localStorage.getItem('saha_sound') !== '0'; } catch (e) { return true; }
+        },
+        setEnabled: function(v) {
+            try { localStorage.setItem('saha_sound', v ? '1' : '0'); } catch (e) {}
+            return v;
+        },
+        toggle: function() { return this.setEnabled(!this.isEnabled()); },
+        _ensure: function() {
+            if (!this._ctx) {
+                try { this._ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+            }
+            if (this._ctx && this._ctx.state === 'suspended') { try { this._ctx.resume(); } catch (e) {} }
+            return this._ctx;
+        },
+        _note: function(freq, t0, dur, type, vol) {
+            var ctx = this._ensure();
+            if (!ctx) return;
+            try {
+                var o = ctx.createOscillator();
+                var g = ctx.createGain();
+                o.type = type || 'sine';
+                o.frequency.setValueAtTime(freq, t0);
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.015);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(t0); o.stop(t0 + dur + 0.05);
+            } catch (e) {}
+        },
+        play: function(name) {
+            if (!this.isEnabled()) return;
+            var ctx = this._ensure();
+            if (!ctx) return;
+            var t = ctx.currentTime;
+            switch (name) {
+                case 'win': // yükselen zafer arpeji
+                    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { this._note(f, t + i * 0.09, 0.2, 'triangle', 0.20); }, this);
+                    break;
+                case 'lose': // alçalan hüzünlü iki nota
+                    [392, 311.13].forEach(function (f, i) { this._note(f, t + i * 0.17, 0.28, 'sine', 0.16); }, this);
+                    break;
+                case 'draw':
+                    this._note(440, t, 0.16, 'sine', 0.14);
+                    this._note(440, t + 0.19, 0.16, 'sine', 0.14);
+                    break;
+                case 'level': // seviye atlama jeneriği
+                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { this._note(f, t + i * 0.08, 0.3, 'square', 0.10); }, this);
+                    this._note(1568, t + 0.42, 0.4, 'triangle', 0.12);
+                    break;
+                case 'quest': // görev tamam çınlaması
+                    [880, 1174.7].forEach(function (f, i) { this._note(f, t + i * 0.1, 0.22, 'sine', 0.16); }, this);
+                    break;
+                case 'ready':
+                    this._note(740, t, 0.1, 'triangle', 0.18);
+                    this._note(988, t + 0.09, 0.12, 'triangle', 0.16);
+                    break;
+                case 'like':
+                    this._note(988, t, 0.09, 'sine', 0.14);
+                    break;
+                case 'post':
+                    [660, 880].forEach(function (f, i) { this._note(f, t + i * 0.07, 0.14, 'triangle', 0.14); }, this);
+                    break;
+            }
+        }
     },
     initChallengeOverlay: function() {
         // Meydan okuma: ?ch=KOD varsa oyun boyunca mini sohbet paneli açılır

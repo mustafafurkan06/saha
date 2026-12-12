@@ -99,10 +99,32 @@ const POOL = [
   {
     id: 'rota60', title: "Rota'da 60 puan kazan", xp: 50, target: 60,
     match: (ev) => (ev.type === 'score' && ev.game === 'rota' ? Math.max(0, ev.score || 0) : 0)
+  },
+  // Faz5 — havuz genişletme (tekrarsızlık)
+  {
+    id: 'pos5', title: '5 oyunda puan kazan', xp: 60, target: 5,
+    match: (ev) => (ev.type === 'score' && ev.score > 0 ? 1 : 0)
+  },
+  {
+    id: 'earn400', title: 'Bugün 400 puan kazan', xp: 70, target: 400,
+    match: (ev) => (ev.type === 'score' ? Math.max(0, ev.score || 0) : 0)
+  },
+  { id: 'play7', title: '7 oyun oyna', xp: 70, target: 7, match: (ev) => (ev.type === 'score' ? 1 : 0) },
+  {
+    id: 'rota4', title: "Rota'da 4 tur oyna", xp: 55, target: 4,
+    match: (ev) => (ev.type === 'score' && ev.game === 'rota' ? 1 : 0)
+  },
+  {
+    id: 't38play', title: "38-0'da 3 kez oyna", xp: 55, target: 3,
+    match: (ev) => (ev.type === 'score' && ev.game === '38-0' ? 1 : 0)
+  },
+  {
+    id: 'hard150', title: 'Tek oyunda 150+ puan', xp: 65, target: 150,
+    match: (ev) => (ev.type === 'score' && ev.score >= 150 ? ev.score : 0)
   }
 ];
 // Oyun başına3'lük görevler (havuzu genişletir → tekrarsızlık)
-['golcu', 'kayip11', 'izgara9', 'anagram', 'draft'].forEach((g) => {
+['golcu', 'kayip11', 'izgara9', 'anagram', 'draft', 'ortak-futbolcu', 'kariyer', 'piyasa'].forEach((g) => {
   POOL.push({
     id: 'play_' + g, title: (GAME_NAMES[g] || g) + ' oyununu 3 kez oyna', xp: 45, target: 3,
     match: (ev) => (ev.type === 'score' && ev.game === g ? 1 : 0)

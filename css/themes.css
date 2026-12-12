@@ -276,3 +276,51 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; }
 .footer-copy{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:6px; }
 .footer-copy .sep{ color:var(--line); }
 .version-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--pitch); background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); padding:2px 10px; border-radius:12px; text-transform:uppercase; }
+
+/* ---------- KUTUP GECESİ (Buz) — Faz5 ---------- */
+body.theme-buz{
+  --navy:#0a1628; --navy-2:#0f2138; --pitch:#5ad1ff; --pitch-dim:#2b93c9;
+  --amber:#ffd97a; --chalk:#eef7ff; --grey:#8aa3b8; --red:#ff6b6b;
+  --line:rgba(234,246,255,0.10); --glow:rgba(90,209,255,0.45);
+  --amb-a:#16324f; --amb-b:#060d18;
+}
+body.theme-buz{
+  background: radial-gradient(1200px 620px at 50% -8%, #16324f 0%, var(--navy) 55%, #060d18 100%);
+}
+body.theme-buz .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(120,220,255,0.13), transparent 40%, transparent 60%, rgba(180,240,255,0.08)); }
+body.theme-buz h1{ text-shadow:0 0 34px rgba(90,209,255,0.40); }
+body.theme-buz .lb-row.me{ border-color:var(--pitch); background:rgba(90,209,255,0.06); }
+body.theme-buz .game-card:hover{ box-shadow:0 16px 40px rgba(90,209,255,0.18); }
+body.theme-buz .game-card::before{ background:linear-gradient(160deg, rgba(90,209,255,0.06), transparent 60%); }
+
+/* ---------- GÜN BATIMI — Faz5 ---------- */
+body.theme-gunbatimi{
+  --navy:#221226; --navy-2:#2c1a33; --pitch:#ff9d5c; --pitch-dim:#e0763a;
+  --amber:#ffd166; --chalk:#fff3e8; --grey:#c0a393; --red:#ff5c7a;
+  --line:rgba(255,235,220,0.10); --glow:rgba(255,157,92,0.45);
+  --amb-a:#3a1c2e; --amb-b:#160c1a;
+}
+body.theme-gunbatimi{
+  background: radial-gradient(1200px 620px at 50% -8%, #4a2440 0%, var(--navy) 55%, #160c1a 100%);
+}
+body.theme-gunbatimi .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(255,180,90,0.14), transparent 40%, transparent 60%, rgba(255,110,160,0.10)); }
+body.theme-gunbatimi h1{ text-shadow:0 0 34px rgba(255,157,92,0.40); }
+body.theme-gunbatimi .lb-row.me{ border-color:var(--pitch); background:rgba(255,157,92,0.06); }
+body.theme-gunbatimi .game-card:hover{ box-shadow:0 16px 40px rgba(255,157,92,0.18); }
+body.theme-gunbatimi .game-card::before{ background:linear-gradient(160deg, rgba(255,157,92,0.07), transparent 60%); }
+
+/* ---------- ORMAN FENERİ — Faz5 ---------- */
+body.theme-orman{
+  --navy:#0a1a12; --navy-2:#0f241a; --pitch:#4ade80; --pitch-dim:#22c55e;
+  --amber:#ffe08a; --chalk:#eefbf3; --grey:#8fae9d; --red:#ff6b6b;
+  --line:rgba(230,255,240,0.09); --glow:rgba(74,222,128,0.45);
+  --amb-a:#123524; --amb-b:#06110b;
+}
+body.theme-orman{
+  background: radial-gradient(1200px 620px at 50% -8%, #123524 0%, var(--navy) 55%, #06110b 100%);
+}
+body.theme-orman .floodlight{ background: conic-gradient(from 200deg at 50% 0%, rgba(120,255,170,0.10), transparent 40%, transparent 60%, rgba(74,222,128,0.10)); }
+body.theme-orman h1{ text-shadow:0 0 34px rgba(74,222,128,0.38); }
+body.theme-orman .lb-row.me{ border-color:var(--pitch); background:rgba(74,222,128,0.06); }
+body.theme-orman .game-card:hover{ box-shadow:0 16px 40px rgba(74,222,128,0.18); }
+body.theme-orman .game-card::before{ background:linear-gradient(160deg, rgba(74,222,128,0.06), transparent 60%); }

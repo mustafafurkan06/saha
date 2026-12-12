@@ -11,7 +11,7 @@
 <title>SAHA — Günlük Futbol Bulmacaları</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=14">
+<link rel="stylesheet" href="css/themes.css?v=15">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); --glow:rgba(63,163,77,0.45); --amb-a:#123448; --amb-b:#081420; }
 /* Tema CSS'i ortak dosyada: css/themes.css (4 tema) */
@@ -278,6 +278,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     <a href="profil.html">Profil</a>
     <a href="liderlik.html">Liderlik</a>
     <a href="akis.html">Akış</a>
+    <a id="soundToggle" style="cursor:pointer;">Ses: Açık</a>
     <a class="logout" id="logoutBtn">Çıkış</a>
   </div>
 </div>
@@ -546,6 +547,19 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   const loginError = document.getElementById('loginError');
   const skipLogin = document.getElementById('skipLogin');
   const logoutBtn = document.getElementById('logoutBtn');
+  const soundToggle = document.getElementById('soundToggle');
+  function paintSound() {
+    if (soundToggle) soundToggle.textContent = 'Ses: ' + ((window.SAHA && SAHA.sfx && SAHA.sfx.isEnabled()) ? 'Açık' : 'Kapalı');
+  }
+  if (soundToggle) {
+    paintSound();
+    soundToggle.addEventListener('click', () => {
+      if (!window.SAHA || !SAHA.sfx) return;
+      const on = SAHA.sfx.toggle();
+      paintSound();
+      if (on) SAHA.sfx.play('ready');
+    });
+  }
   const sahaTitle = document.getElementById('sahaTitle');
   const sahaSub = document.getElementById('sahaSub');
   let loginOpen = false;
