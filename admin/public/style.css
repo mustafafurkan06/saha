@@ -941,3 +941,8 @@ label { font-size: 13px; color: var(--text-muted); display: flex; flex-direction
 .t38-inline-edit-actions {
   display: flex; gap: 8px; justify-content: flex-end;
 }
+
+/* ---------- Emoji temizliginden bos kalan ikon butonlari ---------- */
+.t38-act-btn.edit-btn::before { content: "✎"; font-size: 16px; line-height: 1; }
+.t38-act-btn.del-btn::before { content: "✕"; font-size: 14px; line-height: 1; font-weight: 700; }
+.modal-close::before { content: "✕"; font-size: 16px; line-height: 1; font-weight: 600; }

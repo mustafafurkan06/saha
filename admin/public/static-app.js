@@ -191,6 +191,219 @@
       if (avgBar) avgBar.style.width = Math.min(100, avg) + '%';
     }
     renderDashboardExtras();
+    renderDashUpdates();
+  }
+
+  // ----- Dashboard: son güncellemeler (public /api/updates) -----
+  function renderDashUpdates() {
+    var el = $('dash-updates');
+    if (!el) return;
+    fetch('/api/updates?limit=3', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var ups = (d && d.updates) || [];
+        if (!ups.length) {
+          el.innerHTML = '<div class="empty-msg" style="padding:20px;">Henüz yayınlanmış güncelleme yok. "Güncelleme" sekmesinden ilk haftalık yayını yapın.</div>';
+          return;
+        }
+        el.innerHTML = ups.map(function (u) {
+          var first = (u.notes || '').split('\n').filter(Boolean)[0] || '';
+          var plat = u.platform === 'mobil' ? 'Mobil' : (u.platform === 'her-ikisi' ? 'Web+Mobil' : 'Web');
+          return '<div style="padding:10px 0; border-bottom:1px solid var(--border);">' +
+            '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">' +
+              '<b style="color:var(--text-strong);">' + escapeHtml(u.version) + '</b>' +
+              '<span style="color:var(--text);">' + escapeHtml(u.title) + '</span>' +
+              '<span class="badge badge-muted">' + plat + '</span>' +
+              '<span class="text-muted" style="font-size:12px; margin-left:auto;">' + new Date(u.date).toLocaleDateString('tr-TR') + '</span>' +
+            '</div>' +
+            (first ? '<div class="text-muted" style="font-size:12.5px; margin-top:3px;">' + escapeHtml(first) + '</div>' : '') +
+          '</div>';
+        }).join('');
+      })
+      .catch(function () { el.innerHTML = '<div class="empty-msg" style="padding:20px;">Güncellemeler yüklenemedi.</div>'; });
+  }
+
+  // ----- Güncelleme Merkezi -----
+  function setupUpdates() {
+    var listEl = $('upd-list');
+    if (!listEl) return;
+    var editingId = null;
+    var versionEl = $('upd-version');
+    var titleEl = $('upd-title');
+    var platformEl = $('upd-platform');
+    var notesEl = $('upd-notes');
+    var statusEl = $('upd-status');
+    var saveBtn = $('upd-save');
+    var cancelBtn = $('upd-cancel');
+    var formTitle = $('upd-form-title');
+    var msgEl = $('upd-msg');
+
+    function tk() { return window.getAdminToken ? window.getAdminToken() : null; }
+
+    function load() {
+      var t = tk();
+      if (!t) { listEl.innerHTML = '<div class="empty-msg">Oturum gerekli.</div>'; return; }
+      fetch('/api/admin/updates', { headers: { 'x-admin-token': t }, cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) { renderList((d && d.updates) || []); })
+        .catch(function (e) { listEl.innerHTML = '<div class="empty-msg">Liste alınamadı: ' + escapeHtml(e.message) + '</div>'; });
+    }
+
+    function renderList(items) {
+      if (!items.length) {
+        listEl.innerHTML = '<div class="empty-msg">Henüz güncelleme yok. İlk haftalık yayını yapın!</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(function (u) {
+        var notes = (u.notes || '').split('\n').filter(Boolean)
+          .map(function (l) { return '• ' + escapeHtml(l); }).join('<br>') || '<span class="text-muted">—</span>';
+        var badge = u.status === 'yayinda'
+          ? '<span class="badge badge-success">Yayında</span>'
+          : '<span class="badge badge-muted">Taslak</span>';
+        var plat = u.platform === 'mobil' ? 'Mobil' : (u.platform === 'her-ikisi' ? 'Web+Mobil' : 'Web');
+        return '<div class="mini-stat" style="margin-bottom:10px; min-width:0;">' +
+          '<div style="display:flex; justify-content:space-between; gap:8px; align-items:center; flex-wrap:wrap;">' +
+            '<div class="m-label">' + escapeHtml(u.version) + ' — ' + escapeHtml(u.title) + '</div>' +
+            '<div style="display:flex; gap:6px;">' + badge + '<span class="badge badge-muted">' + plat + '</span></div>' +
+          '</div>' +
+          '<div class="m-value" style="color:var(--text-muted); font-size:12px;">' + new Date(u.date).toLocaleString('tr-TR') + '</div>' +
+          '<div style="margin-top:6px; font-size:13px; line-height:1.5;">' + notes + '</div>' +
+          '<div style="margin-top:10px; display:flex; gap:8px;">' +
+            '<button class="btn btn-ghost btn-sm" data-updedit="' + u.id + '">Düzenle</button>' +
+            '<button class="btn btn-ghost btn-sm" data-upddel="' + u.id + '">Sil</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      Array.prototype.forEach.call(listEl.querySelectorAll('[data-updedit]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var id = parseInt(btn.getAttribute('data-updedit'), 10);
+          var u = items.filter(function (x) { return x.id === id; })[0];
+          if (!u) return;
+          editingId = id;
+          versionEl.value = u.version || '';
+          titleEl.value = u.title || '';
+          platformEl.value = u.platform || 'web';
+          notesEl.value = u.notes || '';
+          statusEl.value = u.status || 'yayinda';
+          formTitle.textContent = 'Güncelleme Düzenle: ' + u.version;
+          saveBtn.textContent = 'Kaydet';
+          cancelBtn.classList.remove('hidden');
+          if (msgEl) msgEl.textContent = '';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+      Array.prototype.forEach.call(listEl.querySelectorAll('[data-upddel]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var id = parseInt(btn.getAttribute('data-upddel'), 10);
+          if (!confirm('Bu güncelleme silinsin mi?')) return;
+          var t = tk();
+          if (!t) { toast('Oturum süresi doldu.', 'error'); return; }
+          fetch('/api/admin/updates/' + id, { method: 'DELETE', headers: { 'x-admin-token': t } })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function () { toast('Güncelleme silindi.', 'success'); if (editingId === id) resetForm(); load(); })
+            .catch(function (e) { toast('Silinemedi: ' + e.message, 'error'); });
+        });
+      });
+    }
+
+    function resetForm() {
+      editingId = null;
+      versionEl.value = '';
+      titleEl.value = '';
+      platformEl.value = 'web';
+      notesEl.value = '';
+      statusEl.value = 'yayinda';
+      formTitle.textContent = 'Yeni Güncelleme';
+      saveBtn.textContent = 'Yayınla';
+      cancelBtn.classList.add('hidden');
+      if (msgEl) msgEl.textContent = '';
+    }
+
+    saveBtn.addEventListener('click', function () {
+      var t = tk();
+      if (!t) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
+      var payload = {
+        version: versionEl.value.trim(),
+        title: titleEl.value.trim(),
+        platform: platformEl.value,
+        notes: notesEl.value,
+        status: statusEl.value
+      };
+      if (!payload.version || !payload.title) { if (msgEl) msgEl.textContent = 'Sürüm ve başlık zorunlu.'; return; }
+      var url = editingId ? '/api/admin/updates/' + editingId : '/api/admin/updates';
+      var method = editingId ? 'PUT' : 'POST';
+      saveBtn.disabled = true;
+      fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': t },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; }); })
+        .then(function () {
+          toast(editingId ? 'Güncelleme kaydedildi.' : (payload.status === 'yayinda' ? 'Güncelleme yayınlandı!' : 'Taslak kaydedildi.'), 'success');
+          resetForm();
+          load();
+          renderDashUpdates();
+        })
+        .catch(function (e) { if (msgEl) msgEl.textContent = 'Hata: ' + e.message; })
+        .then(function () { saveBtn.disabled = false; });
+    });
+
+    cancelBtn.addEventListener('click', resetForm);
+    window._reloadUpdatesList = load;
+    load();
+  }
+
+  // ----- Site Görünümü (başlık / duyurular) -----
+  function setupSiteConfig() {
+    var titleEl = $('sc-title');
+    if (!titleEl) return;
+    var subtitleEl = $('sc-subtitle');
+    var bannersEl = $('sc-banners');
+    var saveBtn = $('sc-save');
+    var msgEl = $('sc-msg');
+
+    function tk() { return window.getAdminToken ? window.getAdminToken() : null; }
+
+    function fill(cfg) {
+      titleEl.value = cfg.siteTitle || 'SAHA';
+      subtitleEl.value = cfg.siteSubtitle || '';
+      bannersEl.value = (cfg.banners || []).map(function (b) {
+        return (b.type === 'warn' ? 'warn: ' : b.type === 'success' ? 'ok: ' : '') + b.text;
+      }).join('\n');
+    }
+
+    function load() {
+      fetch('/api/site-config', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(fill)
+        .catch(function () { if (msgEl) msgEl.textContent = 'Ayarlar yüklenemedi.'; });
+    }
+
+    saveBtn.addEventListener('click', function () {
+      var t = tk();
+      if (!t) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
+      var lines = bannersEl.value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      var banners = lines.map(function (l) {
+        var type = 'info';
+        if (/^warn:\s*/i.test(l)) { type = 'warn'; l = l.replace(/^warn:\s*/i, ''); }
+        else if (/^ok:\s*/i.test(l)) { type = 'success'; l = l.replace(/^ok:\s*/i, ''); }
+        return { type: type, text: l };
+      });
+      saveBtn.disabled = true;
+      fetch('/api/admin/site-config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': t },
+        body: JSON.stringify({ siteTitle: titleEl.value, siteSubtitle: subtitleEl.value, banners: banners })
+      })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; }); })
+        .then(function () { toast('Site görünümü kaydedildi.', 'success'); if (msgEl) msgEl.textContent = 'Kaydedildi — siteyi yenileyince görünür.'; })
+        .catch(function (e) { if (msgEl) msgEl.textContent = 'Hata: ' + e.message; })
+        .then(function () { saveBtn.disabled = false; });
+    });
+
+    load();
   }
 
   function renderDashboardExtras() {
@@ -1958,11 +2171,14 @@
   setupActionButtons();
   setupFeedback();
   setupTeamEras();
+  setupUpdates();
+  setupSiteConfig();
 
   // Giriş yapıldıktan sonra (token o an hazır olduğunda) geri bildirimleri
   // tekrar yükle — sayfa ilk açıldığında henüz giriş yapılmamış olabilir.
   window.onAdminAuthenticated = function () {
     loadFeedback();
+    if (window._reloadUpdatesList) window._reloadUpdatesList();
   };
   // ============ AKILLI AJAN ============
   window.switchAgentTab = function(tabId) {

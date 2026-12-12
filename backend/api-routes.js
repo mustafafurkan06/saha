@@ -18,6 +18,8 @@ const TeamRenamesStore = require('./team-renames-store');
 const TeamExtrasStore = require('./team-extras-store');
 const GameExtrasStore = require('./game-extras-store');
 const SocialStore = require('./social-store');
+const UpdatesStore = require('./updates-store');
+const SiteConfigStore = require('./site-config-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -182,10 +184,6 @@ router.get('/players', (req, res) => {
 
 router.post('/admin/login', (req, res) => {
   const { password } = req.body || {};
-  // GEÇİCİ tanılama logu
-  console.log('[LOGIN-DEBUG] ip=' + req.ip, 'ua=' + (req.headers['user-agent'] || '').slice(0, 60),
-    'bodyKeys=' + JSON.stringify(Object.keys(req.body || {})),
-    'got=' + JSON.stringify(password));
   if (!password) return res.status(400).json({ error: 'Şifre gerekli' });
 
   const token = AdminAuth.login(password);
@@ -598,6 +596,72 @@ router.put('/admin/game-extras/:game', AdminAuth.requireAdmin, (req, res) => {
     const { items } = req.body || {};
     const count = GameExtrasStore.setGame(req.params.game, items);
     res.json({ ok: true, count });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ---- Güncellemeler (haftalık yayın yönetimi) ----
+router.get('/updates', (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const limit = Math.min(parseInt(req.query.limit, 10) || 20, 100);
+    res.json({ updates: UpdatesStore.list(true).slice(0, limit) });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/admin/updates', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json({ updates: UpdatesStore.list(false) });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/admin/updates', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const item = UpdatesStore.create(req.body || {});
+    res.json({ ok: true, item });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.put('/admin/updates/:id', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const item = UpdatesStore.update(parseInt(req.params.id, 10), req.body || {});
+    res.json({ ok: true, item });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.delete('/admin/updates/:id', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    UpdatesStore.remove(parseInt(req.params.id, 10));
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ---- Site gorunumu (baslik / duyurular) ----
+router.get('/site-config', (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json(SiteConfigStore.get());
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.put('/admin/site-config', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const cfg = SiteConfigStore.set(req.body || {});
+    res.json({ ok: true, config: cfg });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

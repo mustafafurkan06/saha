@@ -36,7 +36,8 @@
       <button class="nav-item active" data-page="dashboard"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M10 21v-6h4v6"/></svg></span><span>Özet</span></button>
       <div class="nav-group-label">Veritabanı</div>
       <button class="nav-item" data-page="players"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.9-3.6 3.6-5.6 6.5-5.6s5.6 2 6.5 5.6"/><circle cx="17.2" cy="9.2" r="2.4"/><path d="M16.4 14.6c2.5.3 4.5 2 5.2 5"/></svg></span><span>Oyuncular</span></button>
-      <button class="nav-item" data-page="about"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span>38-0 & Oyunlar</span></button>
+      <button class="nav-item" data-page="about"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span>Oyunlar</span></button>
+      <button class="nav-item" data-page="updates"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/><path d="M12 8v4.2l3 1.8"/></svg></span><span>Güncelleme</span></button>
       <button class="nav-item" data-page="backup"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h11l3.5 3.5v13.5H5z"/><path d="M8.5 3.5v5.5h7V3.5"/><rect x="8" y="13.5" width="8" height="5.5" rx="1"/></svg></span><span>Yedekleme</span></button>
       <button class="nav-item" data-page="agent"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5 9.3 11.7 4.5 10l4.8-1.7z"/><path d="M18 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></span><span>Ajan</span></button>
       <button class="nav-item" data-page="feedback"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9.5a6 6 0 1 0-12 0c0 5.5-2.5 7-2.5 7h17S18 15 18 9.5"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></span><span>Bildirimler</span><span class="nav-count hidden" id="fb-count"></span></button>
@@ -133,6 +134,11 @@
         <div class="card"><div class="card-head"><h3>En Güçlü 10 Oyuncu</h3></div><div id="top-players"><div class="empty-msg">Yükleniyor...</div></div></div>
         <div class="card"><div class="card-head"><h3>Mevki Dağılımı</h3></div><div id="mevki-chart"><div class="empty-msg">Yükleniyor...</div></div></div>
         <div class="card"><div class="card-head"><h3>En Kalabalık 10 Takım</h3></div><div id="kulup-chart"><div class="empty-msg">Yükleniyor...</div></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Son Güncellemeler</h3><button class="btn btn-ghost btn-sm" onclick="document.querySelector('.nav-item[data-page=updates]').click()">Yönet</button></div>
+        <div id="dash-updates"><div class="empty-msg">Yükleniyor...</div></div>
       </div>
     </section>
     
@@ -557,6 +563,69 @@
 
       
 
+    <!-- ============ GÜNCELLEME MERKEZİ ============ -->
+    <section class="page" id="page-updates">
+      <div class="page-head">
+        <div>
+          <h1>Güncelleme Merkezi</h1>
+          <span class="page-sub">Haftalık yayınlarınızı ve site görünümünü yönetin — "Yayında" olanlar siteye "Ne Yenilik?" olarak düşer.</span>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <div class="card">
+          <div class="card-head"><h3 id="upd-form-title">Yeni Güncelleme</h3></div>
+          <label>Sürüm *<input id="upd-version" class="input" placeholder="örn: v1.5"></label>
+          <label>Başlık *<input id="upd-title" class="input" placeholder="örn: Rota haritasına yeni ülkeler"></label>
+          <label>Platform
+            <select id="upd-platform">
+              <option value="web">Web</option>
+              <option value="mobil">Mobil</option>
+              <option value="her-ikisi">Web + Mobil</option>
+            </select>
+          </label>
+          <label>Notlar (her satır bir madde)
+            <textarea id="upd-notes" rows="6" placeholder="38-0'a yeni dönem eklendi&#10;Akıllı Ajan araması hızlandı&#10;Hata düzeltmeleri"></textarea>
+          </label>
+          <label>Durum
+            <select id="upd-status">
+              <option value="yayinda">Yayında</option>
+              <option value="taslak">Taslak</option>
+            </select>
+          </label>
+          <div style="display:flex; gap:10px;">
+            <button id="upd-save" class="btn btn-success" style="flex:1;">Yayınla</button>
+            <button id="upd-cancel" class="btn btn-ghost hidden">Vazgeç</button>
+          </div>
+          <div id="upd-msg" class="text-muted" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Tüm Yayınlar</h3></div>
+          <div id="upd-list"><div class="empty-msg">Yükleniyor...</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Site Görünümü (Başlık & Duyurular)</h3></div>
+        <div class="grid-2">
+          <div>
+            <label>Site Başlığı<input id="sc-title" class="input" placeholder="SAHA" maxlength="60"></label>
+            <label>Alt Başlık<input id="sc-subtitle" class="input" placeholder="Günlük Futbol Bulmacaları" maxlength="160"></label>
+          </div>
+          <div>
+            <label>Duyurular (her satır bir banner; tür için başında <code>warn:</code> veya <code>ok:</code> yazılabilir)
+              <textarea id="sc-banners" rows="5" placeholder="Yeni sezon başladı!&#10;warn: Bakım çalışması10 dakika sürecek"></textarea>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button id="sc-save" class="btn btn-primary">Kaydet</button>
+          <span id="sc-msg" class="text-muted"></span>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ GERİ BİLDİRİMLER ============ -->
     <section class="page" id="page-feedback">
       <div class="page-head">
@@ -681,7 +750,7 @@
 <script src="../../data/kayip11-matches.js?v=3"></script>
 <script src="../../data/rota-players.js?v=3"></script>
 <script src="../../data/common-players.js?v=3"></script>
-<script src="static-app.js?v=13"></script>
+<script src="static-app.js?v=14"></script>
 <script src="extras-sync.js?v=1"></script>
 </body>
 </html>
