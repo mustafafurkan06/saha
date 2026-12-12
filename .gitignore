@@ -12,3 +12,4 @@ backend/out/*.json
 .DS_Store
 *.log
 backend/data/quests-data.json
+backend/data/*-data.json
