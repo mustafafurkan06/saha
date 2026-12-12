@@ -1813,8 +1813,12 @@
   window.switchAgentTab = function(tabId) {
     document.querySelectorAll('.agent-tab-content').forEach(function(el) { el.style.display = 'none'; });
     document.querySelectorAll('.agent-tabs button').forEach(function(el) { el.classList.remove('active'); });
-    document.getElementById('agent-tab-' + tabId).style.display = 'block';
-    event.target.classList.add('active');
+    var panel = document.getElementById('agent-tab-' + tabId);
+    if (!panel) return;
+    panel.style.display = 'block';
+    var btn = document.querySelector('.agent-tabs button[data-tab="' + tabId + '"]');
+    if (btn) btn.classList.add('active');
+    try { localStorage.setItem('saha_agent_tab', tabId); } catch (e) {}
   };
 
     window.searchTeamApi = async function() {
@@ -1912,26 +1916,27 @@ function renderAgentPreview() {
         var uyrukColor = (p.uyruk === 'Bilinmiyor') ? 'color:#ff6b6b; font-weight:bold;' : 'color:#fff;';
         
         html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2);">';
-        html += '<td style="padding:4px;"><input type="text" value="' + p.name.replace(/"/g, '&quot;') + '" onchange="window.tempAgentPlayers['+i+'].name=this.value" style="width:120px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="text" value="' + p.name.replace(/"/g, '&quot;') + '" onchange="window.tempAgentPlayers['+i+'].name=this.value" style="width:120px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
         
-        html += '<td style="padding:4px;"><select onchange="window.tempAgentPlayers['+i+'].mevki=this.value" style="width:90px; background:#222; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;">';
+        html += '<td style="padding:4px;"><select onchange="window.tempAgentPlayers['+i+'].mevki=this.value" style="width:90px; background:#222; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:6px 8px; border-radius:8px; font-size:13px;">';
         var mevkiler = ['Kaleci', 'Defans', 'Orta Saha', 'Kanat', 'Forvet'];
         mevkiler.forEach(function(m) {
             html += '<option value="'+m+'" '+(p.mevki===m?'selected':'')+'>'+m+'</option>';
         });
         html += '</select></td>';
         
-        html += '<td style="padding:4px;"><input type="text" value="' + p.uyruk.replace(/"/g, '&quot;') + '" onchange="window.tempAgentPlayers['+i+'].uyruk=this.value" style="width:100px; background:transparent; border:1px solid rgba(255,255,255,0.2); ' + uyrukColor + ' padding:4px; border-radius:4px;"></td>';
-        html += '<td style="padding:4px;"><input type="number" value="' + p.yas + '" onchange="window.tempAgentPlayers['+i+'].yas=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
-        html += '<td style="padding:4px;"><input type="number" value="' + p.guc + '" onchange="window.tempAgentPlayers['+i+'].guc=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--amber); font-weight:bold; padding:4px; border-radius:4px;"></td>';
-        html += '<td style="padding:4px;"><input type="number" step="0.1" value="' + p.deger + '" onchange="window.tempAgentPlayers['+i+'].deger=parseFloat(this.value)" style="width:60px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--green); padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="text" value="' + p.uyruk.replace(/"/g, '&quot;') + '" onchange="window.tempAgentPlayers['+i+'].uyruk=this.value" style="width:100px; background:transparent; border:1px solid rgba(255,255,255,0.2); ' + uyrukColor + ' padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.yas + '" onchange="window.tempAgentPlayers['+i+'].yas=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.guc + '" onchange="window.tempAgentPlayers['+i+'].guc=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--amber); font-weight:bold; padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" step="0.1" value="' + p.deger + '" onchange="window.tempAgentPlayers['+i+'].deger=parseFloat(this.value)" style="width:60px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--green); padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
         
         html += '<td style="padding:4px;"><button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="window.tempAgentPlayers['+i+'].deleted=true; renderAgentPreview()">Sil</button></td>';
         html += '</tr>';
     });
     
     html += '</table></div>';
-    html += '<button class="btn btn-success" style="margin-top:15px; width:100%; font-size:15px; padding:10px;" onclick="window.commitAgentPlayers()">Tümünü Onayla ve Veritabanına Yaz</button>';
+    var alive = window.tempAgentPlayers.filter(function(p) { return !p.deleted; }).length;
+    html += '<div class="agent-commit"><div class="agent-commit-info"><b>' + alive + '</b> oyuncu hazır</div><button class="btn btn-success" onclick="window.commitAgentPlayers()">✅ Tümünü Veritabanına Ekle</button></div>';
     res.innerHTML = html;
 }
 
@@ -1942,11 +1947,11 @@ function renderAgentPreview() {
     var promptStr = document.getElementById('ai-squad-prompt').value.trim();
     
     if(!apiKey) {
-      alert("Lütfen Gemini API Key girin! Ücretsiz almak için linke tıklayabilirsiniz.");
+      toast('Gemini API Key girin! Ücretsiz almak için linke tıklayabilirsiniz.', 'error');
       return;
     }
     if(!promptStr) {
-      alert("Lütfen takım ve dönem yazın!");
+      toast('Lütfen takım ve dönem yazın! (Örn: Ankaragücü 1990-1999)', 'error');
       return;
     }
     
@@ -1997,38 +2002,39 @@ function renderAgentPreview() {
         if(p.deleted) return;
         
         html += '<tr style="border-bottom:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.2);">';
-        html += '<td style="padding:4px;"><input type="text" value="' + (p.name?p.name.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].name=this.value" style="width:120px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="text" value="' + (p.name?p.name.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].name=this.value" style="width:120px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
         
-        html += '<td style="padding:4px;"><select onchange="window.tempEfsanePlayers['+i+'].mevki=this.value" style="width:90px; background:#222; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;">';
+        html += '<td style="padding:4px;"><select onchange="window.tempEfsanePlayers['+i+'].mevki=this.value" style="width:90px; background:#222; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:6px 8px; border-radius:8px; font-size:13px;">';
         var mevkiler = ['Kaleci', 'Defans', 'Orta Saha', 'Kanat', 'Forvet'];
         mevkiler.forEach(function(m) {
             html += '<option value="'+m+'" '+(p.mevki===m?'selected':'')+'>'+m+'</option>';
         });
         html += '</select></td>';
         
-        html += '<td style="padding:4px;"><input type="text" value="' + (p.uyruk?p.uyruk.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].uyruk=this.value" style="width:100px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
-        html += '<td style="padding:4px;"><input type="number" value="' + p.yas + '" onchange="window.tempEfsanePlayers['+i+'].yas=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:4px; border-radius:4px;"></td>';
-        html += '<td style="padding:4px;"><input type="number" value="' + p.guc + '" onchange="window.tempEfsanePlayers['+i+'].guc=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--amber); font-weight:bold; padding:4px; border-radius:4px;"></td>';
-        html += '<td style="padding:4px;"><input type="text" value="' + p.era + '" onchange="window.tempEfsanePlayers['+i+'].era=this.value" style="width:70px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--green); padding:4px; border-radius:4px;"></td>';
+        html += '<td style="padding:4px;"><input type="text" value="' + (p.uyruk?p.uyruk.replace(/"/g, '&quot;'):'') + '" onchange="window.tempEfsanePlayers['+i+'].uyruk=this.value" style="width:100px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.yas + '" onchange="window.tempEfsanePlayers['+i+'].yas=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:#fff; padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
+        html += '<td style="padding:4px;"><input type="number" value="' + p.guc + '" onchange="window.tempEfsanePlayers['+i+'].guc=parseInt(this.value)" style="width:50px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--amber); font-weight:bold; padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
+        html += '<td style="padding:4px;"><input type="text" value="' + p.era + '" onchange="window.tempEfsanePlayers['+i+'].era=this.value" style="width:70px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:var(--green); padding:6px 8px; border-radius:8px; font-size:13px;"></td>';
         
         html += '<td style="padding:4px;"><button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="window.tempEfsanePlayers['+i+'].deleted=true; renderEfsanePreview()">Sil</button></td>';
         html += '</tr>';
     });
     
     html += '</table></div>';
-    html += '<button class="btn btn-success" style="margin-top:15px; width:100%; font-size:15px; padding:10px;" onclick="window.commitEfsanePlayers()">Tümünü Onayla ve Efsanelere Kaydet</button>';
+    var aliveE = window.tempEfsanePlayers.filter(function(p) { return !p.deleted; }).length;
+    html += '<div class="agent-commit"><div class="agent-commit-info"><b>' + aliveE + '</b> oyuncu hazır</div><button class="btn btn-success" onclick="window.commitEfsanePlayers()">✅ Tümünü Efsanelere Kaydet</button></div>';
     res.innerHTML = html;
   };
 
   window.commitEfsanePlayers = function() {
     var token = window.getAdminToken ? window.getAdminToken() : null;
     if (!token) {
-        alert('DİKKAT: Admin girişi yapmadan oyuncu ekleyemezsiniz!');
+        toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error');
         return;
     }
 
     var valid = window.tempEfsanePlayers.filter(function(p) { return !p.deleted; });
-    if(valid.length === 0) return alert("Kaydedilecek oyuncu yok!");
+    if(valid.length === 0) { toast('Kaydedilecek oyuncu yok!', 'error'); return; }
     
     let added = 0;
     let maxId = 0;
@@ -2056,7 +2062,155 @@ function renderAgentPreview() {
     saveAll();
     window.tempEfsanePlayers = [];
     document.getElementById('agent-efsane-result').innerHTML = '';
-    alert(added + ' efsane oyuncu başarıyla eklendi! Veritabanına kaydedildi.');
+    toast(added + ' efsane oyuncu eklendi!', 'success');
+  };
+
+  // ============================================================
+  // AKILLI AJAN — Güncel Kadro: veritabanına yazma (eksikti, eklendi)
+  // ============================================================
+  window.commitAgentPlayers = function() {
+    var token = window.getAdminToken ? window.getAdminToken() : null;
+    if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
+
+    var valid = (window.tempAgentPlayers || []).filter(function(p) { return !p.deleted; });
+    if (valid.length === 0) { toast('Kaydedilecek oyuncu yok!', 'error'); return; }
+
+    var maxId = 0;
+    for (var m = 0; m < players.length; m++) { if (players[m].id > maxId) maxId = players[m].id; }
+
+    var added = 0, skipped = 0;
+    valid.forEach(function(p) {
+      var key = ((p.name || '') + '|' + (p.kulup || '')).trim().toLowerCase();
+      var exists = players.some(function(x) {
+        return (((x.name || '') + '|' + (x.kulup || '')).trim().toLowerCase() === key);
+      });
+      if (exists) { skipped++; return; }
+      maxId++;
+      players.push({
+        id: maxId,
+        name: p.name,
+        uyruk: p.uyruk || 'Bilinmiyor',
+        lig: p.lig || '',
+        kulup: p.kulup || 'Bilinmiyor',
+        mevki: p.mevki || 'Orta Saha',
+        yas: p.yas || 25,
+        no: p.no || 0,
+        ayak: p.ayak || 'Sağ',
+        zorluk: 1,
+        deger: p.deger || 1,
+        guc: p.guc || 70
+      });
+      added++;
+    });
+
+    if (added === 0) {
+      toast('Tüm oyuncular zaten veritabanında (' + skipped + ' kayıt).', 'error');
+      return;
+    }
+    saveAll();
+    logAddedPlayers(valid, valid[0].kulup);
+    window.tempAgentPlayers = [];
+    var res = document.getElementById('agent-guncel-result');
+    if (res) {
+      res.innerHTML = '<div class="agent-commit"><div class="agent-commit-info">✅ ' + added + ' oyuncu veritabanına eklendi' + (skipped ? ' · ' + skipped + ' tekrar atlandı' : '') + '</div><button class="btn btn-ghost btn-sm" onclick="document.getElementById(\'agent-guncel-result\').innerHTML=\'\'">Kapat</button></div>';
+    }
+    toast(added + ' oyuncu veritabanına eklendi' + (skipped ? ', ' + skipped + ' tekrar atlandı' : '') + '.', 'success');
+  };
+
+  // ============================================================
+  // AKILLI AJAN — Ortak FC: Transfermarkt geçmişi çözümleme
+  // (eksikti, eklendi) — tek tıkla kaydeder, "Geri Al" sunar
+  // ============================================================
+  window.parseAgentOrtak = function() {
+    var nameEl = document.getElementById('agent-ortak-oyuncu');
+    var textEl = document.getElementById('agent-ortak-text');
+    var resEl = document.getElementById('agent-ortak-result');
+    var playerName = nameEl ? nameEl.value.trim() : '';
+    var raw = textEl ? textEl.value : '';
+    if (!playerName) { toast('Önce oyuncu adını yazın.', 'error'); return; }
+    if (!raw || raw.trim().length < 10) { toast('Transfer geçmişini yapıştırın.', 'error'); return; }
+
+    var TR_CLUBS = ['Galatasaray','Fenerbahçe','Beşiktaş','Trabzonspor','İstanbul Başakşehir','Başakşehir','Ankaragücü','MKE Ankaragücü','Gençlerbirliği','Konyaspor','Antalyaspor','Alanyaspor','Kayserispor','Demir Sivasspor','Sivasspor','Kasımpaşa','Göztepe','Çaykur Rizespor','Rizespor','Yeni Malatyaspor','Malatyaspor','Denizlispor','Gaziantep FK','Adana Demirspor','Adanaspor','Erzurumspor','Fatih Karagümrük','Karagümrük','Samsunspor','Pendikspor','Eyüpspor','Bodrum FK','Hatayspor','Ümraniyespor','Boluspor','Altay','Manisa FK','Bandırmaspor','Istanbulspor','Akhisarspor','Eskişehirspor','Sakaryaspor','Bucaspor'];
+    var FOREIGN_CLUBS = ['Real Madrid','Barcelona','Manchester United','Manchester City','Liverpool','Chelsea','Arsenal','Bayern Münih','Bayern München','Juventus','Milan','Inter','Paris Saint-Germain','Monaco','Olympique Lyon','Marsilya','Porto','Benfica','Ajax','PSV','Wolverhampton','Fulham','Norwich City','Basel','Dynamo Kyiv','Olympiacos','Celtic','Sporting Lizbon','Schalke 04','Hannover 96','Stuttgart','Hamburg','CSKA Moskova','Krasnodar','Standard Liege','Club Brugge','Zulte Waregem','Saint-Étienne','Lille','Nice','Bordeaux','Göztepe SK'];
+    var ALL = TR_CLUBS.concat(FOREIGN_CLUBS).sort(function(a, b) { return b.length - a.length; });
+    var TRset = {}; TR_CLUBS.forEach(function(c) { TRset[c] = c; });
+
+    var lower = raw.toLocaleLowerCase('tr');
+    var spans = [], found = [];
+    ALL.forEach(function(n) {
+      var needle = n.toLocaleLowerCase('tr');
+      var idx = lower.indexOf(needle);
+      while (idx !== -1) {
+        var before = idx > 0 ? lower.charAt(idx - 1) : '';
+        var after = idx + needle.length < lower.length ? lower.charAt(idx + needle.length) : '';
+        var boundary = !/[a-zçğıöşü0-9]/.test(before) && !/[a-zçğıöşü0-9]/.test(after);
+        var overlaps = spans.some(function(s) { return idx < s[1] && idx + needle.length > s[0]; });
+        if (boundary && !overlaps) {
+          spans.push([idx, idx + needle.length]);
+          found.push({ name: n, idx: idx, tr: !!TRset[n] });
+          break;
+        }
+        idx = lower.indexOf(needle, idx + 1);
+      }
+    });
+    found.sort(function(a, b) { return a.idx - b.idx; });
+
+    var trList = found.filter(function(f) { return f.tr; }).map(function(f) { return f.name; });
+    var allList = found.map(function(f) { return f.name; });
+    var team1 = '', team2 = '';
+    if (trList.length >= 2) { team1 = trList[0]; team2 = trList[1]; }
+    else if (trList.length === 1 && allList.length >= 2) {
+      team1 = trList[0];
+      team2 = allList.filter(function(c) { return c !== team1; })[0];
+    } else if (allList.length >= 2) { team1 = allList[0]; team2 = allList[1]; }
+
+    if (!team1 || !team2) {
+      if (resEl) resEl.innerHTML = '<span style="color:#ff6b6b;">En az 2 takım bulunamadı. Metnin tamamını kopyalayıp yapıştırın.</span>';
+      toast('En az 2 takım bulunamadı.', 'error');
+      return;
+    }
+
+    var extras = getCommonExtras();
+    if (extras.some(function(p) { return (p.player || '').toLowerCase() === playerName.toLowerCase(); })) {
+      if (resEl) resEl.innerHTML = '<span style="color:var(--amber);">' + escapeHtml(playerName) + ' zaten ekli.</span>';
+      toast('Bu oyuncu zaten ekli.', 'error');
+      return;
+    }
+    var maxId = 0;
+    for (var i = 0; i < extras.length; i++) if (extras[i].id > maxId) maxId = extras[i].id;
+    var entry = {
+      id: maxId + 1,
+      player: playerName,
+      team1: team1,
+      team2: team2,
+      zorluk: 3,
+      ipucu: playerName + ' — ' + team1 + ' ve ' + team2 + ' takımlarında oynadı.'
+    };
+    extras.push(entry);
+    saveCommonExtras(extras);
+    renderCommonList();
+    renderGameLibrary();
+
+    if (resEl) {
+      resEl.innerHTML = '<div class="agent-commit">' +
+        '<div class="agent-commit-info">✅ <b>' + escapeHtml(playerName) + '</b> eklendi: ' +
+        escapeHtml(team1) + ' ↔ ' + escapeHtml(team2) +
+        (found.length > 2 ? ' <span style="opacity:.7">(bulunan diğer takımlar: ' + escapeHtml(found.slice(2, 6).join(', ')) + ')</span>' : '') +
+        '</div>' +
+        '<button class="btn btn-ghost btn-sm" id="agent-ortak-undo">↩ Geri Al</button></div>';
+      var undo = document.getElementById('agent-ortak-undo');
+      if (undo) undo.addEventListener('click', function() {
+        var arr = getCommonExtras().filter(function(p) { return p.id !== entry.id; });
+        saveCommonExtras(arr);
+        renderCommonList();
+        renderGameLibrary();
+        if (resEl) resEl.innerHTML = '';
+        toast('Geri alındı.', 'success');
+      });
+    }
+    toast(playerName + ' Ortak FC\'ye eklendi (' + team1 + ' ↔ ' + team2 + ').', 'success');
+    if (nameEl) nameEl.value = '';
+    if (textEl) textEl.value = '';
   };
 
   // Load saved API key on startup if exists
@@ -2168,5 +2322,28 @@ document.addEventListener('DOMContentLoaded', function() {
     if (el2) el2.value = savedKey;
   }
 });
+
+
+  // ---- Akıllı Ajan: az tıklama kısayolları ----
+  var _agentSearchTimer = null;
+  document.addEventListener('input', function(e) {
+    if (e.target && e.target.id === 'agent-team-search') {
+      clearTimeout(_agentSearchTimer);
+      _agentSearchTimer = setTimeout(function() {
+        var el = document.getElementById('agent-team-search');
+        if (el && el.value.trim().length >= 3) window.searchTeamApi();
+      }, 350);
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (!e.target) return;
+    if (e.target.id === 'ai-squad-prompt' && e.key === 'Enter') { e.preventDefault(); window.generateAiSquad(); }
+    if (e.target.id === 'agent-ortak-oyuncu' && e.key === 'Enter') { e.preventDefault(); window.parseAgentOrtak(); }
+  });
+  document.addEventListener('DOMContentLoaded', function() {
+    var saved = null;
+    try { saved = localStorage.getItem('saha_agent_tab'); } catch (err) {}
+    if (saved && document.getElementById('agent-tab-' + saved)) window.switchAgentTab(saved);
+  });
 
 })();

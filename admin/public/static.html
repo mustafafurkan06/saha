@@ -402,10 +402,10 @@
         </div>
       </div>
       
-      <div class="agent-tabs" style="display:flex; gap:10px; margin-bottom:20px;">
-        <button class="btn btn-outline active" onclick="switchAgentTab('guncel')">1. Güncel Kadro</button>
-        <button class="btn btn-outline" onclick="switchAgentTab('efsane')">2. 38-0 Efsaneleri</button>
-        <button class="btn btn-outline" onclick="switchAgentTab('ortak')">3. Ortak FC (Kariyer)</button>
+      <div class="agent-tabs" style="display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap;">
+        <button class="btn btn-outline active" data-tab="guncel" onclick="switchAgentTab('guncel')">1. Güncel Kadro</button>
+        <button class="btn btn-outline" data-tab="efsane" onclick="switchAgentTab('efsane')">2. 38-0 Efsaneleri</button>
+        <button class="btn btn-outline" data-tab="ortak" onclick="switchAgentTab('ortak')">3. Ortak FC (Kariyer)</button>
       </div>
 
       <!-- Güncel Kadro SEKME -->
@@ -415,7 +415,7 @@
         
         <!-- ARAMA KUTUSU -->
         <div style="display:flex; gap:10px; margin-bottom:15px; align-items:center;">
-          <input type="text" id="agent-team-search" placeholder="Takım ara... (örn: Samsunspor, Barcelona, Eyüpspor)" class="form-control" style="flex:1;" onkeyup="if(event.key==='Enter') searchTeamApi()">
+          <input type="text" id="agent-team-search" placeholder="Takım ara... yazdıkça sonuç gelir (örn: Samsunspor, Barcelona)" class="form-control" style="flex:1;" onkeyup="if(event.key==='Enter') searchTeamApi()">
           <button class="btn btn-success" onclick="searchTeamApi()" style="white-space:nowrap;">Ara</button>
         </div>
 
@@ -463,11 +463,13 @@
         <!-- ORTAK FC SEKME -->
       <div id="agent-tab-ortak" class="agent-tab-content card" style="display:none;">
         <h3 style="margin-top:0; color:var(--amber);">Kariyer �ekici (Ortak FC)</h3>
-        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt oyuncu profilindeki "Transfer Ge�mi�i" tablosunu kopyalay�n. Oynad��� T�rk tak�mlar�n� bulup otomatik e�le�tirir.</p>
-        <input type="text" id="agent-ortak-oyuncu" placeholder="Oyuncu Ad� (�rn: Caner Erkin)" class="form-control" style="margin-bottom:10px; max-width:300px;">
-        <textarea id="agent-ortak-text" class="form-control" rows="8" placeholder="23/24  1 Eyl 2023  Galatasaray  Paris SG  10.00m �..."></textarea>
+        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt oyuncu profilindeki "Transfer Geçmişi" tablosunu kopyalayın. Takımlar otomatik bulunur — tek tıkla eklenir.</p>
+        <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
+          <input type="text" id="agent-ortak-oyuncu" placeholder="Oyuncu Adı (örn: Caner Erkin)" class="form-control" style="flex:1; min-width:200px;" onkeyup="if(event.key==='Enter') parseAgentOrtak()">
+        </div>
+        <textarea id="agent-ortak-text" class="form-control" rows="8" placeholder="23/24  1 Eyl 2023  Galatasaray  Paris SG  10.00m € ..."></textarea>
         <div style="margin-top:10px; display:flex; gap:10px;">
-           <button class="btn btn-success" onclick="parseAgentOrtak()">��z�mle & Ekle</button>
+           <button class="btn btn-success" onclick="parseAgentOrtak()">⚡ Çözümle & Tek Tıkla Ekle</button>
         </div>
         <div id="agent-ortak-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
       </div>
@@ -594,7 +596,7 @@
 <script src="../../data/kayip11-matches.js?v=3"></script>
 <script src="../../data/rota-players.js?v=3"></script>
 <script src="../../data/common-players.js?v=3"></script>
-<script src="static-app.js?v=11"></script>
+<script src="static-app.js?v=12"></script>
 <script src="extras-sync.js?v=1"></script>
 </body>
 </html>
