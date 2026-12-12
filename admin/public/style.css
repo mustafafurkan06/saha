@@ -696,29 +696,201 @@ label { font-size: 13px; color: var(--text-muted); display: flex; flex-direction
   #extras-sync-banner { bottom: 86px !important; }
 }
 
-/* Telefonda oyuncu tablosu kart listesine dönüşsün */
+/* Telefonda oyuncu tablosu kompakt, ergonomik kart listesine dönüşsün */
 @media (max-width: 640px) {
   .table thead { display: none; }
-  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table, .table tbody, .table tr { display: block; width: 100%; }
   .table tr {
-    background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 12px; margin-bottom: 10px; padding: 4px 14px 8px;
+    position: relative;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md); margin-bottom: 10px; padding: 12px 14px 12px;
+    padding-right: 64px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
   }
-  .table td {
-    border: none; padding: 7px 0; display: flex;
-    justify-content: space-between; align-items: center; gap: 12px;
-    font-size: 14px; border-bottom: 1px dashed var(--border);
+  /* Mobilde gereksiz/gürültülü satırları gizle */
+  .table td[data-label="ID"],
+  .table td[data-label="Lig"],
+  .table td[data-label="Yaş"],
+  .table td[data-label="No"],
+  .table td[data-label="Değer"] {
+    display: none !important;
   }
-  .table td:last-child { border-bottom: none; }
-  .table td::before {
-    content: attr(data-label); font-size: 10.5px; font-weight: 700;
-    text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted);
-    flex-shrink: 0;
+  /* İsim: kalın ve belirgin */
+  .table td[data-label="İsim"] {
+    display: block; border: none; padding: 0 0 4px 0; font-size: 15px;
+  }
+  .table td[data-label="İsim"]::before { display: none; }
+  
+  /* Takım & Mevki */
+  .table td[data-label="Takım"] {
+    display: inline; border: none; padding: 0; font-size: 12.5px; color: var(--text-muted);
+  }
+  .table td[data-label="Takım"]::before { display: none; }
+  .table td[data-label="Mevki"] {
+    display: inline; border: none; padding: 0; font-size: 12px; color: var(--text-faint); margin-left: 6px;
+  }
+  .table td[data-label="Mevki"]::before { content: "· "; margin-right: 2px; }
+
+  /* Güç rozeti sağ üst köşede */
+  .table td[data-label="Güç"] {
+    position: absolute; top: 12px; right: 12px;
+    display: block; border: none; padding: 0;
+  }
+  .table td[data-label="Güç"]::before { display: none; }
+
+  /* İşlem butonları tam genişlik, parmak dostu */
+  .table td[data-label="İşlem"] {
+    display: block; border: none; padding: 10px 0 0 0; margin-top: 8px;
+    border-top: 1px dashed var(--border);
+    width: calc(100% + 50px);
   }
   .table td[data-label="İşlem"]::before { display: none; }
-  .table td[data-label="İşlem"] .row-actions { width: 100%; }
-  .table td[data-label="İşlem"] .row-actions .btn-sm { flex: 1; text-align: center; padding: 9px 0; }
+  .table td[data-label="İşlem"] .row-actions { width: 100%; display: flex; gap: 8px; }
+  .table td[data-label="İşlem"] .row-actions .btn-sm {
+    flex: 1; text-align: center; padding: 8px 12px; min-height: 38px;
+    border-radius: 8px; font-weight: 700; font-size: 13px;
+  }
   .pagination { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
   .page-btns { flex-wrap: wrap; }
   .game-lib { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+
+/* ========================================================
+   38-0 KULLANIŞLILIK GELİŞTİRMELERİ (Era Pills & Squad List)
+   ======================================================== */
+
+.t38-era-pills {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; margin-bottom: 4px;
+}
+.t38-era-pill {
+  flex: 1 1 calc(50% - 6px);
+  min-height: 42px;
+  padding: 8px 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .15s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+@media (min-width: 641px) {
+  .t38-era-pill { flex: 1 1 0; }
+}
+.t38-era-pill:hover {
+  border-color: var(--pitch); color: var(--chalk);
+}
+.t38-era-pill.active {
+  background: linear-gradient(135deg, rgba(63,163,77,.35), rgba(63,163,77,.18));
+  border-color: var(--pitch);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(63,163,77,.25);
+}
+
+/* Özet Barı */
+.t38-summary-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px;
+  padding: 11px 14px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.t38-count-badge {
+  font-weight: 800; color: #fff;
+  background: rgba(63,163,77,.25); border: 1px solid rgba(63,163,77,.5);
+  padding: 4px 10px; border-radius: 999px; font-size: 12.5px;
+}
+.t38-count-badge.incomplete {
+  background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.4); color: #fca5a5;
+}
+.t38-pos-breakdown {
+  display: flex; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted);
+}
+.t38-pos-chip {
+  padding: 2px 7px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border);
+}
+
+/* Kadro Kartları Izgarası */
+.t38-squad-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .t38-squad-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.t38-player-card {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  transition: border-color .15s, background .15s;
+}
+.t38-player-card:hover {
+  border-color: rgba(63,163,77,.4);
+  background: var(--surface-3);
+}
+.t38-player-info {
+  display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;
+}
+.t38-pos-tag {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 6px; letter-spacing: .3px;
+  flex-shrink: 0; min-width: 50px; text-align: center;
+}
+.pos-kl  { background: rgba(234,179,8,.18); color: #facc15; border: 1px solid rgba(234,179,8,.35); }
+.pos-def { background: rgba(59,130,246,.18); color: #60a5fa; border: 1px solid rgba(59,130,246,.35); }
+.pos-mid { background: rgba(34,197,94,.18);  color: #4ade80; border: 1px solid rgba(34,197,94,.35); }
+.pos-fwd { background: rgba(239,68,68,.18);  color: #f87171; border: 1px solid rgba(239,68,68,.35); }
+
+.t38-player-name {
+  font-weight: 700; font-size: 13.5px; color: var(--text-strong);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.t38-player-actions {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.t38-ovr-pill {
+  font-weight: 800; font-size: 12px; padding: 3px 8px; border-radius: 6px;
+  background: var(--surface-3); border: 1px solid var(--border); color: var(--text-muted);
+}
+.t38-act-btn {
+  width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-xs); border: 1px solid var(--border);
+  background: var(--surface-3); cursor: pointer; font-size: 14px;
+  transition: all .15s ease;
+}
+.t38-act-btn:hover {
+  transform: translateY(-1px);
+}
+.t38-act-btn.edit-btn { color: #f5a623; border-color: rgba(245,166,35,.3); }
+.t38-act-btn.edit-btn:hover { background: rgba(245,166,35,.15); }
+.t38-act-btn.del-btn { color: #f87171; border-color: rgba(239,68,68,.3); }
+.t38-act-btn.del-btn:hover { background: rgba(239,68,68,.15); }
+
+/* In-line edit card */
+.t38-inline-edit-box {
+  background: var(--surface-3); border: 1px solid var(--pitch);
+  border-radius: var(--radius-sm); padding: 12px; margin: 4px 0;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.25);
+  grid-column: 1 / -1;
+  animation: fadeIn .15s ease;
+}
+.t38-inline-edit-grid {
+  display: grid; grid-template-columns: 2fr 1.5fr 1fr; gap: 8px;
+}
+@media (max-width: 520px) {
+  .t38-inline-edit-grid { grid-template-columns: 1fr; }
+}
+.t38-inline-edit-actions {
+  display: flex; gap: 8px; justify-content: flex-end;
 }

@@ -707,31 +707,114 @@
       if (statusEl) statusEl.textContent = '⚠️ Veri alınamadı: ' + err.message;
     });
 
+    function getPosCategory(pos) {
+      var p = String(pos || '').toLowerCase();
+      if (p.indexOf('kaleci') !== -1) return { tag: 'pos-kl', label: 'KL' };
+      if (p.indexOf('bek') !== -1 || p.indexOf('stoper') !== -1 || p.indexOf('defans') !== -1) return { tag: 'pos-def', label: 'DEF' };
+      if (p.indexOf('forvet') !== -1 || p.indexOf('santrafor') !== -1) return { tag: 'pos-fwd', label: 'FOR' };
+      return { tag: 'pos-mid', label: 'ORT' };
+    }
+
+    function renderEraPills() {
+      var pillsBox = $('t38-era-pills');
+      if (!pillsBox) return;
+      var t = null;
+      for (var i = 0; i < _t38Teams.length; i++) if (_t38Teams[i].id === teamSel.value) { t = _t38Teams[i]; break; }
+      if (!t || !t.eras) { pillsBox.innerHTML = ''; return; }
+      var eras = Object.keys(t.eras);
+      pillsBox.innerHTML = eras.map(function (era) {
+        var active = (era === eraSel.value) ? ' active' : '';
+        return '<button type="button" class="t38-era-pill' + active + '" data-era="' + escapeHtml(era) + '">' + escapeHtml(era) + '</button>';
+      }).join('');
+      var pillBtns = pillsBox.querySelectorAll('.t38-era-pill');
+      for (var pi = 0; pi < pillBtns.length; pi++) {
+        (function (b) {
+          b.addEventListener('click', function () {
+            eraSel.value = b.dataset.era;
+            renderEraPills();
+            renderEditPlayers();
+          });
+        })(pillBtns[pi]);
+      }
+    }
+
     function fillEras() {
       eraSel.innerHTML = '<option value="">Dönem seçin...</option>';
       var t = null;
       for (var i = 0; i < _t38Teams.length; i++) if (_t38Teams[i].id === teamSel.value) { t = _t38Teams[i]; break; }
-      if (!t) return;
-      Object.keys(t.eras).forEach(function (era) {
+      if (!t) { renderEraPills(); return; }
+      var keys = Object.keys(t.eras);
+      keys.forEach(function (era) {
         var opt = document.createElement('option');
         opt.value = era; opt.textContent = era;
         eraSel.appendChild(opt);
       });
+      if (keys.length && !eraSel.value) {
+        eraSel.value = keys[keys.length - 1];
+      }
+      renderEraPills();
     }
       function renderEditPlayers() {
         var teamId = teamSel.value;
         var era = eraSel.value;
-        if (!teamId || !era) { playersBox.innerHTML = '<div class="empty-msg">Takım ve dönem seçin.</div>'; return; }
+        if (!teamId || !era) {
+          playersBox.innerHTML = '<div class="empty-msg">Takım ve dönem seçin.</div>';
+          return;
+        }
         var squad = getEffectiveSquad(teamId, era);
-        if (!squad.length) { playersBox.innerHTML = '<div class="empty-msg">Bu dönem için oyuncu listesi boş.</div>'; return; }
+        if (!squad.length) {
+          playersBox.innerHTML = '<div class="empty-msg">Bu dönem için oyuncu listesi boş.</div>';
+          return;
+        }
         var POS10 = ['Kaleci','Stoper','Sol Bek','Sağ Bek','Ön Libero','Orta Saha','On Numara','Sol Kanat','Sağ Kanat','Forvet'];
-        playersBox.innerHTML = '<div style="width:100%;font-size:12px;opacity:.85;margin:2px 3px 6px;">🏀 ' + squad.length + ' oyuncu · önerilen 22 (her mevkiden 2)</div>' + squad.map(function (entry, i) {
-          return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-3);border:1px solid var(--border);border-radius:6px;padding:4px 8px;margin:3px;font-size:13px;">' +
-            entryRepr(entry) +
-            '<button data-t38edit="' + i + '" title="Düzenle" style="border:none;background:transparent;color:#f5a623;cursor:pointer;font-size:13px;">\u270f</button>' +
-            '<button data-t38rem="' + i + '" title="Çıkar" style="border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:14px;">x</button>' +
-            '</span>';
-        }).join('');
+
+        var counts = { kl: 0, def: 0, mid: 0, fwd: 0 };
+        squad.forEach(function (en) {
+          var p = (en && typeof en === 'object' && en.pos) ? en.pos : 'Orta Saha';
+          var cat = getPosCategory(p).label;
+          if (cat === 'KL') counts.kl++;
+          else if (cat === 'DEF') counts.def++;
+          else if (cat === 'FOR') counts.fwd++;
+          else counts.mid++;
+        });
+
+        var isComplete = squad.length === 22 && counts.kl === 2;
+        var badgeCls = isComplete ? 't38-count-badge' : 't38-count-badge incomplete';
+
+        var summaryHtml = '<div class="t38-summary-bar">' +
+          '<div><span class="' + badgeCls + '">🏟️ ' + squad.length + ' / 22 Oyuncu</span></div>' +
+          '<div class="t38-pos-breakdown">' +
+            '<span class="t38-pos-chip">🧤 KL: ' + counts.kl + '/2</span>' +
+            '<span class="t38-pos-chip">🛡️ DEF: ' + counts.def + '/8</span>' +
+            '<span class="t38-pos-chip">🎯 ORT: ' + counts.mid + '/6</span>' +
+            '<span class="t38-pos-chip">⚡ FOR: ' + counts.fwd + '/6</span>' +
+          '</div>' +
+        '</div>';
+
+        var listHtml = '<div class="t38-squad-grid">' + squad.map(function (entry, i) {
+          var eName = (entry && typeof entry === 'object') ? entry.name : String(entry);
+          var ePos = (entry && typeof entry === 'object' && entry.pos) ? entry.pos : 'Orta Saha';
+          var eOvr = (entry && typeof entry === 'object' && entry.ovr != null) ? entry.ovr : 75;
+          var posInfo = getPosCategory(ePos);
+
+          return '<div class="t38-player-card" id="t38-pcard-' + i + '">' +
+            '<div class="t38-player-info">' +
+              '<span class="t38-pos-tag ' + posInfo.tag + '">' + escapeHtml(posInfo.label) + '</span>' +
+              '<div style="min-width:0;">' +
+                '<div class="t38-player-name">' + escapeHtml(eName) + '</div>' +
+                '<div style="font-size:11px;color:var(--text-muted);">' + escapeHtml(ePos) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="t38-player-actions">' +
+              '<span class="t38-ovr-pill">' + eOvr + '</span>' +
+              '<button type="button" class="t38-act-btn edit-btn" data-t38edit="' + i + '" title="Düzenle">✏️</button>' +
+              '<button type="button" class="t38-act-btn del-btn" data-t38rem="' + i + '" title="Çıkar">🗑️</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+
+        playersBox.innerHTML = summaryHtml + listHtml;
+
         var edits = playersBox.querySelectorAll('[data-t38edit]');
         for (var ei = 0; ei < edits.length; ei++) {
           (function (idx) {
@@ -742,14 +825,24 @@
               var eName = (en && typeof en === 'object') ? en.name : String(en);
               var ePos = (en && typeof en === 'object' && en.pos) ? en.pos : 'Orta Saha';
               var eOvr = (en && typeof en === 'object' && en.ovr != null) ? en.ovr : 75;
-              var chip = edits[ei].parentNode;
-              chip.innerHTML = '<input data-f="n" value="' + escapeHtml(eName).replace(/"/g,'&quot;') + '" style="width:130px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:inherit;font-size:13px;">' +
-                '<select data-f="p" style="background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 4px;color:inherit;font-size:12px;">' +
-                POS10.map(function(o){return '<option'+(o===ePos?' selected':'')+'>'+o+'</option>';}).join('') + '</select>' +
-                '<input data-f="o" type="number" min="40" max="99" value="' + eOvr + '" style="width:56px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:inherit;font-size:13px;">' +
-                '<button data-f="ok" style="border:none;background:transparent;color:#4caf50;cursor:pointer;font-size:15px;font-weight:bold;">\u2713</button>' +
-                '<button data-f="no" style="border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:14px;">\u2715</button>';
-              var q = function(sel){ return chip.querySelector(sel); };
+              var card = document.getElementById('t38-pcard-' + idx);
+              if (!card) return;
+
+              card.className = 't38-inline-edit-box';
+              card.innerHTML = '<div style="font-weight:700;font-size:13px;color:var(--text-strong);">Oyuncuyu Düzenle</div>' +
+                '<div class="t38-inline-edit-grid">' +
+                  '<label style="margin:0;font-size:12px;">İsim<input data-f="n" class="input full" value="' + escapeHtml(eName).replace(/"/g,'&quot;') + '" style="margin-top:4px;"></label>' +
+                  '<label style="margin:0;font-size:12px;">Mevki<select data-f="p" class="input full" style="margin-top:4px;">' +
+                    POS10.map(function(o){return '<option'+(o===ePos?' selected':'')+'>'+o+'</option>';}).join('') +
+                  '</select></label>' +
+                  '<label style="margin:0;font-size:12px;">Güç (40-99)<input data-f="o" type="number" min="40" max="99" class="input full" value="' + eOvr + '" style="margin-top:4px;"></label>' +
+                '</div>' +
+                '<div class="t38-inline-edit-actions">' +
+                  '<button type="button" data-f="no" class="btn btn-ghost btn-sm">✕ Vazgeç</button>' +
+                  '<button type="button" data-f="ok" class="btn btn-success btn-sm">💾 Güncelle</button>' +
+                '</div>';
+
+              var q = function(sel){ return card.querySelector(sel); };
               q('[data-f="no"]').addEventListener('click', function(){ renderEditPlayers(); });
               q('[data-f="ok"]').addEventListener('click', function(){
                 var nn = (q('[data-f="n"]').value || '').trim();
@@ -763,7 +856,8 @@
                 if (statusEl) statusEl.textContent = 'Kaydediliyor...';
                 saveEffectiveSquad(teamIdE, eraE, cur1).then(function(){
                   renderEditPlayers();
-                  if (statusEl) statusEl.textContent = '✅ Oyuncu güncellendi.';
+                  if (statusEl) statusEl.textContent = '✅ ' + nn + ' güncellendi.';
+                  toast('Oyuncu güncellendi.', 'success');
                 }).catch(function(err){
                   if (statusEl) statusEl.textContent = '❌ Hata: ' + err.message;
                 });
@@ -772,17 +866,22 @@
             });
           })(parseInt(edits[ei].dataset.t38edit, 10));
         }
+
         var rems = playersBox.querySelectorAll('[data-t38rem]');
         for (var r = 0; r < rems.length; r++) {
           (function (idx) {
             rems[r].addEventListener('click', function () {
               var teamId2 = teamSel.value, era2 = eraSel.value;
               var cur = getEffectiveSquad(teamId2, era2);
+              var target = cur[idx];
+              var tName = (target && typeof target === 'object') ? target.name : String(target);
+              if (!confirm(tName + ' kadrodan çıkarılsın mı?')) return;
               cur.splice(idx, 1);
               if (statusEl) statusEl.textContent = 'Kaydediliyor...';
               saveEffectiveSquad(teamId2, era2, cur).then(function () {
                 renderEditPlayers();
-                if (statusEl) statusEl.textContent = '✅ Çıkarıldı ve kaydedildi.';
+                if (statusEl) statusEl.textContent = '✅ ' + tName + ' çıkarıldı.';
+                toast(tName + ' çıkarıldı.', 'success');
               }).catch(function (err) {
                 if (statusEl) statusEl.textContent = '❌ Hata: ' + err.message;
               });
@@ -790,8 +889,8 @@
           })(parseInt(rems[r].dataset.t38rem, 10));
         }
       }
-      teamSel.addEventListener('change', function () { fillEras(); renderEditPlayers(); syncRenameField(); });
-      eraSel.addEventListener('change', renderEditPlayers);
+      teamSel.addEventListener('change', function () { fillEras(); renderEraPills(); renderEditPlayers(); syncRenameField(); });
+      eraSel.addEventListener('change', function () { renderEraPills(); renderEditPlayers(); });
       var nameInput = $('t38-edit-name');
       var renameBtn = $('t38-rename-btn');
       var renameClear = $('t38-rename-clear');
@@ -1507,6 +1606,13 @@
         document.querySelectorAll('.page').forEach(function (sec) {
           sec.classList.toggle('active', sec.id === 'page-' + page);
         });
+        if (page === 'about') {
+          var activeTab = document.querySelector('.game-tab.active');
+          if (!activeTab) {
+            var t38 = document.querySelector('.game-tab[data-game="t38"]');
+            if (t38) t38.click();
+          }
+        }
       });
     });
   }
