@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SAHA Yönetim Paneli — Statik Sürüm</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -34,15 +34,17 @@
     <nav class="sidebar-nav">
       
       
+      <div class="nav-group-label">Genel</div>
+      <button class="nav-item active" data-page="dashboard"><span class="nav-ico">🏠</span><span>Özet</span></button>
       <div class="nav-group-label">Veritabanı</div>
-      <button class="nav-item active" data-page="players"><span class="nav-ico">📋</span><span>Oyuncular</span></button>
-      <button class="nav-item" data-page="agent"><span class="nav-ico">🤖</span><span>Akıllı Ajan</span></button>
+      <button class="nav-item" data-page="players"><span class="nav-ico">📋</span><span>Oyuncular</span></button>
+      <button class="nav-item" data-page="agent"><span class="nav-ico">🤖</span><span>Ajan</span></button>
       <button class="nav-item" data-page="backup"><span class="nav-ico">💾</span><span>Yedekleme</span></button>
 <div class="nav-group-label">Oyunlar</div>
-      <button class="nav-item" data-page="about"><span class="nav-ico">🎮</span><span>Oyun Yönetimi</span></button>
+      <button class="nav-item" data-page="about"><span class="nav-ico">🎮</span><span>Oyunlar</span></button>
       
       <div class="nav-group-label">Geribildirim</div>
-      <button class="nav-item" data-page="feedback"><span class="nav-ico">📬</span><span>Geri Bildirimler</span></button>
+      <button class="nav-item" data-page="feedback"><span class="nav-ico">📬</span><span>Bildirimler</span><span class="nav-count hidden" id="fb-count"></span></button>
     </nav>
     <div class="sidebar-foot">
       <div class="admin-chip">
@@ -60,10 +62,88 @@
     <div id="toast" class="toast hidden"></div>
 
     <!-- ============ GENEL BAKIŞ ============ -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-head">
+        <div>
+          <h1>📊 Genel Bakış</h1>
+          <span class="page-sub">Panel özeti ve hızlı erişim</span>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" onclick="location.reload()">↻ Yenile</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card dash-link accent-green" onclick="document.querySelector('.nav-item[data-page=players]').click()">
+          <div class="stat-label">👥 Toplam Oyuncu</div>
+          <div class="stat-value" id="stat-total">–</div>
+        </div>
+        <div class="stat-card accent-blue">
+          <div class="stat-label">⚡ Ortalama Güç</div>
+          <div class="stat-value" id="stat-avg">–</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="stat-avg-bar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-label">🌟 En Yüksek Güç</div>
+          <div class="stat-value" id="stat-max">–</div>
+          <div class="stat-trend"><span id="stat-yildiz">0</span> yıldız (90+)</div>
+        </div>
+        <div class="stat-card dash-link accent-red" onclick="document.querySelector('.nav-item[data-page=feedback]').click()">
+          <div class="stat-label">📬 Yeni Bildirim</div>
+          <div class="stat-value" id="stat-fb-yeni">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🏟️ Takım</div>
+          <div class="stat-value" id="stat-teams">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🏆 Lig</div>
+          <div class="stat-value" id="stat-lig">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">📍 Mevki</div>
+          <div class="stat-value" id="stat-mevki">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">🎂 Ortalama Yaş</div>
+          <div class="stat-value" id="stat-avgYas">–</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">💰 Ortalama Değer</div>
+          <div class="stat-value" id="stat-avgdeger">–</div>
+        </div>
+        <div class="stat-card accent-amber dash-wide">
+          <div class="stat-label">💎 En Değerli Oyuncu</div>
+          <div class="stat-value inline" id="stat-valuable">–</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>🎮 Oyun İçerikleri</h3></div>
+        <p class="text-muted">Karta dokunarak ilgili oyunun düzenleme ekranına gidin.</p>
+        <div class="stats-grid game-lib">
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=t38]').click()"><div class="stat-label">🏟️ 38-0 Takım</div><div class="stat-value" id="g-t38">–</div></div>
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=k11]').click()"><div class="stat-label">📜 Kayıp 11 Maç</div><div class="stat-value" id="g-k11">–</div></div>
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=rota]').click()"><div class="stat-label">🗺️ Rota</div><div class="stat-value" id="g-rota">–</div></div>
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=common]').click()"><div class="stat-label">🤝 Ortak FC</div><div class="stat-value" id="g-common">–</div></div>
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=draft]').click()"><div class="stat-label">⭐ Draft</div><div class="stat-value" id="g-draft">–</div></div>
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=kariyer]').click()"><div class="stat-label">🛤️ Kariyer Yolu</div><div class="stat-value" id="g-kariyer">–</div></div>
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=izgara]').click()"><div class="stat-label">🧩 Izgara 9</div><div class="stat-value" id="g-izgara">–</div></div>
+          <div class="stat-card dash-link" onclick="document.querySelector('.nav-item[data-page=about]').click();document.querySelector('.game-tab[data-game=anagram]').click()"><div class="stat-label">🔤 Anagram</div><div class="stat-value" id="g-anagram">–</div></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h3>⚡ Güç Dağılımı</h3></div><div id="guc-histogram"><div class="empty-msg">Yükleniyor...</div></div></div>
+        <div class="card"><div class="card-head"><h3>🌟 En Güçlü 10 Oyuncu</h3></div><div id="top-players"><div class="empty-msg">Yükleniyor...</div></div></div>
+        <div class="card"><div class="card-head"><h3>📍 Mevki Dağılımı</h3></div><div id="mevki-chart"><div class="empty-msg">Yükleniyor...</div></div></div>
+        <div class="card"><div class="card-head"><h3>🏟️ En Kalabalık 10 Takım</h3></div><div id="kulup-chart"><div class="empty-msg">Yükleniyor...</div></div></div>
+      </div>
+    </section>
     
 
     <!-- ============ OYUNCULAR ============ -->
-    <section class="page active" id="page-players">
+    <section class="page" id="page-players">
       <div class="page-head">
         <div>
           <h1>Oyuncular</h1>
@@ -103,9 +183,13 @@
         <div class="pagination">
           <span id="page-info">Sayfa 1/1</span>
           <div class="page-btns">
+            <button id="first-btn" class="btn btn-ghost btn-sm">« İlk</button>
             <button id="prev-btn" class="btn btn-ghost btn-sm">‹ Önceki</button>
+            <span class="page-jump"><input type="number" id="page-jump" min="1" value="1" aria-label="Sayfa"><button id="page-go" class="btn btn-ghost btn-sm">Git</button></span>
             <button id="next-btn" class="btn btn-ghost btn-sm">Sonraki ›</button>
+            <button id="last-btn" class="btn btn-ghost btn-sm">Son »</button>
           </div>
+          <select id="page-size" aria-label="Sayfa başına"><option value="20">20 / sayfa</option><option value="50">50 / sayfa</option><option value="100">100 / sayfa</option></select>
         </div>
       </div>
     </section>
@@ -393,7 +477,7 @@
       </div>
     </section>
 
-        <!-- ============ AKILLI AJAN (VER� G�R���) ============ -->
+        <!-- ============ AKILLI AJAN (VERİ GİRİŞİ) ============ -->
     <section class="page" id="page-agent">
       <div class="page-head">
         <div>
@@ -462,12 +546,12 @@
 
         <!-- ORTAK FC SEKME -->
       <div id="agent-tab-ortak" class="agent-tab-content card" style="display:none;">
-        <h3 style="margin-top:0; color:var(--amber);">Kariyer �ekici (Ortak FC)</h3>
-        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt oyuncu profilindeki "Transfer Ge�mi�i" tablosunu kopyalay�n. Oynad��� T�rk tak�mlar�n� bulup otomatik e�le�tirir.</p>
-        <input type="text" id="agent-ortak-oyuncu" placeholder="Oyuncu Ad� (�rn: Caner Erkin)" class="form-control" style="margin-bottom:10px; max-width:300px;">
-        <textarea id="agent-ortak-text" class="form-control" rows="8" placeholder="23/24  1 Eyl 2023  Galatasaray  Paris SG  10.00m �..."></textarea>
+        <h3 style="margin-top:0; color:var(--amber);">Kariyer Çekici (Ortak FC)</h3>
+        <p class="text-muted" style="margin-bottom:15px; font-size:13px;">Transfermarkt oyuncu profilindeki "Transfer Geçmişi" tablosunu kopyalayın. Oynadığı Türk takımlarını bulup otomatik eşleştirir.</p>
+        <input type="text" id="agent-ortak-oyuncu" placeholder="Oyuncu Adı (Örn: Caner Erkin)" class="form-control" style="margin-bottom:10px; max-width:300px;">
+        <textarea id="agent-ortak-text" class="form-control" rows="8" placeholder="23/24  1 Eyl 2023  Galatasaray  Paris SG  10.00m €..."></textarea>
         <div style="margin-top:10px; display:flex; gap:10px;">
-           <button class="btn btn-success" onclick="parseAgentOrtak()">��z�mle & Ekle</button>
+           <button class="btn btn-success" onclick="parseAgentOrtak()">Çözümle & Ekle</button>
         </div>
         <div id="agent-ortak-result" style="margin-top:15px; font-family:monospace; color:var(--pitch);"></div>
       </div>
@@ -488,6 +572,11 @@
       </div>
       <div class="card">
         <div class="card-head"><h3>Gelen Mesajlar</h3></div>
+        <div class="seg-row">
+          <button class="seg-btn active" data-fbf="all">Tümü</button>
+          <button class="seg-btn" data-fbf="yeni">🆕 Yeni</button>
+          <button class="seg-btn" data-fbf="okundu">✅ Okundu</button>
+        </div>
         <div id="feedback-list" class="empty-cards">Yükleniyor...</div>
       </div>
     </section>
@@ -594,7 +683,7 @@
 <script src="../../data/kayip11-matches.js?v=3"></script>
 <script src="../../data/rota-players.js?v=3"></script>
 <script src="../../data/common-players.js?v=3"></script>
-<script src="static-app.js?v=11"></script>
+<script src="static-app.js?v=12"></script>
 <script src="extras-sync.js?v=1"></script>
 </body>
 </html>

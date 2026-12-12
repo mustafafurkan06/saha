@@ -651,3 +651,74 @@ label { font-size: 13px; color: var(--text-muted); display: flex; flex-direction
 @media (min-width: 641px) {
   .modal-box.modal-wide { max-width: 880px; }
 }
+
+/* ---------- v5: kullanılabilirlik ekleri ---------- */
+.dash-link { cursor: pointer; }
+.dash-link:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--pitch); }
+.dash-wide { grid-column: 1 / -1; }
+.game-lib { margin-bottom: 0; }
+.game-lib .stat-value { font-size: 26px; }
+
+.seg-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.seg-btn {
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text-muted); border-radius: 999px; padding: 8px 16px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.seg-btn:hover { color: var(--text-strong); border-color: var(--pitch); }
+.seg-btn.active {
+  background: linear-gradient(135deg, rgba(63,163,77,.35), rgba(63,163,77,.15));
+  border-color: var(--pitch); color: #fff;
+}
+
+.page-jump { display: inline-flex; align-items: center; gap: 6px; }
+#page-jump {
+  width: 62px; padding: 7px 6px; min-height: 36px; text-align: center;
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  background: var(--surface-3); color: var(--text); font-size: 13px;
+}
+#page-jump:focus { outline: none; border-color: var(--pitch); box-shadow: var(--ring); }
+#page-size {
+  width: auto; min-height: 36px; font-size: 13px; padding: 7px 10px;
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  background: var(--surface-3); color: var(--text);
+}
+
+/* Oyun sekmeleri kaydırınca üstte kalsın */
+.game-tabs {
+  position: sticky; top: 0; z-index: 60;
+  background: var(--bg); padding: 10px 2px;
+}
+
+/* Sunucu-esitleme bildirimi alt menünün üstünde görünsün */
+@media (max-width: 900px) {
+  #extras-sync-banner { bottom: 86px !important; }
+}
+
+/* Telefonda oyuncu tablosu kart listesine dönüşsün */
+@media (max-width: 640px) {
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 10px; padding: 4px 14px 8px;
+  }
+  .table td {
+    border: none; padding: 7px 0; display: flex;
+    justify-content: space-between; align-items: center; gap: 12px;
+    font-size: 14px; border-bottom: 1px dashed var(--border);
+  }
+  .table td:last-child { border-bottom: none; }
+  .table td::before {
+    content: attr(data-label); font-size: 10.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .table td[data-label="İşlem"]::before { display: none; }
+  .table td[data-label="İşlem"] .row-actions { width: 100%; }
+  .table td[data-label="İşlem"] .row-actions .btn-sm { flex: 1; text-align: center; padding: 9px 0; }
+  .pagination { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+  .page-btns { flex-wrap: wrap; }
+  .game-lib { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
