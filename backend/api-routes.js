@@ -24,6 +24,7 @@ const Db = require('./db');
 const QuestStore = require('./quest-store');
 const ChallengeStore = require('./challenge-store');
 const Season = require('./season');
+const FeedStore = require('./feed-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -365,6 +366,81 @@ router.get('/challenges/:code', (req, res) => {
     if (!ch) return res.status(404).json({ error: 'Bulunamadı' });
     res.set('Cache-Control', 'no-store');
     res.json(ch);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---- Sosyal Akış ----
+router.get('/feed', (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json({ posts: FeedStore.list(String(req.query.username || ''), req.query.limit) });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/feed', (req, res) => {
+  try {
+    const { username, type, text, data } = req.body || {};
+    const result = FeedStore.create(username, type, text, data);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/feed/:id/like', (req, res) => {
+  try {
+    const result = FeedStore.like((req.body || {}).username, req.params.id);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/feed/:id/comment', (req, res) => {
+  try {
+    const { username, text } = req.body || {};
+    const result = FeedStore.comment(username, req.params.id, text);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.delete('/feed/:id', (req, res) => {
+  try {
+    const result = FeedStore.remove((req.body || {}).username, req.params.id);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// Hızlı paylaşım kaynakları: son skorlar, seviye/seri, son meydan okuma
+router.get('/feed/shareables', (req, res) => {
+  try {
+    const username = String(req.query.username || '').trim();
+    if (!username) return res.status(400).json({ error: 'username gerekli' });
+    const user = UsersStore.findUserByUsername(username);
+    const recentScores = user ? UsersStore.getUserScores(user.id).slice(-5).reverse().map((s) => ({
+      game: s.game, score: s.score, date: s.date
+    })) : [];
+    let quest = null;
+    try { const q = QuestStore.getForUser(username); quest = { level: q.level, xp: q.xp, streak: q.streak, allDone: q.allDone }; } catch (e) {}
+    let lastChallenge = null;
+    try {
+      const list = ChallengeStore.listFor(username, 5);
+      lastChallenge = list.find((c) => c.status === 'done' && c.result) || null;
+    } catch (e) {}
+    res.set('Cache-Control', 'no-store');
+    res.json({ recentScores, quest, lastChallenge });
   } catch (err) {
     handleError(res, err);
   }

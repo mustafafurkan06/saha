@@ -254,4 +254,4 @@ function setPremium(userId, isPremium) {
   return false;
 }
 
-module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getSeasonTable, getProfile, setProfile, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };
+module.exports = { init, findOrCreateUser, findUserByUsername, loginUser, addScore, getLeaderboard, getSeasonTable, getProfile, setProfile, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };

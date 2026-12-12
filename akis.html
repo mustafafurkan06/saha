@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAHA — Akış</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=14">
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%);
+    color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh;
+    padding:26px 16px 70px; overflow-x:hidden;
+  }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{0%,100%{opacity:.7}50%{opacity:1}}
+  .wrap{ position:relative; z-index:1; max-width:680px; margin:0 auto; }
+  header{ text-align:center; margin-bottom:8px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(34px,8vw,52px); letter-spacing:0.03em; text-shadow:0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:13.5px; margin:8px auto 20px; max-width:520px; line-height:1.55; }
+  .backlink{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em; color:var(--grey); border:1px solid var(--line); border-radius:6px; padding:8px 14px; text-decoration:none; margin-bottom:16px; text-transform:uppercase; }
+  .backlink:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .card{ background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  .login-warn{ background:rgba(244,185,66,.08); border:1px solid rgba(244,185,66,.35); color:var(--amber); border-radius:10px; padding:12px 16px; font-size:13.5px; margin-bottom:14px; }
+  .login-warn a{ text-decoration:underline; }
+
+  /* compose */
+  .compose-row{ display:flex; gap:12px; }
+  .compose-ava{ width:44px; height:44px; border-radius:50%; flex-shrink:0; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; color:#08160b; font-size:17px; }
+  textarea{ flex:1; background:#0c1520; border:1px solid var(--line); border-radius:8px; padding:11px 12px; color:var(--chalk); font-family:'Inter',sans-serif; font-size:14px; resize:vertical; min-height:74px; }
+  textarea:focus{ outline:none; border-color:var(--pitch); }
+  .compose-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; flex-wrap:wrap; gap:8px; }
+  .quick{ display:flex; gap:7px; flex-wrap:wrap; }
+  .qbtn{ background:transparent; border:1px solid var(--line); color:var(--grey); font-family:'JetBrains Mono',monospace; font-size:11px; padding:7px 11px; border-radius:6px; cursor:pointer; transition:all .15s; }
+  .qbtn:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .qbtn:disabled{ opacity:.45; cursor:default; }
+  .compose-right{ display:flex; align-items:center; gap:10px; }
+  .counter{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); }
+  .counter.over{ color:var(--red); }
+  .btn{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; font-family:'Oswald',sans-serif; font-weight:600; font-size:14px; letter-spacing:.04em; border:none; border-radius:8px; padding:10px 22px; cursor:pointer; text-transform:uppercase; }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  .err{ color:var(--red); font-size:12.5px; margin-top:8px; min-height:15px; }
+
+  /* feed */
+  .feed-head{ display:flex; justify-content:space-between; align-items:center; margin:18px 0 10px; }
+  .feed-head h2{ font-family:'Oswald',sans-serif; font-size:18px; letter-spacing:.03em; }
+  .refresh{ background:none; border:1px solid var(--line); color:var(--grey); font-family:'JetBrains Mono',monospace; font-size:11px; padding:6px 12px; border-radius:6px; cursor:pointer; }
+  .refresh:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .post{ background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px; }
+  .p-head{ display:flex; align-items:center; gap:10px; }
+  .p-ava{ width:40px; height:40px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; font-size:15px; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; }
+  .p-who{ flex:1; min-width:0; }
+  .p-name{ font-family:'Oswald',sans-serif; font-size:15px; }
+  .p-time{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grey); }
+  .p-type{ font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--amber); border:1px solid rgba(244,185,66,.35); border-radius:4px; padding:3px 7px; }
+  .p-del{ background:none; border:none; color:var(--grey); cursor:pointer; font-size:15px; padding:2px 6px; }
+  .p-del:hover{ color:var(--red); }
+  .p-text{ margin-top:11px; font-size:14.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+  .p-card{ margin-top:11px; background:#0c1520; border:1px solid var(--line); border-radius:9px; padding:13px 15px; display:flex; align-items:center; gap:14px; }
+  .p-card .big{ font-family:'Oswald',sans-serif; font-size:26px; color:var(--pitch); line-height:1; }
+  .p-card .big.lose{ color:var(--red); }
+  .p-card .big.draw{ color:var(--amber); }
+  .p-card .meta{ flex:1; }
+  .p-card .g{ font-family:'Oswald',sans-serif; font-size:15px; }
+  .p-card .d{ font-size:12px; color:var(--grey); margin-top:3px; }
+  .p-card a{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--pitch); text-decoration:none; border:1px solid rgba(63,163,77,.4); border-radius:5px; padding:6px 10px; white-space:nowrap; }
+  .p-card a:hover{ background:rgba(63,163,77,.1); }
+  .p-actions{ display:flex; gap:16px; margin-top:12px; align-items:center; }
+  .act{ background:none; border:none; color:var(--grey); font-family:'JetBrains Mono',monospace; font-size:12px; cursor:pointer; padding:4px 2px; }
+  .act:hover{ color:var(--pitch); }
+  .act.on{ color:var(--red); }
+  .act.cmt{ color:var(--grey); }
+  .comments{ margin-top:10px; border-top:1px solid rgba(255,255,255,.06); padding-top:10px; display:none; }
+  .comments.open{ display:block; }
+  .cmt{ font-size:13px; margin-bottom:7px; line-height:1.45; }
+  .cmt b{ color:var(--amber); font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:500; }
+  .cmt-form{ display:flex; gap:8px; margin-top:8px; }
+  .cmt-form input{ flex:1; background:#0c1520; border:1px solid var(--line); border-radius:7px; padding:9px 11px; color:var(--chalk); font-size:13px; font-family:'Inter',sans-serif; }
+  .cmt-form input:focus{ outline:none; border-color:var(--pitch); }
+  .cmt-form button{ background:transparent; border:1px solid var(--line); color:var(--chalk); border-radius:7px; padding:9px 14px; font-family:'JetBrains Mono',monospace; font-size:11.5px; cursor:pointer; }
+  .cmt-form button:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .empty{ background:var(--navy-2); border:1px dashed var(--line); border-radius:12px; padding:26px; text-align:center; color:var(--grey); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+<div class="wrap">
+  <a class="backlink" href="index.html">← Ana Sayfa</a>
+  <header>
+    <div class="eyebrow">Sosyal — Paylaş, Beğen, Yorumla</div>
+    <h1>SAHA <span>AKIŞI</span></h1>
+    <p class="sub">Skorlarını, serilerini ve meydan okuma zaferlerini paylaş; arkadaşlarının akışını takip et.</p>
+  </header>
+
+  <div id="loginWarn" class="login-warn" style="display:none;">
+    Paylaşım yapmak için giriş yapmalısın. <a href="index.html">Ana sayfadan giriş yap →</a>
+  </div>
+
+  <div class="card" id="composeCard">
+    <div class="compose-row">
+      <div class="compose-ava" id="myAva">?</div>
+      <div style="flex:1;">
+        <textarea id="postText" maxlength="280" placeholder="Neler oluyor? Skorunu, serini ya da heyecanını paylaş…"></textarea>
+        <div class="compose-foot">
+          <div class="quick">
+            <button class="qbtn" id="qScore">Son Skorum</button>
+            <button class="qbtn" id="qLevel">Seviyem</button>
+            <button class="qbtn" id="qQuest">Görev Serim</button>
+            <button class="qbtn" id="qChallenge">Meydan Okumam</button>
+          </div>
+          <div class="compose-right">
+            <span class="counter" id="counter">0/280</span>
+            <button class="btn" id="postBtn">Paylaş</button>
+          </div>
+        </div>
+        <div class="err" id="postErr"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="feed-head">
+    <h2>Akış</h2>
+    <button class="refresh" id="refreshBtn">Yenile</button>
+  </div>
+  <div id="feed"><div class="empty">Yükleniyor…</div></div>
+</div>
+
+<script src="js/saha-core.js?v=15"></script>
+<script src="data/teams.js?v=4"></script>
+<script>
+(function () {
+  try { if (window.SAHA && SAHA.applyTheme) SAHA.applyTheme(); } catch (e) {}
+
+  var GAMES = {
+    'golcu': 'Golcü', 'rota': 'Rota', 'kayip11': 'Kayıp11', 'izgara9': 'İzgara9',
+    'anagram': 'Anagram', 'draft': 'Draft', 'ortak-futbolcu': 'Ortak Futbolcu',
+    'kariyer': 'Kariyer', 'piyasa': 'Piyasa', '38-0': '38-0'
+  };
+  var PAGES = {
+    'golcu': 'golcu.html', 'rota': 'rota.html', 'kayip11': 'kayip11.html', 'izgara9': 'izgara9.html',
+    'anagram': 'anagram.html', 'draft': 'draft.html', 'ortak-futbolcu': 'ortak-futbolcu.html',
+    'kariyer': 'kariyer-yolu.html', 'piyasa': 'piyasa.html', '38-0': '38-0.html'
+  };
+  var TYPE_LABEL = { text: 'paylaşım', score: 'skor', level: 'seviye', quest: 'görev', challenge: 'meydan okuma' };
+  var TEAM_COLORS = {
+    gs:['#A90432','#FFFFFF'], fb:['#123B7A','#FFFFFF'], bjk:['#171717','#FFFFFF'], ts:['#6C1D45','#FFFFFF'],
+    mke:['#0B3B8C','#FFFFFF'], bursa:['#1E7A3C','#FFFFFF'], antep:['#C8102E','#FFFFFF'], denizli:['#1B4D3E','#FFFFFF'],
+    adana:['#C8102E','#FFFFFF'], bolu:['#7F1D1D','#FFFFFF'], gra:['#334155','#FFFFFF'], adiyaman:['#1D4ED8','#FFFFFF'],
+    konya:['#1E3A8A','#FFFFFF'], sivas:['#B91C1C','#FFFFFF'], alanya:['#C2410C','#FFFFFF'], kayseri:['#DC2626','#FFFFFF'],
+    antalyaspor:['#C8102E','#FFFFFF'], gazi:['#166534','#FFFFFF'], ist_bsk:['#7F1D1D','#FFFFFF'], malatya:['#7C2D12','#FFFFFF'],
+    rus:['#1E40AF','#FFFFFF'], 'kasımpaşa':['#1D4ED8','#FFFFFF'], fatih:['#374155','#FFFFFF'], pendik:['#166534','#FFFFFF'],
+    adademir:['#5B21B6','#FFFFFF'], hatay:['#B45309','#FFFFFF'], samsun:['#B91C1C','#FFFFFF'], eyup:['#14532D','#FFFFFF'], bodrum:['#0E7490','#FFFFFF']
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function user() { return (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null; }
+  function api(path, opts) { return fetch('/api' + path, opts).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }); }
+  function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+  function tcol(id) {
+    if (TEAM_COLORS[id]) return TEAM_COLORS[id];
+    var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return [['#334155', '#475569', '#1E293B', '#3F3F46', '#44403C'][h % 5], '#FFFFFF'];
+  }
+  function tshort(id) { return String(id).replace(/_/g, '').toUpperCase().slice(0, 3); }
+  function relTime(ts) {
+    var s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return 'az önce';
+    if (s < 3600) return Math.floor(s / 60) + ' dk önce';
+    if (s < 86400) return Math.floor(s / 3600) + ' sa önce';
+    if (s < 172800) return 'dün';
+    return new Date(ts).toLocaleDateString('tr-TR');
+  }
+
+  var u = user();
+  if (!u || !u.username) $('loginWarn').style.display = 'block';
+
+  // compose avatar
+  function paintMyAva() {
+    var el = $('myAva');
+    if (!u) return;
+    var prof = null;
+    // profil rengi (varsa) — basit harf avatarı yeterli; takım rengi shareables'ta gelmez, kendi profilimizden
+    el.textContent = u.username.charAt(0).toUpperCase();
+  }
+  paintMyAva();
+
+  // ---------- paylaş ----------
+  function sendPost(type, text, data) {
+    var err = $('postErr');
+    err.textContent = '';
+    if (!u) { err.textContent = 'Önce giriş yap.'; return; }
+    var btn = $('postBtn'); btn.disabled = true;
+    api('/feed', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u.username, type: type, text: text || '', data: data || null })
+    }).then(function (r) {
+      btn.disabled = false;
+      if (!r.ok || r.j.error) { err.textContent = r.j.error || 'Paylaşılamadı'; return; }
+      $('postText').value = '';
+      updateCounter();
+      loadFeed();
+    }).catch(function () { btn.disabled = false; err.textContent = 'Bağlantı hatası'; });
+  }
+
+  $('postBtn').onclick = function () {
+    var t = $('postText').value.trim();
+    if (!t) { $('postErr').textContent = 'Bir şeyler yaz.'; return; }
+    sendPost('text', t, null);
+  };
+
+  function updateCounter() {
+    var n = $('postText').value.length;
+    $('counter').textContent = n + '/280';
+    $('counter').className = 'counter' + (n >= 280 ? ' over' : '');
+  }
+  $('postText').addEventListener('input', updateCounter);
+
+  // hızlı paylaşım butonları
+  function flash(btn, txt) {
+    var old = btn.textContent;
+    btn.textContent = txt; btn.disabled = true;
+    setTimeout(function () { btn.textContent = old; btn.disabled = false; }, 1400);
+  }
+  function shareables(cb) {
+    if (!u) return cb(null);
+    api('/feed/shareables?username=' + encodeURIComponent(u.username)).then(function (r) { cb(r.ok ? r.j : null); });
+  }
+  $('qScore').onclick = function () {
+    var btn = this;
+    shareables(function (d) {
+      if (!d || !d.recentScores || !d.recentScores.length) { $('postErr').textContent = 'Önce bir oyun oyna!'; return; }
+      var s = d.recentScores[0];
+      sendPost('score', '', { game: s.game, score: s.score });
+      flash(btn, 'Paylaşıldı!');
+    });
+  };
+  $('qLevel').onclick = function () {
+    var btn = this;
+    shareables(function (d) {
+      if (!d || !d.quest) { $('postErr').textContent = 'Veri yok'; return; }
+      sendPost('level', '', { level: d.quest.level, xp: d.quest.xp });
+      flash(btn, 'Paylaşıldı!');
+    });
+  };
+  $('qQuest').onclick = function () {
+    var btn = this;
+    shareables(function (d) {
+      if (!d || !d.quest) { $('postErr').textContent = 'Veri yok'; return; }
+      sendPost('quest', '', { streak: d.quest.streak, text: d.quest.allDone ? 'Bugünün görevlerini tamamladım!' : 'Görev peşindeyim!' });
+      flash(btn, 'Paylaşıldı!');
+    });
+  };
+  $('qChallenge').onclick = function () {
+    var btn = this;
+    shareables(function (d) {
+      if (!d || !d.lastChallenge) { $('postErr').textContent = 'Önce bir meydan okuma bitir!'; return; }
+      var c = d.lastChallenge;
+      sendPost('challenge', '', { result: c.result, myScore: c.creatorScore, oppScore: c.joinerScore, game: c.game, opponent: c.opponent });
+      flash(btn, 'Paylaşıldı!');
+    });
+  };
+
+  // ---------- akış ----------
+  function cardHtml(p) {
+    var d = p.data || {};
+    if (p.type === 'score') {
+      return '<div class="p-card"><div class="meta"><div class="g">' + esc(GAMES[d.game] || d.game || 'Oyun') + '</div>' +
+        '<div class="d">Oyundan skor</div></div><div class="big">' + (d.score || 0) + '</div>' +
+        (PAGES[d.game] ? '<a href="' + PAGES[d.game] + '">Oyna →</a>' : '') + '</div>';
+    }
+    if (p.type === 'level') {
+      return '<div class="p-card"><div class="meta"><div class="g">Seviye atlama</div><div class="d">' + (d.xp || 0) + ' XP toplam</div></div>' +
+        '<div class="big">SV ' + (d.level || 1) + '</div></div>';
+    }
+    if (p.type === 'quest') {
+      return '<div class="p-card"><div class="meta"><div class="g">' + esc(d.text || 'Görev serisi') + '</div>' +
+        '<div class="d">Günlük görevler</div></div><div class="big">' + (d.streak || 0) + ' GÜN</div></div>';
+    }
+    if (p.type === 'challenge') {
+      var lbl = d.result === 'win' ? 'KAZANDI' : d.result === 'lose' ? 'KAYBETTİ' : 'BERABERE';
+      var cls = d.result === 'win' ? '' : d.result === 'lose' ? ' lose' : ' draw';
+      return '<div class="p-card"><div class="meta"><div class="g">Meydan Okuma — ' + esc(GAMES[d.game] || d.game || '') + '</div>' +
+        '<div class="d">' + esc(d.opponent || 'rakip') + ' · ' + lbl + '</div></div>' +
+        '<div class="big' + cls + '">' + (d.myScore || 0) + ':' + (d.oppScore || 0) + '</div>' +
+        (PAGES[d.game] ? '<a href="meydan.html">Düello →</a>' : '') + '</div>';
+    }
+    return '';
+  }
+
+  function postHtml(p) {
+    var ava = '';
+    // takım avatarı: profildekini feed'de bilmeyiz — harf avatarı
+    var initial = (p.username || '?').charAt(0).toUpperCase();
+    var html = '<div class="post" data-id="' + p.id + '">' +
+      '<div class="p-head">' +
+      '<div class="p-ava">' + esc(initial) + '</div>' +
+      '<div class="p-who"><div class="p-name">' + esc(p.username) + (p.mine ? ' <span style="color:var(--pitch);font-size:11px;">(sen)</span>' : '') + '</div>' +
+      '<div class="p-time">' + relTime(p.createdAt) + '</div></div>' +
+      '<div class="p-type">' + (TYPE_LABEL[p.type] || p.type) + '</div>' +
+      (p.mine ? '<button class="p-del" title="Sil" data-del="' + p.id + '">×</button>' : '') +
+      '</div>';
+    if (p.text) html += '<div class="p-text">' + esc(p.text) + '</div>';
+    html += cardHtml(p);
+    html += '<div class="p-actions">' +
+      '<button class="act like' + (p.likedByMe ? ' on' : '') + '" data-like="' + p.id + '">' + (p.likedByMe ? '♥' : '♡') + ' <span class="lc">' + p.likeCount + '</span></button>' +
+      '<button class="act cmt" data-cmt="' + p.id + '">Yorum <span class="cc">' + p.commentCount + '</span></button>' +
+      '</div>';
+    html += '<div class="comments" id="cmts-' + p.id + '">' +
+      (p.comments || []).map(function (c) {
+        return '<div class="cmt"><b>' + esc(c.username) + '</b> ' + esc(c.text) + '</div>';
+      }).join('') +
+      '<div class="cmt-form"><input maxlength="200" placeholder="Yorum yaz…"><button data-send="' + p.id + '">Gönder</button></div>' +
+      '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function loadFeed() {
+    if (!u) { $('feed').innerHTML = '<div class="empty">Giriş yapınca akışı görebilirsin.</div>'; return; }
+    api('/feed?username=' + encodeURIComponent(u.username) + '&limit=30').then(function (r) {
+      var posts = (r.ok && r.j.posts) || [];
+      if (!posts.length) { $('feed').innerHTML = '<div class="empty">Akış henüz boş — ilk paylaşımı sen yap!</div>'; return; }
+      $('feed').innerHTML = posts.map(postHtml).join('');
+      bindFeed();
+    }).catch(function () {});
+  }
+
+  function bindFeed() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-like]'), function (b) {
+      b.onclick = function () {
+        if (!u) return;
+        api('/feed/' + b.dataset.like + '/like', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u.username })
+        }).then(function (r) {
+          if (!r.ok) return;
+          b.classList.toggle('on', r.j.liked);
+          b.innerHTML = (r.j.liked ? '♥' : '♡') + ' <span class="lc">' + r.j.likeCount + '</span>';
+        });
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cmt]'), function (b) {
+      b.onclick = function () {
+        var box = document.getElementById('cmts-' + b.dataset.cmt);
+        if (box) box.classList.toggle('open');
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-send]'), function (b) {
+      b.onclick = function () {
+        if (!u) return;
+        var box = document.getElementById('cmts-' + b.dataset.send);
+        var input = box.querySelector('input');
+        var text = input.value.trim();
+        if (!text) return;
+        api('/feed/' + b.dataset.send + '/comment', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u.username, text: text })
+        }).then(function (r) {
+          if (!r.ok) { alert(r.j.error || 'Yorum eklenemedi'); return; }
+          var div = document.createElement('div');
+          div.className = 'cmt';
+          div.innerHTML = '<b>' + esc(u.username) + '</b> ' + esc(text);
+          box.insertBefore(div, box.querySelector('.cmt-form'));
+          input.value = '';
+          b.parentNode.parentNode.querySelector('.cc') || null;
+          var cmtBtn = document.querySelector('[data-cmt="' + b.dataset.send + '"] .cc');
+          if (cmtBtn) cmtBtn.textContent = r.j.commentCount;
+        });
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (b) {
+      b.onclick = function () {
+        if (!confirm('Paylaşımı sil?')) return;
+        api('/feed/' + b.dataset.del, {
+          method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u.username })
+        }).then(function (r) { if (r.ok) loadFeed(); else alert(r.j.error || 'Silinemedi'); });
+      };
+    });
+  }
+
+  $('refreshBtn').onclick = loadFeed;
+  loadFeed();
+})();
+</script>
+</body>
+</html>
