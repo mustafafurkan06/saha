@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAHA — Klanlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=15">
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%);
+    color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh;
+    padding:26px 16px 70px; overflow-x:hidden;
+  }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{0%,100%{opacity:.7}50%{opacity:1}}
+  .wrap{ position:relative; z-index:1; max-width:680px; margin:0 auto; }
+  header{ text-align:center; margin-bottom:8px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(34px,8vw,52px); letter-spacing:0.03em; text-shadow:0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:13.5px; margin:8px auto 20px; max-width:520px; line-height:1.55; }
+  .backlink{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em; color:var(--grey); border:1px solid var(--line); border-radius:6px; padding:8px 14px; text-decoration:none; margin-bottom:16px; text-transform:uppercase; }
+  .backlink:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .card{ background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  .login-warn{ background:rgba(244,185,66,.08); border:1px solid rgba(244,185,66,.35); color:var(--amber); border-radius:10px; padding:12px 16px; font-size:13.5px; margin-bottom:14px; display:none; }
+  .login-warn a{ text-decoration:underline; }
+  .empty{ background:var(--navy-2); border:1px dashed var(--line); border-radius:12px; padding:26px; text-align:center; color:var(--grey); font-size:14px; }
+  .err{ color:var(--red); font-size:12.5px; margin-top:8px; min-height:16px; font-family:'JetBrains Mono',monospace; }
+  .ok-note{ color:var(--pitch); font-size:12.5px; margin-top:8px; min-height:16px; font-family:'JetBrains Mono',monospace; }
+
+  /* kur / katıl */
+  .lobby{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:620px){ .lobby{ grid-template-columns:1fr; } }
+  .card h2{ font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:.04em; text-transform:uppercase; margin-bottom:4px; }
+  .card .hint{ color:var(--grey); font-size:12.5px; line-height:1.5; margin-bottom:14px; }
+  .field{ margin-bottom:10px; }
+  .field label{ display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.12em; color:var(--grey); text-transform:uppercase; margin-bottom:5px; }
+  .field input{ width:100%; background:#0c1520; border:1px solid var(--line); border-radius:8px; padding:11px 12px; color:var(--chalk); font-family:'Inter',sans-serif; font-size:14px; }
+  .field input:focus{ outline:none; border-color:var(--pitch); }
+  .field input::placeholder{ color:#5a6b7a; }
+  .btn{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; font-family:'Oswald',sans-serif; font-weight:600; font-size:14px; letter-spacing:.04em; border:none; border-radius:8px; padding:10px 22px; cursor:pointer; text-transform:uppercase; }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:disabled{ opacity:.5; cursor:default; }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--grey); font-family:'JetBrains Mono',monospace; font-size:11px; padding:7px 12px; border-radius:6px; cursor:pointer; transition:all .15s; text-transform:uppercase; letter-spacing:.06em; }
+  .btn-ghost:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .btn-danger{ background:transparent; border:1px solid rgba(193,75,58,.4); color:var(--red); font-family:'JetBrains Mono',monospace; font-size:11px; padding:7px 12px; border-radius:6px; cursor:pointer; text-transform:uppercase; letter-spacing:.06em; }
+  .btn-danger:hover{ border-color:var(--red); background:rgba(193,75,58,.08); }
+  .lvl-note{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); background:#0c1520; border:1px solid var(--line); border-radius:7px; padding:9px 11px; margin-bottom:12px; line-height:1.5; }
+  .lvl-note.locked{ color:var(--amber); border-color:rgba(244,185,66,.35); }
+  .lvl-note.ok{ color:var(--pitch); border-color:rgba(63,163,77,.35); }
+
+  /* klan kartı */
+  .clan-head{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+  .clan-tag{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:15px; letter-spacing:.1em; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; border-radius:7px; padding:7px 11px; }
+  .clan-name{ font-family:'Oswald',sans-serif; font-size:22px; letter-spacing:.03em; text-transform:uppercase; }
+  .badge-cap{ font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.14em; color:var(--amber); border:1px solid rgba(244,185,66,.4); border-radius:5px; padding:4px 8px; text-transform:uppercase; }
+  .clan-meta{ display:flex; gap:14px; flex-wrap:wrap; color:var(--grey); font-family:'JetBrains Mono',monospace; font-size:11.5px; margin-bottom:12px; }
+  .clan-meta b{ color:var(--chalk); }
+  .code-row{ display:flex; align-items:center; gap:9px; background:#0c1520; border:1px dashed var(--line); border-radius:8px; padding:9px 12px; margin-bottom:14px; flex-wrap:wrap; }
+  .code-row .lbl{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em; color:var(--grey); text-transform:uppercase; }
+  .code-val{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:16px; letter-spacing:.22em; color:var(--pitch); }
+
+  /* üyeler */
+  .sec-title{ font-family:'Oswald',sans-serif; font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--grey); margin:4px 0 10px; }
+  .member{ display:flex; align-items:center; gap:11px; background:#0c1520; border:1px solid var(--line); border-radius:9px; padding:10px 12px; margin-bottom:8px; }
+  .member.me{ border-color:rgba(63,163,77,.4); }
+  .m-ava{ width:34px; height:34px; border-radius:50%; flex-shrink:0; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; color:#08160b; font-size:14px; text-transform:uppercase; }
+  .m-info{ flex:1; min-width:0; }
+  .m-name{ font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .m-name .cap{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.12em; color:var(--amber); border:1px solid rgba(244,185,66,.4); border-radius:4px; padding:2px 6px; }
+  .m-stats{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--grey); margin-top:2px; }
+  .clan-actions{ display:flex; gap:9px; margin-top:12px; flex-wrap:wrap; }
+
+  /* sohbet */
+  .chat-box{ background:#0c1520; border:1px solid var(--line); border-radius:10px; padding:12px; height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+  .msg{ max-width:82%; align-self:flex-start; }
+  .msg.mine{ align-self:flex-end; }
+  .msg .who{ font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.1em; color:var(--grey); text-transform:uppercase; margin-bottom:3px; padding:0 4px; }
+  .msg .bub{ background:var(--navy); border:1px solid var(--line); border-radius:9px; padding:8px 11px; font-size:13.5px; line-height:1.45; word-break:break-word; }
+  .msg.mine .bub{ border-color:rgba(63,163,77,.45); background:rgba(63,163,77,.08); }
+  .msg .when{ font-family:'JetBrains Mono',monospace; font-size:9px; color:#5a6b7a; text-align:right; padding:2px 4px 0; }
+  .chat-empty{ color:var(--grey); font-size:13px; text-align:center; margin:auto; }
+  .chat-form{ display:flex; gap:9px; margin-top:10px; }
+  .chat-form input{ flex:1; background:#0c1520; border:1px solid var(--line); border-radius:8px; padding:11px 12px; color:var(--chalk); font-family:'Inter',sans-serif; font-size:14px; }
+  .chat-form input:focus{ outline:none; border-color:var(--pitch); }
+
+  /* sıralama */
+  .lb-row{ display:flex; align-items:center; gap:11px; background:#0c1520; border:1px solid var(--line); border-radius:9px; padding:11px 12px; margin-bottom:8px; }
+  .lb-row.mine{ border-color:rgba(63,163,77,.45); background:rgba(63,163,77,.06); }
+  .lb-rank{ font-family:'Oswald',sans-serif; font-size:17px; width:30px; text-align:center; color:var(--grey); }
+  .lb-row.mine .lb-rank{ color:var(--pitch); }
+  .lb-tag{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:11px; letter-spacing:.1em; background:var(--navy); border:1px solid var(--line); color:var(--chalk); border-radius:5px; padding:5px 8px; }
+  .lb-info{ flex:1; min-width:0; }
+  .lb-name{ font-size:13.5px; font-weight:600; }
+  .lb-sub{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grey); margin-top:2px; }
+  .lb-score{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--pitch); font-weight:700; white-space:nowrap; }
+  .sec-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .sec-head h2{ font-family:'Oswald',sans-serif; font-size:19px; letter-spacing:.05em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+<div class="wrap">
+  <a class="backlink" href="index.html">← Ana Sayfa</a>
+  <header>
+    <div class="eyebrow">Birlik — Birlikte Daha Güçlü</div>
+    <h1>SAHA <span>KLANI</span></h1>
+    <p class="sub">Klanını kur, davet kodunu paylaş, klan içinde sohbet et ve klan sıralamasında zirveye oyna.</p>
+  </header>
+
+  <div id="loginWarn" class="login-warn">
+    Klan kurmak veya katılmak için giriş yapmalısın. <a href="index.html">Ana sayfadan giriş yap →</a>
+  </div>
+
+  <div id="lobby" class="lobby">
+    <div class="card">
+      <h2>Klan Kur</h2>
+      <div class="hint">Adını ve tagını belirle, davet kodun üretilsin. Kurmak için Seviye 5 gerekir.</div>
+      <div id="lvlNote" class="lvl-note">Seviye hesaplanıyor…</div>
+      <div class="field">
+        <label>Klan Adı</label>
+        <input id="cName" maxlength="24" placeholder="örn. Ankara Kartalları" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Tag (2-4 harf/rakam)</label>
+        <input id="cTag" maxlength="4" placeholder="örn. ANK" autocomplete="off" style="text-transform:uppercase;">
+      </div>
+      <button class="btn" id="createBtn">Klan Kur</button>
+      <div class="err" id="createErr"></div>
+    </div>
+
+    <div class="card">
+      <h2>Klana Katıl</h2>
+      <div class="hint">Klan kodunu gir, anında üye ol. Kodu klan kaptanından al.</div>
+      <div class="field">
+        <label>Klan Kodu</label>
+        <input id="jCode" maxlength="6" placeholder="örn. AB3X9M" autocomplete="off" style="text-transform:uppercase;">
+      </div>
+      <button class="btn" id="joinBtn">Katıl</button>
+      <div class="err" id="joinErr"></div>
+    </div>
+  </div>
+
+  <div id="clanCard" class="card" style="display:none;">
+    <div class="clan-head">
+      <span class="clan-tag" id="clanTag">—</span>
+      <span class="clan-name" id="clanName">—</span>
+      <span class="badge-cap" id="capBadge" style="display:none;">Kaptan</span>
+    </div>
+    <div class="clan-meta" id="clanMeta"></div>
+    <div class="code-row">
+      <span class="lbl">Davet Kodu</span>
+      <span class="code-val" id="clanCode">—</span>
+      <button class="btn-ghost" id="copyBtn">Kopyala</button>
+      <span class="ok-note" id="copyNote" style="margin-top:0; min-height:0;"></span>
+    </div>
+    <div class="sec-title">Üyeler <span id="memberCount"></span></div>
+    <div id="memberList"></div>
+    <div class="clan-actions">
+      <button class="btn-danger" id="leaveBtn">Klandan Ayrıl</button>
+    </div>
+    <div class="err" id="clanErr"></div>
+  </div>
+
+  <div id="chatCard" class="card" style="display:none;">
+    <div class="sec-head"><h2>Klan Sohbeti</h2><span class="lbl" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--grey);text-transform:uppercase;">Sadece üyeler</span></div>
+    <div class="chat-box" id="chatBox"><div class="chat-empty">Henüz mesaj yok, ilk mesajı sen yaz.</div></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" maxlength="200" placeholder="Klana mesaj yaz…" autocomplete="off">
+      <button class="btn" type="submit" id="sendBtn">Gönder</button>
+    </form>
+    <div class="err" id="chatErr"></div>
+  </div>
+
+  <div id="lbCard" class="card">
+    <div class="sec-head"><h2>Klan Sıralaması</h2></div>
+    <div id="lbList"><div class="empty">Yükleniyor…</div></div>
+  </div>
+</div>
+
+<script src="js/saha-core.js?v=15"></script>
+<script>
+(function () {
+  try { if (window.SAHA && SAHA.applyTheme) SAHA.applyTheme(); } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function user() { return (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null; }
+  function api(path, opts) { return fetch('/api' + path, opts).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }); }
+  function esc(s) {
+    return String(s).replace(/[<>&"]/g, function (c) {
+      return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c];
+    });
+  }
+  function fmt(n) { return Number(n || 0).toLocaleString('tr-TR'); }
+  function hhmm(at) {
+    try { return new Date(at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+  }
+  function play(name) { try { if (window.SAHA && SAHA.sfx) SAHA.sfx.play(name); } catch (e) {} }
+  function post(path, body) {
+    return fetch('/api' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
+  }
+
+  var lastChatId = 0;
+  var chatScrolledBottom = true;
+
+  // ---------- Seviye notu (kurma kapısı) ----------
+  function paintLvlNote(serverLevel) {
+    var note = $('lvlNote');
+    var lvl = null;
+    // Sunucu seviyesi öncelikli (kapı da sunucuda aynı değeri kontrol eder)
+    if (serverLevel != null && !isNaN(Number(serverLevel))) lvl = Number(serverLevel);
+    if (lvl == null) {
+      try {
+        var info = SAHA.getUserLevel();
+        lvl = (info && typeof info === 'object') ? (info.level || 1) : (info || 1);
+      } catch (e) { lvl = 1; }
+    }
+    if (lvl >= 5) {
+      note.className = 'lvl-note ok';
+      note.textContent = 'Seviye ' + lvl + ' — klan kurabilirsin.';
+    } else {
+      note.className = 'lvl-note locked';
+      note.textContent = 'Klan kurmak için Seviye 5 gerekir — şu an Seviye ' + lvl + '.';
+    }
+  }
+
+  // ---------- Üye satırı ----------
+  function memberRow(m, role, myName) {
+    var isMe = m.username.toLowerCase() === myName;
+    var initial = String(m.username || '?').charAt(0);
+    var cap = m.leader ? '<span class="cap">Kaptan</span>' : '';
+    var kick = (role === 'leader' && !m.leader)
+      ? ' <button class="btn-danger" data-kick="' + esc(m.username) + '" style="padding:4px 9px;font-size:10px;">At</button>' : '';
+    return '<div class="member' + (isMe ? ' me' : '') + '">' +
+      '<div class="m-ava">' + esc(initial) + '</div>' +
+      '<div class="m-info">' +
+        '<div class="m-name">' + esc(m.username) + cap + '</div>' +
+        '<div class="m-stats">Seviye ' + m.level + ' · ' + fmt(m.totalScore) + ' puan</div>' +
+      '</div>' + kick +
+    '</div>';
+  }
+
+  // ---------- Sohbet ----------
+  function paintChat(messages, forceBottom) {
+    var box = $('chatBox');
+    if (!messages.length) {
+      box.innerHTML = '<div class="chat-empty">Henüz mesaj yok, ilk mesajı sen yaz.</div>';
+      lastChatId = 0;
+      return;
+    }
+    var u = user();
+    var myName = u ? u.username.toLowerCase() : '';
+    var html = messages.map(function (m) {
+      var mine = String(m.from).toLowerCase() === myName;
+      return '<div class="msg' + (mine ? ' mine' : '') + '">' +
+        '<div class="who">' + esc(m.from) + (mine ? ' · sen' : '') + '</div>' +
+        '<div class="bub">' + esc(m.text) + '</div>' +
+        '<div class="when">' + hhmm(m.at) + '</div>' +
+      '</div>';
+    }).join('');
+    box.innerHTML = html;
+    lastChatId = messages[messages.length - 1].id;
+    if (forceBottom || chatScrolledBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  // ---------- Klan kartı ----------
+  function paintClan(clan) {
+    $('lobby').style.display = 'none';
+    $('clanCard').style.display = '';
+    $('chatCard').style.display = '';
+    $('clanTag').textContent = clan.tag;
+    $('clanName').textContent = clan.name;
+    $('capBadge').style.display = clan.myRole === 'leader' ? '' : 'none';
+    var created = '';
+    try { created = new Date(clan.createdAt).toLocaleDateString('tr-TR'); } catch (e) {}
+    $('clanMeta').innerHTML =
+      '<span>Üye: <b>' + clan.memberCount + '/' + clan.maxMembers + '</b></span>' +
+      '<span>Toplam puan: <b>' + fmt(clan.totalScore) + '</b></span>' +
+      '<span>Kuruluş: <b>' + created + '</b></span>';
+    $('clanCode').textContent = clan.code;
+    $('memberCount').textContent = '(' + clan.memberCount + ')';
+    var u = user();
+    var myName = u ? u.username.toLowerCase() : '';
+    $('memberList').innerHTML = clan.members.map(function (m) { return memberRow(m, clan.myRole, myName); }).join('');
+    paintChat(clan.chat, false);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kick]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-kick');
+        if (!window.confirm(target + ' üyeden çıkarılsın mı?')) return;
+        post('/clans/kick', { username: u.username, target: target }).then(function (r) {
+          if (!r.ok) { $('clanErr').textContent = (r.j && r.j.error) || 'Hata'; return; }
+          $('clanErr').textContent = '';
+          load();
+        });
+      });
+    });
+  }
+
+  function hideClan() {
+    $('lobby').style.display = '';
+    $('clanCard').style.display = 'none';
+    $('chatCard').style.display = 'none';
+  }
+
+  // ---------- Sıralama ----------
+  function paintLb(rows) {
+    if (!rows.length) {
+      $('lbList').innerHTML = '<div class="empty">Henüz klan yok. İlk klanı sen kur!</div>';
+      return;
+    }
+    $('lbList').innerHTML = rows.map(function (c) {
+      var top = (c.top || []).map(function (t) { return esc(t.username); }).join(', ');
+      return '<div class="lb-row' + (c.mine ? ' mine' : '') + '">' +
+        '<div class="lb-rank">' + c.rank + '</div>' +
+        '<span class="lb-tag">' + esc(c.tag) + '</span>' +
+        '<div class="lb-info">' +
+          '<div class="lb-name">' + esc(c.name) + (c.mine ? ' · senin klanın' : '') + '</div>' +
+          '<div class="lb-sub">' + c.memberCount + ' üye' + (top ? ' · öne çıkan: ' + top : '') + '</div>' +
+        '</div>' +
+        '<div class="lb-score">' + fmt(c.totalScore) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ---------- Ana yükleme ----------
+  function load() {
+    var u = user();
+    if (!u) {
+      $('loginWarn').style.display = 'block';
+      $('lobby').style.display = 'none';
+      $('clanCard').style.display = 'none';
+      $('chatCard').style.display = 'none';
+    } else {
+      $('loginWarn').style.display = 'none';
+    }
+    var q = u ? ('?username=' + encodeURIComponent(u.username)) : '';
+    api('/clans' + q).then(function (r) {
+      if (!r.ok) return;
+      if (u && r.j.my) paintClan(r.j.my);
+      else if (u) hideClan();
+      paintLb(r.j.leaderboard || []);
+      if (u) paintLvlNote(r.j.myLevel);
+    }).catch(function () {});
+  }
+
+  // ---------- Olaylar ----------
+  $('createBtn').addEventListener('click', function () {
+    var u = user();
+    var err = $('createErr');
+    err.textContent = '';
+    if (!u) { err.textContent = 'Önce giriş yapmalısın'; return; }
+    var name = $('cName').value.trim();
+    var tag = $('cTag').value.trim();
+    if (!name || !tag) { err.textContent = 'Klan adı ve tag gerekli'; return; }
+    post('/clans/create', { username: u.username, name: name, tag: tag }).then(function (r) {
+      if (!r.ok) { err.textContent = (r.j && r.j.error) || 'Hata'; return; }
+      $('cName').value = ''; $('cTag').value = '';
+      play('level');
+      load();
+    }).catch(function () { err.textContent = 'Bağlantı hatası'; });
+  });
+
+  $('joinBtn').addEventListener('click', function () {
+    var u = user();
+    var err = $('joinErr');
+    err.textContent = '';
+    if (!u) { err.textContent = 'Önce giriş yapmalısın'; return; }
+    var code = $('jCode').value.trim();
+    if (!code) { err.textContent = 'Klan kodu gerekli'; return; }
+    post('/clans/join', { username: u.username, code: code }).then(function (r) {
+      if (!r.ok) { err.textContent = (r.j && r.j.error) || 'Hata'; return; }
+      $('jCode').value = '';
+      play('quest');
+      load();
+    }).catch(function () { err.textContent = 'Bağlantı hatası'; });
+  });
+
+  $('leaveBtn').addEventListener('click', function () {
+    var u = user();
+    if (!u) return;
+    if (!window.confirm('Klandan ayrılmak istediğine emin misin?')) return;
+    post('/clans/leave', { username: u.username }).then(function (r) {
+      if (!r.ok) { $('clanErr').textContent = (r.j && r.j.error) || 'Hata'; return; }
+      $('clanErr').textContent = '';
+      load();
+    });
+  });
+
+  $('copyBtn').addEventListener('click', function () {
+    var code = $('clanCode').textContent;
+    function done() {
+      $('copyNote').textContent = 'Kopyalandı';
+      setTimeout(function () { $('copyNote').textContent = ''; }, 1800);
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(function () {});
+      }
+    } catch (e) {}
+  });
+
+  $('chatForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = user();
+    var err = $('chatErr');
+    err.textContent = '';
+    if (!u) { err.textContent = 'Önce giriş yapmalısın'; return; }
+    var text = $('chatInput').value.trim();
+    if (!text) return;
+    post('/clans/chat', { username: u.username, text: text }).then(function (r) {
+      if (!r.ok) { err.textContent = (r.j && r.j.error) || 'Hata'; return; }
+      $('chatInput').value = '';
+      play('post');
+      chatScrolledBottom = true;
+      load();
+    }).catch(function () { err.textContent = 'Bağlantı hatası'; });
+  });
+
+  $('chatBox').addEventListener('scroll', function () {
+    var box = $('chatBox');
+    chatScrolledBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  });
+
+  $('cTag').addEventListener('input', function () {
+    $('cTag').value = $('cTag').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  });
+  $('jCode').addEventListener('input', function () {
+    $('jCode').value = $('jCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  });
+
+  // ---------- Başlat ----------
+  load();
+  setInterval(function () {
+    var u = user();
+    if (u && !document.hidden) load();
+  }, 4000);
+  window.addEventListener('saha:login', load);
+})();
+</script>
+</body>
+</html>

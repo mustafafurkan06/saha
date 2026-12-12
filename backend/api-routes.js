@@ -23,6 +23,7 @@ const SiteConfigStore = require('./site-config-store');
 const Db = require('./db');
 const QuestStore = require('./quest-store');
 const ChallengeStore = require('./challenge-store');
+const ClanStore = require('./clan-store');
 const Season = require('./season');
 const FeedStore = require('./feed-store');
 
@@ -441,6 +442,89 @@ router.get('/feed/shareables', (req, res) => {
     } catch (e) {}
     res.set('Cache-Control', 'no-store');
     res.json({ recentScores, quest, lastChallenge });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---- Klanlar (Faz3) ----
+router.get('/clans', (req, res) => {
+  try {
+    const username = String(req.query.username || '').trim();
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      my: username ? ClanStore.mine(username) : null,
+      myLevel: username ? ClanStore.levelFor(username) : null,
+      leaderboard: ClanStore.list(username)
+    });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/clans/create', (req, res) => {
+  try {
+    const { username, name, tag } = req.body || {};
+    const result = ClanStore.create(username, name, tag);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/clans/join', (req, res) => {
+  try {
+    const { username, code } = req.body || {};
+    const result = ClanStore.join(username, code);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/clans/leave', (req, res) => {
+  try {
+    const { username } = req.body || {};
+    const result = ClanStore.leave(username);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/clans/kick', (req, res) => {
+  try {
+    const { username, target } = req.body || {};
+    const result = ClanStore.kick(username, target);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/clans/chat', (req, res) => {
+  try {
+    const { username, text } = req.body || {};
+    const result = ClanStore.sendChat(username, text);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/clans/chat', (req, res) => {
+  try {
+    const username = String(req.query.username || '').trim();
+    if (!username) return res.status(400).json({ error: 'username gerekli' });
+    const result = ClanStore.getChat(username, req.query.since);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.set('Cache-Control', 'no-store');
+    res.json(result);
   } catch (err) {
     handleError(res, err);
   }
