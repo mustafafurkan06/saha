@@ -22,6 +22,8 @@ const UpdatesStore = require('./updates-store');
 const SiteConfigStore = require('./site-config-store');
 const Db = require('./db');
 const QuestStore = require('./quest-store');
+const ChallengeStore = require('./challenge-store');
+const Season = require('./season');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -257,7 +259,12 @@ router.post('/score', (req, res) => {
       if (d && typeof d === 'object') pts = Number(d.pts) || 0;
       questGain = QuestStore.handleScore(username || ('u' + user_id), { game: game_type, score: numericScore, pts });
     } catch (e) { console.warn('[quest] skor olayı hatası:', e.message); }
-    res.json({ ok: true, entry, quests: questGain });
+    // Meydan okuma: açık düelloya skoru işle
+    let challenge = null;
+    try {
+      challenge = ChallengeStore.onScore(username || ('u' + user_id), game_type, numericScore);
+    } catch (e) { console.warn('[challenge] skor olayı hatası:', e.message); }
+    res.json({ ok: true, entry, quests: questGain, challenge });
   } catch (err) {
     console.error('[SCORE-HATA]', err.message);
     handleError(res, err);
@@ -282,6 +289,60 @@ router.post('/quests/reroll', (req, res) => {
     const result = QuestStore.reroll(username, index);
     if (result.error) return res.status(400).json({ error: result.error });
     res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---- Meydan Okuma ----
+router.get('/leaderboard/season', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json(await Season.getSeasonData());
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/challenges', (req, res) => {
+  try {
+    const { username, game, bot } = req.body || {};
+    const result = ChallengeStore.create(username, game, { bot });
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/challenges/join', (req, res) => {
+  try {
+    const { code, username } = req.body || {};
+    const result = ChallengeStore.join(code, username);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/challenges', (req, res) => {
+  try {
+    const username = String(req.query.username || '').trim();
+    if (!username) return res.status(400).json({ error: 'username gerekli' });
+    res.set('Cache-Control', 'no-store');
+    res.json({ challenges: ChallengeStore.listFor(username) });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.get('/challenges/:code', (req, res) => {
+  try {
+    const ch = ChallengeStore.getByCode(req.params.code);
+    if (!ch) return res.status(404).json({ error: 'Bulunamadı' });
+    res.set('Cache-Control', 'no-store');
+    res.json(ch);
   } catch (err) {
     handleError(res, err);
   }

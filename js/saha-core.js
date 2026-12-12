@@ -135,10 +135,21 @@ window.SAHA = {
             if (!res.ok) {
                 console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status);
             } else {
-                // Günlük görev motoru: XP / görev tamamlama / seviye atlama bildirimi
+                // Günlük görev + meydan okuma bildirimleri
                 try {
                     const data = await res.json();
-                    if (data && data.quests) this.notifyQuestGain(data.quests);
+                    if (data) {
+                        let prefix = '';
+                        if (data.challenge && data.challenge.done) {
+                            const c = data.challenge;
+                            const label = c.result === 'win' ? 'MEYDAN OKUMA KAZANILDI!'
+                                : c.result === 'lose' ? 'Meydan okuma kaybedildi'
+                                : 'Meydan okuma berabere';
+                            prefix = label + ': ' + c.myScore + ' - ' + c.oppScore + (c.opponent ? ' (' + c.opponent + ')' : '');
+                        }
+                        if (data.quests) this.notifyQuestGain(data.quests, prefix);
+                        else if (prefix) this.notifyQuestGain(null, prefix);
+                    }
                 } catch (e) { /* yoksay */ }
             }
         } catch (e) {
@@ -510,18 +521,21 @@ window.SAHA = {
         return res || [];
     },
 
-    notifyQuestGain: function(g) {
-        // Görev motorundan dönen kazançları tek toast'ta göster
+    notifyQuestGain: function(g, prefix) {
+        // Görev/meydan kazançlarını tek toast'ta göster
         try {
-            try { window.dispatchEvent(new CustomEvent('saha:quest-update')); } catch (e) {}
-            if (!g) return;
+            if (g) { try { window.dispatchEvent(new CustomEvent('saha:quest-update')); } catch (e) {} }
+            if (!g && !prefix) return;
             const parts = [];
-            (g.completed || []).forEach(function (c) { parts.push('+' + c.xp + ' XP · ' + c.title); });
-            if (g.streakBonus) parts.push('Seri ödülü +' + g.streakBonus + ' XP');
-            if (!parts.length && g.xpGained) parts.push('+' + g.xpGained + ' XP');
+            if (g) {
+                (g.completed || []).forEach(function (c) { parts.push('+' + c.xp + ' XP · ' + c.title); });
+                if (g.streakBonus) parts.push('Seri ödülü +' + g.streakBonus + ' XP');
+                if (!parts.length && g.xpGained) parts.push('+' + g.xpGained + ' XP');
+            }
             let msg = parts.join('  |  ');
-            if (g.levelUp) msg = (msg ? msg + '  |  ' : '') + 'SEVİYE ATLADIN → ' + g.levelUp;
-            if (msg) this.showNotification(msg, 'success', g.levelUp ? 4500 : 3200);
+            if (prefix) msg = (msg ? prefix + '  |  ' + msg : prefix);
+            if (g && g.levelUp) msg = (msg ? msg + '  |  ' : '') + 'SEVİYE ATLADIN → ' + g.levelUp;
+            if (msg) this.showNotification(msg, 'success', (g && g.levelUp) ? 4500 : 4000);
         } catch (e) { /* yoksay */ }
     },
     showNotification: function(msg, type, time) {

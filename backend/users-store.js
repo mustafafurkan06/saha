@@ -193,6 +193,21 @@ function getLeaderboard(period) {
   return list;
 }
 
+// Sezon ligi tablosu: [startStr, endStr] (YYYY-MM-DD) aralığındaki toplamlar
+function getSeasonTable(startStr, endStr) {
+  const data = ensureLoaded();
+  const map = {};
+  for (const s of data.scores) {
+    if (!s.date || s.date < startStr || s.date > endStr) continue;
+    const userObj = data.users[s.user_id];
+    const username = userObj ? userObj.username : ('Kullanıcı ' + s.user_id);
+    if (!map[s.user_id]) map[s.user_id] = { id: s.user_id, username, total_score: 0, games: 0 };
+    map[s.user_id].total_score += s.score || 0;
+    map[s.user_id].games += 1;
+  }
+  return Object.values(map).sort((a, b) => b.total_score - a.total_score);
+}
+
 function resetScores() {
   const data = ensureLoaded();
   data.scores = [];
@@ -219,4 +234,4 @@ function setPremium(userId, isPremium) {
   return false;
 }
 
-module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };
+module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getSeasonTable, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };

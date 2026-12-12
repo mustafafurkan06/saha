@@ -23,6 +23,8 @@ const GameExtrasStore = require('./game-extras-store');
 const UpdatesStore = require('./updates-store');
 const SiteConfigStore = require('./site-config-store');
 const QuestStore = require('./quest-store');
+const ChallengeStore = require('./challenge-store');
+const SeasonStore = require('./season-store');
 const SocialStore = require('./social-store');
 const Db = require('./db');
 
@@ -245,6 +247,8 @@ async function start() {
       UpdatesStore.init(),
       SiteConfigStore.init(),
       QuestStore.init(),
+      ChallengeStore.init(),
+      SeasonStore.init(),
     ]);
     console.log('[SAHA] Tüm veriler yüklendi.');
   } catch (e) {

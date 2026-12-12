@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -78,6 +78,7 @@
 <div class="tab-bar">
   <button class="tab active" data-tab="daily">GÜNLÜK</button>
   <button class="tab" data-tab="alltime">TÜM ZAMANLAR</button>
+  <button class="tab" data-tab="season">SEZON</button>
   <button class="tab" data-tab="teams">⚽ TAKIMLAR</button>
 </div>
 
@@ -173,6 +174,64 @@
     container.innerHTML = html;
   }
 
+  async function renderSeason() {
+    const container = document.getElementById('leaderboardContainer');
+    try {
+      const res = await fetch('/api/leaderboard/season', { cache: 'no-store' });
+      const d = await res.json();
+      const s = d.season || {};
+      let html = `<div class="lb-empty" style="color:var(--pitch);">
+        Sezon ${s.no || '-'} · ${s.start || ''} – ${s.end || ''} · ${s.daysLeft != null ? s.daysLeft + ' gün kaldı' : ''}
+      </div>`;
+      if (!d.top || !d.top.length) {
+        html += `<div class="lb-empty">Bu sezonda henüz puan yok. İlk oyununu oyna!</div>`;
+        container.innerHTML = html;
+        document.getElementById('userStats').style.display = 'none';
+        return;
+      }
+      const user = SAHA.getLocalUser();
+      let rank = '-', myScore = 0;
+      html += `<div class="lb-header"><div></div><div></div><div>Oyuncu</div><div>Puan</div><div>Oyun</div></div>`;
+      d.top.forEach((entry, i) => {
+        const r = i + 1;
+        const rankClass = r === 1 ? 'top1' : r === 2 ? 'top2' : r === 3 ? 'top3' : '';
+        const isMe = user && (entry.id === user.id || entry.username === user.username);
+        if (isMe) { rank = r; myScore = entry.total_score; }
+        const initial = (entry.username || '?').charAt(0).toUpperCase();
+        html += `<div class="lb-row${isMe ? ' me' : ''}">
+          <div class="lb-rank ${rankClass}">${r}</div>
+          <div class="lb-avatar">${initial}</div>
+          <div class="lb-name">${entry.username}${isMe ? ' (sen)' : ''}</div>
+          <div class="lb-score">${entry.total_score || 0}</div>
+          <div class="lb-badges">${entry.games || 0}</div>
+        </div>`;
+      });
+      if (d.champions && d.champions.length) {
+        html += `<div class="lb-empty" style="margin-top:18px; color:var(--amber);">ŞAMPİYONLAR</div>`;
+        d.champions.forEach((c) => {
+          const names = c.top.map((t) => t.rank + '. ' + t.username).join('  ·  ');
+          html += `<div class="lb-row" style="pointer-events:none;">
+            <div class="lb-rank">S${c.season}</div>
+            <div class="lb-avatar">★</div>
+            <div class="lb-name" style="grid-column: span 2;">${names}</div>
+            <div class="lb-score">${c.top[0] ? c.top[0].total : 0}</div>
+            <div class="lb-badges"></div>
+          </div>`;
+        });
+      }
+      container.innerHTML = html;
+      if (user && myScore > 0) {
+        document.getElementById('userStats').style.display = 'flex';
+        document.getElementById('usRank').textContent = rank;
+        document.getElementById('usScore').textContent = myScore;
+      } else {
+        document.getElementById('userStats').style.display = 'none';
+      }
+    } catch (e) {
+      container.innerHTML = `<div class="lb-empty">Sezon ligi yüklenemedi.</div>`;
+    }
+  }
+
   function loadTab() {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelector(`.tab[data-tab="${currentTab}"]`).classList.add('active');
@@ -181,6 +240,10 @@
     
     if (currentTab === 'teams') {
       renderTeamLeaderboard();
+      return;
+    }
+    if (currentTab === 'season') {
+      renderSeason();
       return;
     }
     if (currentTab === 'daily') {
