@@ -1,5 +1,5 @@
 // ===== ROTA OYUNU İÇİN 250+ FUTBOLCU KARİYER ROTALARI =====
-const ROTA_PLAYERS = (function() {
+var ROTA_PLAYERS = (function() {
   const data = [
     // ZORLUK 1 - KOLAY (2-3 ülke)
     { name: "Arda Güler", route: ["Türkiye", "İspanya"], zorluk: 1 },
@@ -259,3 +259,6 @@ const ROTA_PLAYERS = (function() {
     { name: "Emre Kılınç", route: ["Türkiye"], zorluk: 3 },
     { name: "Safouri", route: ["İsrail", "Türkiye"], zorluk: 3 },
     { name: "Salih Özcan", route: ["Türkiye", "Almanya"], zorluk: 3 },
+  ];
+  return data;
+})();

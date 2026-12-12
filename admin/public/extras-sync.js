@@ -28,7 +28,7 @@
     timers[g] = setTimeout(function () {
       var items = readLocal(g);
       put(g, items).then(function (d) { origSet.call(localStorage, 'saha_extras_srv_' + g, '1'); banner('Sunucuya kaydedildi: ' + NAMES[g] + ' (' + d.count + ' kayıt)'); })
-        .catch(function (e) { banner('⚠ SUNUCUYA KAYDEDİLEMEDİ (' + NAMES[g] + '): ' + e.message + '. Değişiklik yalnızca bu tarayıcıda, oyuncular görmez.', true); });
+        .catch(function (e) { banner(' SUNUCUYA KAYDEDİLEMEDİ (' + NAMES[g] + '): ' + e.message + '. Değişiklik yalnızca bu tarayıcıda, oyuncular görmez.', true); });
     }, 400);
   }
   Storage.prototype.setItem = function (k) { origSet.apply(this, arguments); if (this === window.localStorage && REV[k] && !suppress) push(REV[k]); };
@@ -59,7 +59,7 @@
     }).catch(function () { banner('Sunucudaki oyun içerikleri alınamadı; yerel içerikle devam ediliyor.', true); });
   }
   // Giriş kontrolü bu betik yüklenmeden bitmiş olabilir (yarış), bu yüzden iki yoldan başlatılır:
-  // 1) Sayfa açıldığında oturum zaten geçerliyse  2) Sonradan giriş formuyla giriş yapılırsa
+  // 1) Sayfa açıldığında oturum zaten geçerliyse 2) Sonradan giriş formuyla giriş yapılırsa
   var ran = false;
   function start() { if (ran) return; ran = true; syncDown(); }
   var prev = window.onAdminAuthenticated;
