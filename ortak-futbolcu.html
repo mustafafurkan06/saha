@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>ORTAK FUTBOLCU — İki Takım, Bir Oyuncu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -38,7 +43,7 @@
   .status-item{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; color:var(--grey); background:var(--navy-2); border:1px solid var(--line); padding:6px 14px; border-radius:16px; display:flex; align-items:center; gap:6px; }
   .status-item b{ color:var(--chalk); font-family:'Inter',sans-serif; font-size:13px; }
   .input-area{ width:100%; display:flex; gap:10px; }
-  .guess-input{ flex:1; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  .guess-input{ flex:1; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:16px; color:var(--chalk); outline:none; transition:border-color .15s; }
   .guess-input:focus{ border-color:var(--pitch); }
   .guess-input::placeholder{ color:var(--grey); }
   .btn{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.05em; padding:14px 24px; border-radius:8px; border:none; cursor:pointer; text-transform:uppercase; transition:all .15s; }
@@ -75,8 +80,22 @@
   .footer-copy{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; }
   .footer-copy .sep{ color:var(--line); }
   .version-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--pitch); background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); padding:2px 10px; border-radius:12px; text-transform:uppercase; }
+
+  /* ===== MOBIL ===== */
+  @media (max-width: 600px) {
+    .logo-area { font-size: 22px; }
+    .teams-display { gap: 8px; }
+    .team-box { padding: 16px 8px; }
+    .team-box .tb-icon { width: 44px; height: 44px; font-size: 20px; }
+    .team-box .tb-name { font-size: 18px; }
+    .round-badge { font-size: 10px; padding: 6px 12px; }
+    .status-item { font-size: 10px; padding: 5px 10px; }
+    .guess-input { font-size: 16px; padding: 13px 14px; }
+    .btn-primary, .btn-amber, .btn-outline { padding: 13px 14px; font-size: 13px; }
+  }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
+<script src="js/game-extras.js?v=1"></script>
 </head>
 <body>
 <!-- SAHA REKLAM - SOL SIDEBAR -->
@@ -139,6 +158,38 @@
 <script>
 SAHA.applyTheme();
 const G = { rounds: [], currentRound: 0, lives: 8, roundScore: 0, totalScore: 0, hintUsed: false, finished: false, results: [] };
+
+// ===== DURUM KAYDI (refresh kaybettirmesin) =====
+const OF_STATE_KEY = 'saha_ortak_state';
+function saveOfState(){
+  try{
+    if(!G || G.finished || !G.rounds.length) { try{ localStorage.removeItem(OF_STATE_KEY); }catch(e){} return; }
+    localStorage.setItem(OF_STATE_KEY, JSON.stringify({
+      rounds: G.rounds, currentRound: G.currentRound, totalScore: G.totalScore,
+      results: G.results, lives: G.lives, hintUsed: G.hintUsed
+    }));
+  }catch(e){}
+}
+function clearOfState(){ try{ localStorage.removeItem(OF_STATE_KEY); }catch(e){} }
+function restoreOfState(){
+  try{
+    const raw = localStorage.getItem(OF_STATE_KEY);
+    if(!raw) return false;
+    const st = JSON.parse(raw);
+    if(!st || !Array.isArray(st.rounds) || !st.rounds.length) return false;
+    if(typeof st.currentRound !== 'number' || st.currentRound >= st.rounds.length){ clearOfState(); return false; }
+    G.rounds = st.rounds; G.currentRound = st.currentRound; G.totalScore = st.totalScore || 0;
+    G.results = Array.isArray(st.results) ? st.results : [];
+    G.finished = false;
+    // Tamamlanmış turları atla (kayıt tur başında yapılmışsa tekrar oynanmasın)
+    while (G.results.some(x => x.round === G.currentRound + 1)) G.currentRound++;
+    if (G.currentRound >= G.rounds.length){ clearOfState(); return false; }
+    resultScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    showRound();
+    return true;
+  }catch(e){ return false; }
+}
 // Toplam tur sayısı (oyun daha uzun sürsün diye 5'ten 10'a çıkarıldı)
 const TOTAL_ROUNDS = 10;
 // Daha az hak => daha zor. Sıralama: zorluk 1..5
@@ -283,6 +334,7 @@ function checkGuess() {
     $('feedback').textContent = `✅ DOĞRU! ${answerName} — +${pts} puan!`; $('feedback').className = 'feedback success';
     G.results.push({ round: G.currentRound + 1, player: answerName, team1: r.team1, team2: r.team2, score: pts, correct: true });
     $('guessInput').disabled = true; $('guessBtn').disabled = true; $('hintBtn').disabled = true; $('passBtn').disabled = true;
+    saveOfState();
     setTimeout(nextRound, 1500);
   } else {
     G.lives--; updateStatus();
@@ -294,6 +346,7 @@ function checkGuess() {
       $('roundScore').textContent = '0';
       G.results.push({ round: G.currentRound + 1, player: allNames, team1: r.team1, team2: r.team2, score: 0, correct: false });
       $('guessInput').disabled = true; $('guessBtn').disabled = true; $('hintBtn').disabled = true; $('passBtn').disabled = true;
+      saveOfState();
       setTimeout(nextRound, 2000);
     }
   }
@@ -318,10 +371,12 @@ function passRound() {
 
 function nextRound() {
   G.currentRound++;
+  saveOfState();
   if (G.currentRound >= TOTAL_ROUNDS) finishGame(); else showRound();
 }
 
 function finishGame() {
+  clearOfState();
   G.finished = true;
   gameScreen.classList.add('hidden');
   resultScreen.classList.remove('hidden');
@@ -346,7 +401,7 @@ $('guessBtn').addEventListener('click', checkGuess);
 $('guessInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkGuess(); });
 $('hintBtn').addEventListener('click', useHint);
 $('passBtn').addEventListener('click', passRound);
-startGame();
+if (!restoreOfState()) startGame();
 </script>
 
 <!-- SAHA REKLAM - FOOTER USTU (YATAY) -->
@@ -362,5 +417,12 @@ startGame();
     <span class="version-chip">V2.1</span>
   </div>
 </footer>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

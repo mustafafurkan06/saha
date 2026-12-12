@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>SAHA - Kadro Görüntüleyici (API-Football)</title>
 <link rel="stylesheet" href="css/themes.css?v=14">
 <style>
@@ -38,6 +43,11 @@
   .cache-tag { font-size: 0.75rem; background: #334155; padding: 0.2rem 0.6rem; border-radius: 999px; }
   .cache-tag.hit { background: #065f46; color: #6ee7b7; }
   .cache-tag.miss { background: #7c2d12; color: #fdba74; }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem; }
+    .squad-grid { grid-template-columns: 1fr; }
+  }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
 </head>
@@ -192,5 +202,12 @@ forceBtn.addEventListener('click', () => fetchSquad(true));
   </div>
   <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>KADRO</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span></div>
 </footer>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

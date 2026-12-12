@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>LİDERLİK — SAHA Liderlik Tablosu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -46,6 +51,12 @@
   .us-value{ font-family:'Oswald',sans-serif; font-size:28px; font-weight:700; color:var(--chalk); }
   .us-label{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.05em; color:var(--grey); text-transform:uppercase; margin-top:4px; }
   @keyframes fadeIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
+
+  @media (max-width: 600px) {
+    .lb-row { grid-template-columns: 30px 32px 1fr 70px 26px; gap: 4px; padding: 10px 8px; }
+    .lb-header { grid-template-columns: 30px 32px 1fr 70px 26px; gap: 4px; padding: 0 8px 8px; }
+    .user-stats { gap: 16px; padding: 16px 12px; }
+  }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
 </head>
@@ -212,5 +223,12 @@
   </div>
   <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>LİDERLİK</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span></div>
 </footer>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

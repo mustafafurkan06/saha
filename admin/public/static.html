@@ -190,9 +190,14 @@
               <label style="flex: 1; min-width: 100px;">Mevki 
                 <select id="t38-fast-pos" class="input full">
                   <option value="Kaleci">Kaleci</option>
-                  <option value="Defans">Defans</option>
+                  <option value="Stoper">Stoper</option>
+                  <option value="Sol Bek">Sol Bek</option>
+                  <option value="Sağ Bek">Sağ Bek</option>
+                  <option value="Ön Libero">Ön Libero</option>
                   <option value="Orta Saha" selected>Orta Saha</option>
-                  <option value="Kanat">Kanat</option>
+                  <option value="On Numara">On Numara</option>
+                  <option value="Sol Kanat">Sol Kanat</option>
+                  <option value="Sağ Kanat">Sağ Kanat</option>
                   <option value="Forvet">Forvet</option>
                 </select>
               </label>
@@ -213,7 +218,7 @@
           </div>
           <div id="t38-eras-container">
             <div class="form-grid t38-era-row">
-              <label>Dönem<input type="text" class="t38-era-name" placeholder="2020ler"></label>
+              <label>Dönem<input type="text" class="t38-era-name" placeholder="2020-2026 (standart: 1990-2000, 2000-2010, 2010-2020, 2020-2026)"></label>
               <label>Oyuncular<input type="text" class="t38-era-players" placeholder="Victor Osimhen, ..."></label>
             </div>
           </div>
@@ -585,11 +590,12 @@
      ?v= parametresi tarayıcı önbelleğini kırar; en güncel statik JS yüklenir -->
 <script src="auth.js"></script>
 <script src="../../js/players.js?v=4"></script>
-<script src="../../data/teams.js?v=3"></script>
+<script src="../../data/teams.js?v=4"></script>
 <script src="../../data/kayip11-matches.js?v=3"></script>
 <script src="../../data/rota-players.js?v=3"></script>
 <script src="../../data/common-players.js?v=3"></script>
 <script src="static-app.js?v=11"></script>
+<script src="extras-sync.js?v=1"></script>
 </body>
 </html>
 

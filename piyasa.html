@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>PİYASA — Transfer Bedelini Tahmin Et</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -53,6 +58,11 @@
   button.mode-btn{ background:transparent; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; padding:9px 16px; border-radius:6px; cursor:pointer; text-transform:uppercase; transition: all .15s; }
   button.mode-btn:hover{ border-color:var(--pitch); color:var(--pitch); }
   footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+
+  @media (max-width: 600px) {
+    .statline { gap: 10px; font-size: 12px; flex-wrap: wrap; justify-content: center; }
+    .controls { flex-wrap: wrap; justify-content: center; }
+  }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
 </head>
@@ -258,6 +268,13 @@ document.getElementById('submitBtn').addEventListener('click', submitGuess);
 document.getElementById('guessInput').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); submitGuess(); } });
 document.getElementById('newBtn').addEventListener('click', () => resetGame(false));
 resetGame(true);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

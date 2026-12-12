@@ -19,6 +19,7 @@ const UsersStore = require('./users-store');
 const FeedbackStore = require('./feedback-store');
 const TeamRenamesStore = require('./team-renames-store');
 const TeamExtrasStore = require('./team-extras-store');
+const GameExtrasStore = require('./game-extras-store');
 const SocialStore = require('./social-store');
 const Db = require('./db');
 
@@ -27,6 +28,8 @@ const PORT = process.env.PORT || 3001;
 const ROOT_DIR = path.join(__dirname, '..'); // proje kök dizini (HTML dosyalarının bulunduğu yer)
 
 app.use(cors());
+// Oyun ekstra içerikleri büyük olabilir: bu yol için daha yüksek gövde sınırı (genel ayardan ÖNCE tanımlanmalı)
+app.use('/api/admin/game-extras', express.json({ limit: '2mb' }));
 app.use(express.json());
 
 // ================= GÜVENLİK YAMASI (saha-izleme) =================
@@ -162,7 +165,9 @@ app.use('/admin', express.static(path.join(ROOT_DIR, 'admin', 'public'), {
 // Yalnızca oyunun ihtiyaç duyduğu dosyalar dışarı verilir:
 // kök dizindeki .html sayfaları ve css/, js/, data/ klasörleri.
 // backend/, .py/.md/.txt dosyaları ve diğer geliştirme dosyaları 404 döner.
-const PUBLIC_DIRS = new Set(['css', 'js', 'data']);
+const PUBLIC_DIRS = new Set(['css', 'js', 'data', 'icons']);
+// PWA dosyaları kök dizinden yayınlanabilsin (manifest, service worker, site ikonu)
+const PUBLIC_ROOT_FILES = new Set(['manifest.webmanifest', 'sw.js', 'site.webmanifest', 'favicon.ico']);
 app.use((req, res, next) => {
   let p;
   try { p = decodeURIComponent(req.path); } catch (e) { return res.status(400).json({ error: 'Geçersiz istek' }); }
@@ -171,6 +176,7 @@ app.use((req, res, next) => {
   if (parts.some((x) => x === '..' || x.startsWith('.'))) return res.status(404).json({ error: 'Bulunamadı' });
   if (parts.length === 1) {
     const f = parts[0];
+    if (PUBLIC_ROOT_FILES.has(f)) return next();
     if (/\.(html?|ico|png|jpe?g|svg|webp|gif)$/i.test(f) || !f.includes('.')) return next();
     return res.status(404).json({ error: 'Bulunamadı' });
   }
@@ -231,6 +237,7 @@ async function start() {
       TeamErasStore.init(),
       TeamRenamesStore.init(),
       TeamExtrasStore.init(),
+      GameExtrasStore.init(),
       SocialStore.init(),
     ]);
     console.log('[SAHA] Tüm veriler yüklendi.');

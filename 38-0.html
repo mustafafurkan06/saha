@@ -1,8 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>38-0 — Sezon Simülasyonu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -199,6 +204,25 @@ html, body { display: flex; flex-direction: column; }
   .footer-copy { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
   .footer-copy .sep { color: var(--line); }
   .version-chip { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; color: var(--pitch); background: rgba(63,163,77,0.12); border: 1px solid rgba(63,163,77,0.35); padding: 2px 10px; border-radius: 12px; text-transform: uppercase; }
+
+  /* ===== MOBIL ===== */
+  @media (max-width: 760px) {
+    .top-nav { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
+    .draft-container { gap: 14px; }
+    .panel-left { min-width: 0; width: 100%; max-width: 100%; }
+    .panel-right { min-width: 0; width: 100%; max-width: 100%; }
+    .dh-title { font-size: 26px; padding: 0 16px 12px; }
+    .te-grid { grid-template-columns: 1fr; padding: 16px; }
+    .sim-container { padding: 24px 14px; }
+    .pl-row { padding: 12px 14px; }
+    .pool-add-hint { margin: 0 12px 4px; }
+    .btn-add-squad { margin: 12px 14px; padding: 14px 12px; }
+    .res-stats { padding: 16px 12px; gap: 10px; }
+    .res-stats div { min-width: 80px; }
+    .pitch-footer { padding: 12px 14px; }
+    .mgr-grid { grid-template-columns: 1fr; }
+    .form-title { font-size: 22px; }
+  }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
 </head>
@@ -364,7 +388,7 @@ html, body { display: flex; flex-direction: column; }
 </div>
 
 <script src="js/saha-core.js?v=14"></script>
-<script src="data/teams.js"></script>
+<script src="data/teams.js?v=4"></script>
 <script>
 SAHA.applyTheme();
 // ===== VERITABANI =====
@@ -879,9 +903,9 @@ function generatePoolForCurrentRoll() {
     let pos = isObj && n.pos ? n.pos : guessPos(nameStr);
     let givenOvr = isObj && n.ovr != null ? n.ovr : null;
     let baseOvr = givenOvr != null ? givenOvr : (74 + Math.floor(Math.random() * 12));
-    if (['Muslera', 'Alex de Souza', 'Hagi', 'Sergen Yalçın', 'Quaresma', 'Hakan Şükür', 'Gomez', 'Osimhen', 'Immobile', 'Dzeko'].includes(nameStr)) baseOvr += 6;
+    // Yildiz ekstra +6 kaldirildi: acik ovr degerleri artik degistirilmiyor.
     baseOvr = Math.min(99, baseOvr);
-    let price = Math.floor((baseOvr - 70) * 1.5) + Math.floor(Math.random() * 3);
+    let price = Math.max(5, Math.floor((baseOvr - 70) * 1.5) + Math.floor(Math.random() * 3));
     return { id: nameStr + Date.now() + Math.random(), name: nameStr, pos: pos, ovr: baseOvr, price: price };
   });
   for (let i = S.curPool.length - 1; i > 0; i--) {
@@ -1241,7 +1265,8 @@ function finishSeason() {
   if (window.SAHA) {
     SAHA.submitScore('38-0', tp, JSON.stringify({ pts: mp, budget: S.budget, bonus: bb }));
   } else {
-    try { fetch('http://localhost:3001/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: Date.now(), game_type: '38-0', score: tp, details: JSON.stringify({ pts: mp, budget: S.budget, bonus: bb }) }) }).catch(() => {}); } catch (e) {}
+    // SAHA çekirdeği yoksa bile puanı göreli yola gönder (eski localhost:3001 hatası düzeltildi)
+    try { fetch((window.SAHA_API || '') + '/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: Date.now(), game_type: '38-0', score: tp, details: JSON.stringify({ pts: mp, budget: S.budget, bonus: bb }) }) }).catch(() => {}); } catch (e) {}
   }
   // Puan kaydı SAHA.submitScore içinde zaten yapılıyor (hem localStorage hem sunucu)
   setTimeout(() => {
@@ -1279,5 +1304,12 @@ initForm();
     <span class="version-chip">V2.1</span>
   </div>
 </footer>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

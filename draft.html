@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>DRAFT SAVAŞI — Gizli Kadro Kur</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -35,7 +40,7 @@
   .budget-bar-fill { height:100%; background:linear-gradient(90deg,var(--pitch),var(--amber)); border-radius:4px; transition:width 0.3s ease; }
 
   .search-wrap{ position:relative; width:100%; }
-  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:16px; color:var(--chalk); outline:none; transition:border-color .15s; }
   input#guessInput:focus{ border-color:var(--pitch); }
   .suggestions{ position:absolute; top:calc(100% + 6px); left:0; right:0; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; overflow:hidden; max-height:240px; overflow-y:auto; display:none; box-shadow:0 12px 30px rgba(0,0,0,0.4); z-index:10; }
   .suggestions div{ padding:10px 16px; cursor:pointer; font-size:14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; transition:background .1s; }
@@ -103,6 +108,7 @@ footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z
   .version-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:var(--pitch); background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); padding:2px 10px; border-radius:12px; text-transform:uppercase; }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
+<script src="js/game-extras.js?v=1"></script>
 </head>
 <body>
 <!-- SAHA REKLAM - SOL SIDEBAR -->
@@ -178,8 +184,8 @@ footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z
 <div class="saha-ad-container saha-ad-horizontal"></div>
 <footer>
   <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
-    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
-    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
   </div>
   <div class="footer-copy">
     <span>SAHA</span><span class="sep">·</span><span>DRAFT SAVAŞI + CO-OP</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">v2.1</span>
@@ -448,6 +454,7 @@ function showResults(){
     else if(pTotal < aTotal){ banner.innerHTML = '💀 KAYBETTİNİZ — Yapay Zeka Daha Güçlüydü'; banner.className='winner-banner'; }
     else { banner.innerHTML = '🤝 BERABERLİK!'; banner.className='winner-banner draw'; }
 
+    try { if (window.SAHA && SAHA.submitScore) SAHA.submitScore('draft', Math.max(0, pTotal - aTotal), JSON.stringify({ mode: 'coop', pTotal: pTotal, aTotal: aTotal, win: pTotal > aTotal })); } catch (e) {}
     document.getElementById('team1Card').classList.toggle('winner', pTotal >= aTotal);
     document.getElementById('team2Card').classList.toggle('winner', aTotal > pTotal);
     return;
@@ -530,5 +537,12 @@ document.getElementById('modePicker').classList.add('show');
 </script>
 <script src="js/saha-core.js?v=14"></script>
 <script>SAHA.applyTheme();</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

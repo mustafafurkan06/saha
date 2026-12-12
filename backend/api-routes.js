@@ -16,6 +16,7 @@ const FeedbackStore = require('./feedback-store');
 const TeamErasStore = require('./team-eras-store');
 const TeamRenamesStore = require('./team-renames-store');
 const TeamExtrasStore = require('./team-extras-store');
+const GameExtrasStore = require('./game-extras-store');
 const SocialStore = require('./social-store');
 
 function handleError(res, err) {
@@ -181,6 +182,10 @@ router.get('/players', (req, res) => {
 
 router.post('/admin/login', (req, res) => {
   const { password } = req.body || {};
+  // GEÇİCİ tanılama logu
+  console.log('[LOGIN-DEBUG] ip=' + req.ip, 'ua=' + (req.headers['user-agent'] || '').slice(0, 60),
+    'bodyKeys=' + JSON.stringify(Object.keys(req.body || {})),
+    'got=' + JSON.stringify(password));
   if (!password) return res.status(400).json({ error: 'Şifre gerekli' });
 
   const token = AdminAuth.login(password);
@@ -574,6 +579,27 @@ router.post('/admin/common-players', AdminAuth.requireAdmin, (req, res) => {
     res.json({ success: true, added: pairs.length });
   } catch (e) {
     res.status(500).json({error: e.message});
+  }
+});
+
+// ---------------- Oyun ekstra içerikleri (7 oyun) ----------------
+// Herkese açık okuma; yazma yalnızca admin.
+router.get('/game-extras', (req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json(GameExtrasStore.getAll());
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.put('/admin/game-extras/:game', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { items } = req.body || {};
+    const count = GameExtrasStore.setGame(req.params.game, items);
+    res.json({ ok: true, count });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
 });
 

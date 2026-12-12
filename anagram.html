@@ -1,8 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>ANAGRAM — Karışık Harflerden Futbolcu Bul</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -35,7 +40,7 @@
   .progress{ z-index:1; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--grey); margin-top:6px; }
 
   .guess-wrap{ z-index:1; width:100%; max-width:480px; display:flex; gap:10px; margin-top:20px; }
-input#guessInput{ flex:1; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+input#guessInput{ flex:1; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:16px; color:var(--chalk); outline:none; transition:border-color .15s; }
   input#guessInput:focus{ border-color:var(--pitch); }
   input#guessInput:disabled{ opacity:0.5; }
   input#guessInput::placeholder{ color:var(--grey); }
@@ -61,6 +66,7 @@ input#guessInput{ flex:1; background:var(--navy-2); border:1px solid var(--line)
   footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
+<script src="js/game-extras.js?v=1"></script>
 </head>
 <body>
 <!-- SAHA REKLAM - SOL SIDEBAR -->
@@ -106,8 +112,8 @@ input#guessInput{ flex:1; background:var(--navy-2); border:1px solid var(--line)
 <div class="saha-ad-container saha-ad-horizontal"></div>
 <footer>
   <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
-    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
-    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
   </div>
   <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>ANAGRAM</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span></div>
 </footer>
@@ -408,6 +414,8 @@ SAHA.applyTheme();
     $('anagramLetters').innerHTML = '<div style="font-size:20px;color:var(--pitch);">🏆</div>';
     setStatus('Tüm futbolcuları bildin! Belli başta tahmin ettin.', 'correct');
     showToast('🎉 Tüm futbolcuları bildin! ' + correctCount + ' doğru, ' + points + ' puan!', 'correct');
+    // Skoru liderliğe gönder (daha önce hiç gönderilmiyordu)
+    try { if (window.SAHA && SAHA.submitScore) SAHA.submitScore('anagram', points, JSON.stringify({ correct: correctCount, wrong: wrongCount })); } catch (e) {}
   }
 
   function resetGame() {
@@ -442,6 +450,13 @@ SAHA.applyTheme();
   updateStats();
   startNewQuestion();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

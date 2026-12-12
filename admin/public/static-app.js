@@ -718,12 +718,54 @@
         if (!teamId || !era) { playersBox.innerHTML = '<div class="empty-msg">Takim ve donem secin.</div>'; return; }
         var squad = getEffectiveSquad(teamId, era);
         if (!squad.length) { playersBox.innerHTML = '<div class="empty-msg">Bu donem icin oyuncu listesi bos.</div>'; return; }
-        playersBox.innerHTML = squad.map(function (entry, i) {
+        var POS10 = ['Kaleci','Stoper','Sol Bek','Sağ Bek','Ön Libero','Orta Saha','On Numara','Sol Kanat','Sağ Kanat','Forvet'];
+        playersBox.innerHTML = '<div style="width:100%;font-size:12px;opacity:.85;margin:2px 3px 6px;">🏀 ' + squad.length + ' oyuncu · önerilen 22 (her mevkiden 2)</div>' + squad.map(function (entry, i) {
           return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-3);border:1px solid var(--border);border-radius:6px;padding:4px 8px;margin:3px;font-size:13px;">' +
             entryRepr(entry) +
-            '<button data-t38rem="' + i + '" style="border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:14px;">x</button>' +
+            '<button data-t38edit="' + i + '" title="Düzenle" style="border:none;background:transparent;color:#f5a623;cursor:pointer;font-size:13px;">\u270f</button>' +
+            '<button data-t38rem="' + i + '" title="Çıkar" style="border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:14px;">x</button>' +
             '</span>';
         }).join('');
+        var edits = playersBox.querySelectorAll('[data-t38edit]');
+        for (var ei = 0; ei < edits.length; ei++) {
+          (function (idx) {
+            edits[ei].addEventListener('click', function () {
+              var teamIdE = teamSel.value, eraE = eraSel.value;
+              var cur0 = getEffectiveSquad(teamIdE, eraE);
+              var en = cur0[idx];
+              var eName = (en && typeof en === 'object') ? en.name : String(en);
+              var ePos = (en && typeof en === 'object' && en.pos) ? en.pos : 'Orta Saha';
+              var eOvr = (en && typeof en === 'object' && en.ovr != null) ? en.ovr : 75;
+              var chip = edits[ei].parentNode;
+              chip.innerHTML = '<input data-f="n" value="' + escapeHtml(eName).replace(/"/g,'&quot;') + '" style="width:130px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:inherit;font-size:13px;">' +
+                '<select data-f="p" style="background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 4px;color:inherit;font-size:12px;">' +
+                POS10.map(function(o){return '<option'+(o===ePos?' selected':'')+'>'+o+'</option>';}).join('') + '</select>' +
+                '<input data-f="o" type="number" min="40" max="99" value="' + eOvr + '" style="width:56px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:inherit;font-size:13px;">' +
+                '<button data-f="ok" style="border:none;background:transparent;color:#4caf50;cursor:pointer;font-size:15px;font-weight:bold;">\u2713</button>' +
+                '<button data-f="no" style="border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:14px;">\u2715</button>';
+              var q = function(sel){ return chip.querySelector(sel); };
+              q('[data-f="no"]').addEventListener('click', function(){ renderEditPlayers(); });
+              q('[data-f="ok"]').addEventListener('click', function(){
+                var nn = (q('[data-f="n"]').value || '').trim();
+                if (!nn) { if (statusEl) statusEl.textContent = '❌ Oyuncu adı boş olamaz.'; return; }
+                var np = q('[data-f="p"]').value;
+                var no = parseInt(q('[data-f="o"]').value, 10);
+                if (isNaN(no)) no = 75;
+                no = Math.max(40, Math.min(99, no));
+                var cur1 = getEffectiveSquad(teamIdE, eraE);
+                cur1[idx] = { name: nn, pos: np, ovr: no };
+                if (statusEl) statusEl.textContent = 'Kaydediliyor...';
+                saveEffectiveSquad(teamIdE, eraE, cur1).then(function(){
+                  renderEditPlayers();
+                  if (statusEl) statusEl.textContent = '✅ Oyuncu güncellendi.';
+                }).catch(function(err){
+                  if (statusEl) statusEl.textContent = '❌ Hata: ' + err.message;
+                });
+              });
+              var nameFld = q('[data-f="n"]'); if (nameFld) { nameFld.focus(); nameFld.select(); }
+            });
+          })(parseInt(edits[ei].dataset.t38edit, 10));
+        }
         var rems = playersBox.querySelectorAll('[data-t38rem]');
         for (var r = 0; r < rems.length; r++) {
           (function (idx) {

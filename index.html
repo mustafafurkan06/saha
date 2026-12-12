@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>SAHA — Günlük Futbol Bulmacaları</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -51,7 +56,7 @@ filter: drop-shadow(0 -8px 24px rgba(8,20,32,0.55)); }
   @keyframes slideDown{ from{ opacity:0; transform:translateY(-30px); } to{ opacity:1; transform:translateY(0); } }
   .login-box h2{ font-family:'Oswald',sans-serif; font-size:22px; color:var(--chalk); margin:0 0 6px; }
   .login-box p{ color:var(--grey); font-size:13px; margin:0 0 20px; }
-  .login-input{ width:100%; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; text-align:center; }
+  .login-input{ width:100%; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:16px; color:var(--chalk); outline:none; transition:border-color .15s; text-align:center; }
   .login-input:focus{ border-color:var(--pitch); }
   .login-input::placeholder{ color:var(--grey); }
   .login-btn{ margin-top:14px; width:100%; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); border:none; color:#08160b; font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; padding:14px; border-radius:8px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em; transition: transform .15s; }
@@ -85,7 +90,7 @@ filter: drop-shadow(0 -8px 24px rgba(8,20,32,0.55)); }
   .invite-panel h3, .team-panel h3{ font-family:'Oswald',sans-serif; font-size:20px; color:var(--chalk); margin:0 0 6px; }
   .invite-panel p{ color:var(--grey); font-size:12.5px; margin:0 0 14px; line-height:1.5; }
   .invite-panel .panel-row{ display:flex; gap:8px; }
-  .invite-panel .panel-row input{ flex:1; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--chalk); outline:none; text-transform:uppercase; letter-spacing:0.05em; }
+  .invite-panel .panel-row input{ flex:1; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-family:'JetBrains Mono',monospace; font-size:16px; color:var(--chalk); outline:none; text-transform:uppercase; letter-spacing:0.05em; }
   .invite-panel .panel-row input:focus{ border-color:var(--pitch); }
   .invite-out{ margin-top:12px; font-size:12px; color:var(--grey); font-family:'JetBrains Mono',monospace; }
   .invite-out code{ display:inline-block; background:var(--navy); border:1px dashed var(--pitch); color:var(--pitch); padding:6px 12px; border-radius:6px; margin-top:6px; font-weight:700; letter-spacing:0.08em; }
@@ -107,7 +112,7 @@ filter: drop-shadow(0 -8px 24px rgba(8,20,32,0.55)); }
   .team-member{ font-family:'JetBrains Mono',monospace; font-size:10px; background:rgba(63,163,77,0.12); border:1px solid rgba(63,163,77,0.35); color:var(--pitch); padding:3px 8px; border-radius:12px; }
   .team-member.owner{ background:rgba(244,185,66,0.15); border-color:rgba(244,185,66,0.4); color:var(--amber); }
   .team-input-row{ display:flex; gap:8px; margin-top:10px; }
-  .team-input-row input{ flex:1; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-family:'Inter',sans-serif; font-size:13px; color:var(--chalk); outline:none; }
+  .team-input-row input{ flex:1; background:var(--navy); border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-family:'Inter',sans-serif; font-size:16px; color:var(--chalk); outline:none; }
   .team-input-row input:focus{ border-color:var(--pitch); }
   .team-actions{ display:flex; gap:8px; margin-top:10px; }
   .team-actions .sp-cta{ background:rgba(63,163,77,0.15); border:1px solid rgba(63,163,77,0.4); color:var(--pitch); }
@@ -252,7 +257,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   <button class="login-btn" id="loginBtn">GİRİŞ YAP</button>
   <div class="login-error" id="loginError"></div>
   <div class="skip-link" id="skipLogin">Misafir olarak devam et →</div>
-  <div style="margin-top:14px;font-size:12px;color:#9aa5b1;line-height:1.5;text-align:center;">
+  <div style="margin-top:14px;font-size:16px;color:#9aa5b1;line-height:1.5;text-align:center;">
     🔒 PIN'ini kendin belirlersin, kimseye söylemene gerek yok.<br>
     İlk girişte yazdığın PIN kaydedilir; aynı kullanıcı adıyla tekrar giriş yapmak için aynı PIN'i bilmen gerekir — böylece başka biri senin adına giriş yapamaz.
   </div>
@@ -369,8 +374,8 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
 <div class="saha-ad-container saha-ad-horizontal"></div>
 <footer>
   <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
-    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
-    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
   </div>
 <div class="footer-copy">
     <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span>
@@ -581,7 +586,7 @@ function showUserDashboard() {
         <div class="team-actions">
           <button class="invite-btn sp-cta" style="width:100%;" id="joinTeamBtn">🤝 Takıma Katıl</button>
         </div>
-        <div style="margin-top:10px; font-size:11px; color:var(--grey); font-family:'JetBrains Mono',monospace;">
+        <div style="margin-top:10px; font-size:16px; color:var(--grey); font-family:'JetBrains Mono',monospace;">
           <a href="liderlik.html" style="color:var(--pitch);">Takım sıralamasını gör →</a>
         </div>`;
       document.getElementById('createTeamBtn').addEventListener('click', async () => {
@@ -677,6 +682,13 @@ logoutBtn.addEventListener('click', () => {
   SAHA.applyTheme();
   showUserDashboard();
   loadSiteConfig();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>

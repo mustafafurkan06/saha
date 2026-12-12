@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>IZGARA 9 — Kesişen Kriterlere Göre Futbolcu Bul</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -54,7 +59,7 @@
   .selected-hint{ z-index:1; margin-top:16px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--amber); min-height:16px; text-align:center; }
 
   .search-wrap{ position:relative; width:100%; max-width:420px; z-index:5; margin-top:10px; }
-  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:15px; color:var(--chalk); outline:none; transition:border-color .15s; }
+  input#guessInput{ width:100%; background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:14px 16px; font-family:'Inter',sans-serif; font-size:16px; color:var(--chalk); outline:none; transition:border-color .15s; }
   input#guessInput:focus{ border-color:var(--pitch); }
   input#guessInput:disabled{ opacity:0.5; }
   input#guessInput::placeholder{ color:var(--grey); }
@@ -86,6 +91,7 @@
   .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
+<script src="js/game-extras.js?v=1"></script>
 </head>
 <body>
 <!-- SAHA REKLAM - SOL SIDEBAR -->
@@ -138,7 +144,7 @@
 
 <!-- SAHA REKLAM - FOOTER USTU (YATAY) -->
 <div class="saha-ad-container saha-ad-horizontal"></div>
-<footer>Kariyer geçmişleri ve başarılar yaklaşıktır · Birden fazla doğru cevap kabul edilir · <span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(0,255,135,.12);color:#00ff87;padding:2px 8px;border-radius:20px;border:1px solid rgba(0,255,135,.25);margin-left:6px;">V2.1</span></footer>
+<footer>Kariyer geçmişleri ve başarılar yaklaşıktır · Birden fazla doğru cevap kabul edilir · <span style="font-family:'JetBrains Mono',monospace;font-size:16px;background:rgba(0,255,135,.12);color:#00ff87;padding:2px 8px;border-radius:20px;border:1px solid rgba(0,255,135,.25);margin-left:6px;">V2.1</span></footer>
 
 <script>
 // Dinamik Veritabanı
@@ -532,6 +538,51 @@ function startGrid(id){
   hideSuggestions();
 }
 
+
+// ===== DURUM KAYDI (refresh kaybettirmesin) =====
+const IZ_STATE_KEY = 'saha_izgara9_state';
+function saveIzState(){
+  try{
+    if(!currentGrid || finishCalled) return;
+    localStorage.setItem(IZ_STATE_KEY, JSON.stringify({
+      grid: currentGrid,
+      filled: filled,
+      usedNames: Array.from(usedNames),
+      wrongCount: wrongCount,
+      selectedIdx: selectedIdx
+    }));
+  }catch(e){}
+}
+function clearIzState(){ try{ localStorage.removeItem(IZ_STATE_KEY); }catch(e){} }
+function restoreIzState(){
+  try{
+    const raw = localStorage.getItem(IZ_STATE_KEY);
+    if(!raw) return false;
+    const st = JSON.parse(raw);
+    if(!st || !st.grid || !Array.isArray(st.filled)) return false;
+    if(st.filled.filter(Boolean).length >= 9) { clearIzState(); return false; }
+    currentGrid = st.grid;
+    filled = st.filled;
+    usedNames = new Set(st.usedNames || []);
+    wrongCount = st.wrongCount || 0;
+    selectedIdx = null;
+    document.getElementById('gridSelect').style.display = 'none';
+    document.getElementById('refreshWrap').style.display = 'none';
+    document.getElementById('gameScreen').style.display = 'flex';
+    document.getElementById('ghTitle').textContent = currentGrid.title;
+    document.getElementById('foundCount').textContent = filled.filter(Boolean).length;
+    document.getElementById('wrongCount').textContent = wrongCount;
+    document.getElementById('status').textContent = 'Kaldığın yerden devam ediyorsun.';
+    document.getElementById('status').className = 'status';
+    document.getElementById('selectedHint').textContent = 'Bir kutuya dokun';
+    document.getElementById('guessInput').value = '';
+    document.getElementById('guessInput').disabled = true;
+    renderBoard();
+    hideSuggestions();
+    return true;
+  }catch(e){ return false; }
+}
+
 function renderBoard(){
   const board = document.getElementById('board');
   board.innerHTML = '';
@@ -576,6 +627,7 @@ function selectCell(idx){
 function fillCell(idx, name){
   filled[idx] = name;
   usedNames.add(norm(name));
+  saveIzState();
   const cell = document.getElementById('cell-'+idx);
   cell.classList.remove('selected');
   cell.classList.add('filled');
@@ -596,6 +648,7 @@ function submitGuess(raw){
   if(!match){
     wrongCount++;
     document.getElementById('wrongCount').textContent = wrongCount;
+    saveIzState();
     const cell = document.getElementById('cell-'+selectedIdx);
     cell.classList.remove('shake'); void cell.offsetWidth; cell.classList.add('shake');
     document.getElementById('guessInput').value = '';
@@ -606,6 +659,7 @@ function submitGuess(raw){
     document.getElementById('selectedHint').textContent = 'Bu isim zaten başka bir kutuda kullanıldı, başka biri gerek';
     wrongCount++;
     document.getElementById('wrongCount').textContent = wrongCount;
+    saveIzState();
     document.getElementById('guessInput').value = '';
     hideSuggestions();
     return;
@@ -631,6 +685,7 @@ function calculateIzgara9Points(wrongCount) {
 }
 
 function finishGame(won){
+  clearIzState();
   document.getElementById('guessInput').disabled = true;
   const status = document.getElementById('status');
   if(won){
@@ -717,6 +772,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.getElementById('backBtn').addEventListener('click', () => {
+  clearIzState();
   document.getElementById('gameScreen').style.display = 'none';
   document.getElementById('gridSelect').style.display = 'grid';
   document.getElementById('refreshWrap').style.display = 'flex';
@@ -730,8 +786,16 @@ document.getElementById('giveUpBtn').addEventListener('click', () => {
 
 // İlk açılışta rastgele ızgaraları üret
 generateRandomGrids();
+restoreIzState();
 </script>
 <script src="js/saha-core.js?v=14"></script>
 <script>SAHA.applyTheme();</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
