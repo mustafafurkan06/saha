@@ -323,6 +323,102 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     .catch(function () {});
 })();
 </script>
+<style>
+.quests-card{ margin-top:14px; background:rgba(255,255,255,.035); border:1px solid var(--line,#222); border-radius:14px; padding:18px 20px; }
+.quests-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.quests-head strong{ font-size:15px; letter-spacing:.4px; }
+.q-meta{ display:flex; gap:8px; flex-wrap:wrap; }
+.q-chip{ font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--line,#222); color:#cfe9db; }
+.q-chip.hot{ border-color:var(--pitch); color:var(--pitch); }
+.q-row{ padding:10px 0; border-top:1px solid rgba(255,255,255,.06); }
+.q-row:first-child{ border-top:0; }
+.q-top{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
+.q-title{ font-size:14px; }
+.q-row.done .q-title{ color:var(--pitch); }
+.q-xp{ font-size:12px; color:var(--amber,#ffcc66); white-space:nowrap; }
+.q-bar{ height:6px; background:rgba(255,255,255,.08); border-radius:4px; margin-top:8px; overflow:hidden; }
+.q-fill{ height:100%; background:linear-gradient(90deg,#5cffab,#00d46c); border-radius:4px; transition:width .4s; }
+.q-row.done .q-fill{ background:var(--pitch); }
+.q-bot{ display:flex; justify-content:space-between; align-items:center; margin-top:6px; gap:8px; }
+.q-prog{ font-size:12px; color:#8fa39a; }
+.q-acts{ display:flex; gap:8px; }
+.q-link,.q-reroll{ font-size:12px; padding:4px 10px; border-radius:8px; border:1px solid var(--line,#222); background:rgba(255,255,255,.05); color:inherit; cursor:pointer; text-decoration:none; font-family:inherit; }
+.q-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+.q-reroll:hover{ border-color:var(--amber); color:var(--amber); }
+.q-xpwrap{ display:flex; align-items:center; gap:10px; margin-top:14px; }
+.q-xpbar{ flex:1; height:8px; background:rgba(255,255,255,.08); border-radius:5px; overflow:hidden; }
+#q-xpfill{ height:100%; width:0; background:linear-gradient(90deg,#5cffab,#00d46c); transition:width .5s; }
+.q-xptext{ font-size:12px; color:#8fa39a; white-space:nowrap; }
+</style>
+<div class="quests-card" id="questsCard" style="display:none;">
+  <div class="quests-head"><strong>Günün Görevleri</strong><div class="q-meta" id="q-meta"></div></div>
+  <div id="q-list"></div>
+  <div class="q-xpwrap"><div class="q-xpbar"><div id="q-xpfill"></div></div><span id="q-xptext"></span></div>
+</div>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+  var card = document.getElementById('questsCard');
+  if (!card) return;
+  function load() {
+    var u = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+    if (!u || !u.username) { card.style.display = 'none'; return; }
+    fetch('/api/quests?username=' + encodeURIComponent(u.username), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(render)
+      .catch(function () {});
+  }
+  function render(d) {
+    if (!d || d.error || !d.quests) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    var meta = '';
+    meta += '<span class="q-chip' + (d.streak > 0 ? ' hot' : '') + '">Seri: ' + d.streak + ' gün</span>';
+    meta += '<span class="q-chip">Seviye ' + d.level + '</span>';
+    meta += '<span class="q-chip">' + d.xp + ' XP</span>';
+    if (d.allDone) meta += '<span class="q-chip hot">Gün tamam</span>';
+    document.getElementById('q-meta').innerHTML = meta;
+    document.getElementById('q-list').innerHTML = d.quests.map(function (q, i) {
+      var pct = q.target ? Math.min(100, Math.round((q.progress / q.target) * 100)) : 0;
+      var acts = '';
+      if (!q.completed) {
+        if (q.link) acts += '<a class="q-link" href="' + esc(q.link) + '">Oyna →</a>';
+        if (d.rerollAvailable && i > 0) acts += '<button class="q-reroll" data-i="' + i + '">Değiştir</button>';
+      }
+      return '<div class="q-row' + (q.completed ? ' done' : '') + '">' +
+        '<div class="q-top"><span class="q-title">' + esc(q.title) + '</span><span class="q-xp">+' + q.xp + ' XP</span></div>' +
+        '<div class="q-bar"><div class="q-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="q-bot"><span class="q-prog">' + (q.completed ? 'Tamamlandı' : q.progress + '/' + q.target) + '</span>' +
+        '<span class="q-acts">' + acts + '</span></div>' +
+        '</div>';
+    }).join('');
+    document.getElementById('q-xpfill').style.width = (d.pct || 0) + '%';
+    document.getElementById('q-xptext').textContent = 'Seviye ' + d.level + ' · sonraki seviyeye ' + ((d.toNext || 0) - (d.into || 0)) + ' XP';
+    Array.prototype.forEach.call(card.querySelectorAll('.q-reroll'), function (b) {
+      b.onclick = function () {
+        var usr = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+        if (!usr) return;
+        b.disabled = true;
+        fetch('/api/quests/reroll', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: usr.username, index: Number(b.dataset.i) })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res.error && window.SAHA && SAHA.showNotification) SAHA.showNotification(res.error, 'error');
+            load();
+          })
+          .catch(function () { b.disabled = false; });
+      };
+    });
+  }
+  window.addEventListener('focus', load);
+  window.addEventListener('saha:login', load);
+  window.addEventListener('saha:quest-update', load);
+  setInterval(load, 30000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
+</script>
 <div class="game-grid" id="gameGrid">
   <a class="game-card" style="grid-column: 1 / -1; border-color: var(--amber);" href="38-0.html">
     <div class="card-icon" style="background: linear-gradient(160deg, var(--amber), #c4922b);">38</div>

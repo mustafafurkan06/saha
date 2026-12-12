@@ -11,3 +11,4 @@ backend/data/social-data.json
 backend/out/*.json
 .DS_Store
 *.log
+backend/data/quests-data.json

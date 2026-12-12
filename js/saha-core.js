@@ -1,4 +1,4 @@
-﻿// ===== BACKEND API =====
+// ===== BACKEND API =====
 // NOT: Boş bırakılırsa fetch() istekleri otomatik olarak sitenin
 // kendi adresine gider (örn. https://saha-xxxx.onrender.com/api/...).
 // Daha önce burada 'http://localhost:3001' sabit yazılıydı, bu yüzden
@@ -64,6 +64,9 @@ window.SAHA = {
         if (apiUser) {
             this.setLocalUser(apiUser);
             if (pin) localStorage.setItem('saha_pin', pin);
+            // Günlük görev: giriş XP'si bildirimi
+            if (apiUser.questGain) this.notifyQuestGain(apiUser.questGain);
+            try { window.dispatchEvent(new CustomEvent('saha:login')); } catch (e) {}
             return apiUser;
         }
         // Sunucuya hiç ulaşılamadıysa (bağlantı sorunu) sadece bu cihazda
@@ -131,6 +134,12 @@ window.SAHA = {
             });
             if (!res.ok) {
                 console.warn('[SAHA] Puan sunucuya kaydedilemedi, HTTP', res.status);
+            } else {
+                // Günlük görev motoru: XP / görev tamamlama / seviye atlama bildirimi
+                try {
+                    const data = await res.json();
+                    if (data && data.quests) this.notifyQuestGain(data.quests);
+                } catch (e) { /* yoksay */ }
             }
         } catch (e) {
             console.warn('[SAHA] Puan gönderilemedi (bağlantı sorunu):', e.message);
@@ -501,6 +510,20 @@ window.SAHA = {
         return res || [];
     },
 
+    notifyQuestGain: function(g) {
+        // Görev motorundan dönen kazançları tek toast'ta göster
+        try {
+            try { window.dispatchEvent(new CustomEvent('saha:quest-update')); } catch (e) {}
+            if (!g) return;
+            const parts = [];
+            (g.completed || []).forEach(function (c) { parts.push('+' + c.xp + ' XP · ' + c.title); });
+            if (g.streakBonus) parts.push('Seri ödülü +' + g.streakBonus + ' XP');
+            if (!parts.length && g.xpGained) parts.push('+' + g.xpGained + ' XP');
+            let msg = parts.join('  |  ');
+            if (g.levelUp) msg = (msg ? msg + '  |  ' : '') + 'SEVİYE ATLADIN → ' + g.levelUp;
+            if (msg) this.showNotification(msg, 'success', g.levelUp ? 4500 : 3200);
+        } catch (e) { /* yoksay */ }
+    },
     showNotification: function(msg, type, time) {
         // Basit/toast bildirim ekranı
         const notif = document.getElementById('sahaToast');

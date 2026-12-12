@@ -248,6 +248,7 @@
           <div class="pcs-item"><div class="pcs-val">${dailyScore || 0}</div><div class="pcs-label">Günlük</div></div>
           <div class="pcs-item"><div class="pcs-val">${localScores.length}</div><div class="pcs-label">Oyun</div></div>
           <div class="pcs-item"><div class="pcs-val">${earnedBadges.length}</div><div class="pcs-label">Rozet</div></div>
+          <div class="pcs-item"><div class="pcs-val" id="pcsQuestXp">-</div><div class="pcs-label">Görev XP · Seri</div></div>
         </div>
       </div>
 
@@ -308,6 +309,24 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 }
+
+// Görev XP / seri bilgisi (Faz1)
+(function () {
+  var tries = 0;
+  function fill() {
+    try {
+      var el = document.getElementById('pcsQuestXp');
+      if (!el) { if (++tries < 20) setTimeout(fill, 500); return; }
+      var u = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+      if (!u || !u.username) { el.textContent = '-'; return; }
+      fetch('/api/quests?username=' + encodeURIComponent(u.username), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d && !d.error) el.textContent = d.xp + ' XP · ' + d.streak + ' gün'; })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  fill();
+})();
 </script>
 </body>
 </html>

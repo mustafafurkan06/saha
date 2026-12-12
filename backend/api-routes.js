@@ -21,6 +21,7 @@ const SocialStore = require('./social-store');
 const UpdatesStore = require('./updates-store');
 const SiteConfigStore = require('./site-config-store');
 const Db = require('./db');
+const QuestStore = require('./quest-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
@@ -229,6 +230,8 @@ router.post('/login', (req, res) => {
     const { username, pin } = req.body || {};
     const result = UsersStore.loginUser(username, pin);
     if (result.error) return res.status(401).json({ error: result.error });
+    // Günlük görev: giriş olayı (XP/seri güncellemesi döner)
+    try { result.user.questGain = QuestStore.handleLogin(result.user.username); } catch (e) { console.warn('[quest] login olayı hatası:', e.message); }
     res.json(result.user);
   } catch (err) {
     handleError(res, err);
@@ -245,9 +248,41 @@ router.post('/score', (req, res) => {
     }
     const entry = UsersStore.addScore({ user_id, username, game_type, score: numericScore, details });
     console.log('[SCORE-OK]', username || user_id, game_type, numericScore);
-    res.json({ ok: true, entry });
+    // Günlük görev motoru: skor olayı → ilerleme/XP
+    let questGain = null;
+    try {
+      let pts = 0;
+      let d = details;
+      for (let i = 0; i < 2 && typeof d === 'string'; i++) { try { d = JSON.parse(d); } catch (e) { d = null; } }
+      if (d && typeof d === 'object') pts = Number(d.pts) || 0;
+      questGain = QuestStore.handleScore(username || ('u' + user_id), { game: game_type, score: numericScore, pts });
+    } catch (e) { console.warn('[quest] skor olayı hatası:', e.message); }
+    res.json({ ok: true, entry, quests: questGain });
   } catch (err) {
     console.error('[SCORE-HATA]', err.message);
+    handleError(res, err);
+  }
+});
+
+// ---- Günlük görevler ----
+router.get('/quests', (req, res) => {
+  try {
+    const username = String(req.query.username || '').trim();
+    if (!username) return res.status(400).json({ error: 'username gerekli' });
+    res.set('Cache-Control', 'no-store');
+    res.json(QuestStore.getForUser(username));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/quests/reroll', (req, res) => {
+  try {
+    const { username, index } = req.body || {};
+    const result = QuestStore.reroll(username, index);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
     handleError(res, err);
   }
 });
