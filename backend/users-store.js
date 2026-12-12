@@ -193,6 +193,26 @@ function getLeaderboard(period) {
   return list;
 }
 
+// Profil kişiselleştirme (avatar takımı + profil görünümü)
+function getProfile(username) {
+  const user = findUserByUsername(username);
+  if (!user) return { error: 'Kullanıcı bulunamadı' };
+  return {
+    username: user.username,
+    avatarTeam: user.avatarTeam || null,
+    profileView: user.profileView || 'default'
+  };
+}
+
+function setProfile(username, fields) {
+  const user = findUserByUsername(username);
+  if (!user) return { error: 'Kullanıcı bulunamadı' };
+  if ('avatarTeam' in fields) user.avatarTeam = fields.avatarTeam;
+  if ('profileView' in fields) user.profileView = fields.profileView;
+  persist();
+  return { ok: true };
+}
+
 // Sezon ligi tablosu: [startStr, endStr] (YYYY-MM-DD) aralığındaki toplamlar
 function getSeasonTable(startStr, endStr) {
   const data = ensureLoaded();
@@ -234,4 +254,4 @@ function setPremium(userId, isPremium) {
   return false;
 }
 
-module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getSeasonTable, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };
+module.exports = { init, findOrCreateUser, loginUser, addScore, getLeaderboard, getSeasonTable, getProfile, setProfile, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };

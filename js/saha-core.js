@@ -538,6 +538,100 @@ window.SAHA = {
             if (msg) this.showNotification(msg, 'success', (g && g.levelUp) ? 4500 : 4000);
         } catch (e) { /* yoksay */ }
     },
+    initChallengeOverlay: function() {
+        // Meydan okuma: ?ch=KOD varsa oyun boyunca mini sohbet paneli açılır
+        function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+        try {
+            var m = location.search.match(/[?&]ch=([A-Za-z0-9]+)/);
+            if (m) {
+                localStorage.setItem('saha_active_ch', m[1]);
+                var clean = location.pathname + (location.search || '').replace(/[?&]ch=[A-Za-z0-9]+/, '').replace(/\?$/, '');
+                try { history.replaceState(null, '', clean); } catch (e) {}
+            }
+            var code = localStorage.getItem('saha_active_ch');
+            if (!code || document.getElementById('saha-ch-panel')) return;
+
+            var panel = document.createElement('div');
+            panel.id = 'saha-ch-panel';
+            panel.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;width:255px;background:#0c1520;' +
+                'border:1px solid rgba(63,163,77,.4);border-radius:10px;padding:10px 12px;color:#e8f2ec;' +
+                'font-family:Inter,system-ui,sans-serif;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.55);';
+            panel.innerHTML =
+                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                '<b style="font-family:Oswald,sans-serif;letter-spacing:.05em;font-size:12px;color:#ffcc66;">MEYDAN OKUMA</b>' +
+                '<button id="chpClose" style="background:none;border:none;color:#8fa39a;cursor:pointer;font-size:16px;line-height:1;">×</button></div>' +
+                '<div id="chpBody" style="margin-top:6px;color:#8fa39a;font-size:12.5px;">Yükleniyor…</div>' +
+                '<div id="chpPresets" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;"></div>';
+            document.body.appendChild(panel);
+
+            var timer = null;
+            var finished = false;
+            function close() {
+                if (timer) clearInterval(timer);
+                localStorage.removeItem('saha_active_ch');
+                if (panel.parentNode) panel.parentNode.removeChild(panel);
+            }
+            document.getElementById('chpClose').onclick = close;
+
+            function render(c) {
+                if (!c || c.error) return;
+                var body = document.getElementById('chpBody');
+                var pres = document.getElementById('chpPresets');
+                if (!body) return;
+                var opp = c.opponent || '…';
+                var line = '<div style="color:#e8f2ec;font-weight:600;">' + esc(opp) + ' · ' + esc(c.gameName || '') + '</div>';
+                if (c.status === 'done') {
+                    var label = c.result === 'win' ? 'KAZANDIN' : c.result === 'lose' ? 'KAYBETTİN' : 'BERABERE';
+                    var col = c.result === 'win' ? '#00e676' : c.result === 'lose' ? '#ff5c5c' : '#ffcc66';
+                    line += '<div style="color:' + col + ';font-family:Oswald,sans-serif;font-size:15px;margin-top:4px;">' + label +
+                        ' ' + (c.creatorScore != null ? c.creatorScore : '-') + ':' + (c.joinerScore != null ? c.joinerScore : '-') + '</div>';
+                    body.innerHTML = line;
+                    if (pres) pres.innerHTML = '';
+                    finished = true;
+                    localStorage.removeItem('saha_active_ch');
+                    if (timer) clearInterval(timer);
+                    return;
+                }
+                var st = c.status === 'lobby' ? 'hazır bekleniyor…' : c.status === 'playing' ? 'oynanıyor' : 'rakip bekleniyor';
+                line += '<div style="font-size:11.5px;">' + st + '</div>';
+                var msgs = (c.chat || []).slice(-3).map(function (x) {
+                    if (x.from === 'system') return '<div style="color:#5f6f7a;font-size:11px;font-style:italic;">' + esc(x.text) + '</div>';
+                    var who = x.from === 'bot' ? 'BOT' : (x.from === (window.SAHA && SAHA.getLocalUser && SAHA.getLocalUser() && SAHA.getLocalUser().username) ? 'SEN' : String(x.from).toUpperCase());
+                    return '<div style="font-size:12px;margin-top:2px;"><span style="color:#ffcc66;font-family:JetBrains Mono,monospace;font-size:10.5px;">' + esc(who) + ':</span> ' + esc(x.text) + '</div>';
+                }).join('');
+                body.innerHTML = line + msgs;
+                if (pres && !finished) {
+                    var presets = c.presets || [];
+                    if (!pres.childNodes.length) {
+                        pres.innerHTML = presets.map(function (p) {
+                            return '<button data-msg="' + p.replace(/"/g, '') + '" style="background:none;border:1px solid rgba(255,255,255,.14);color:#e8f2ec;font-size:11px;padding:4px 8px;border-radius:5px;cursor:pointer;font-family:JetBrains Mono,monospace;">' + p + '</button>';
+                        }).join('');
+                        Array.prototype.forEach.call(pres.querySelectorAll('button'), function (b) {
+                            b.onclick = function () {
+                                var usr = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+                                if (!usr) return;
+                                fetch((window.SAHA_API || '') + '/api/challenges/chat', {
+                                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ code: code, username: usr.username, text: b.dataset.msg })
+                                }).catch(function () {});
+                            };
+                        });
+                    }
+                }
+            }
+
+            function poll() {
+                var usr = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+                var qs = usr && usr.username ? '?username=' + encodeURIComponent(usr.username) : '';
+                fetch((window.SAHA_API || '') + '/api/challenges/' + code + qs, { cache: 'no-store' })
+                    .then(function (r) { return r.json(); })
+                    .then(render)
+                    .catch(function () {});
+            }
+            poll();
+            timer = setInterval(poll, 3000);
+        } catch (e) { /* yoksay */ }
+    },
     showNotification: function(msg, type, time) {
         // Basit/toast bildirim ekranı
         const notif = document.getElementById('sahaToast');
@@ -553,3 +647,9 @@ window.SAHA = {
         }
     }
 };
+
+// Meydan okuma paneli: sayfa hazır olduğunda başlat
+try {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { window.SAHA.initChallengeOverlay(); });
+  else window.SAHA.initChallengeOverlay();
+} catch (e) {}

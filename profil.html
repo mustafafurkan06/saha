@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -92,6 +92,27 @@
   .social-stats b{ color:var(--amber); }
 
   footer{ margin-top:36px; color:var(--grey); font-size:11px; text-align:center; z-index:1; }
+
+/* ---- Kişiselleştirme (Faz2b) ---- */
+.cz-oxed{ width:100%; max-width:540px; background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:16px; z-index:1; }
+.cz-level{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--pitch); margin-bottom:6px; }
+.cz-label{ font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.12em; color:var(--grey); text-transform:uppercase; margin:14px 0 8px; }
+.cz-avatars{ display:grid; grid-template-columns:repeat(auto-fill,minmax(46px,1fr)); gap:8px; }
+.cz-ava{ width:100%; aspect-ratio:1; border-radius:50%; border:2px solid transparent; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-weight:700; font-size:13px; color:#fff; transition:transform .12s, border-color .15s; padding:0; }
+.cz-ava:hover{ transform:scale(1.08); }
+.cz-ava.cur{ border-color:var(--pitch); box-shadow:0 0 10px rgba(63,163,77,.5); }
+.cz-views{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+.cz-view{ background:#0c1520; border:1px solid var(--line); border-radius:10px; padding:12px; cursor:pointer; text-align:center; transition:border-color .15s; font-family:inherit; color:inherit; }
+.cz-view:hover{ border-color:var(--pitch); }
+.cz-view.cur{ border-color:var(--pitch); background:rgba(63,163,77,.06); }
+.cz-view.locked{ opacity:.55; cursor:not-allowed; }
+.cz-view .sw{ height:34px; border-radius:6px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:12px; }
+.cz-view .nm{ font-family:'Oswald',sans-serif; font-size:13px; }
+.cz-view .lk{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grey); margin-top:4px; }
+.cz-msg{ font-size:12.5px; color:var(--amber); margin-top:10px; min-height:16px; }
+.profile-card.pv-neon{ border:1px solid var(--pitch); box-shadow:0 0 24px rgba(63,163,77,.35); }
+.profile-card.pv-gold{ border:1px solid #f0c33c; box-shadow:0 0 24px rgba(240,195,60,.3); background:linear-gradient(160deg, rgba(240,195,60,.08), transparent 60%); }
+.profile-card.pv-royal{ border:1px solid #a78bfa; box-shadow:0 0 24px rgba(167,139,250,.35); background:linear-gradient(160deg, rgba(167,139,250,.1), transparent 60%); }
 </style>
   <link rel="stylesheet" href="css/ads.css?v=1">
 </head>
@@ -118,7 +139,8 @@
 <div class="saha-ad-container saha-ad-horizontal"></div>
 <footer>SAHA · İstatistikler ve rozetler · <span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(0,255,135,.12);color:#00ff87;padding:2px 8px;border-radius:20px;border:1px solid rgba(0,255,135,.25);margin-left:6px;">V2.1</span></footer>
 
-<script src="js/saha-core.js?v=14"></script>
+<script src="js/saha-core.js?v=15"></script>
+<script src="data/teams.js?v=4"></script>
 <script>
   async function renderProfile() {
     const container = document.getElementById('profileContent');
@@ -275,6 +297,16 @@
         </div>
       </div>
 
+      <div class="section-title">KİŞİSELLEŞTİRME</div>
+      <div class="cz-box">
+        <div class="cz-level" id="czLevel">Seviye yükleniyor…</div>
+        <div class="cz-label">Profil Fotoğrafı — tuttuğun takım</div>
+        <div class="cz-avatars" id="czAvatars"></div>
+        <div class="cz-label">Profil Görünümü</div>
+        <div class="cz-views" id="czViews"></div>
+        <div class="cz-msg" id="czMsg"></div>
+      </div>
+
       <div class="section-title">🎖️ Rozetlerim (${earnedBadges.length})</div>
       <div class="badge-grid">${badgeHtml}</div>
 
@@ -326,6 +358,94 @@ if ('serviceWorker' in navigator) {
     } catch (e) {}
   }
   fill();
+})();
+
+// ---- Kişiselleştirme: avatar (takım) + profil görünümü ----
+(function () {
+  var TEAM_COLORS = {
+    gs:['#A90432','#FFFFFF'], fb:['#123B7A','#FFFFFF'], bjk:['#171717','#FFFFFF'], ts:['#6C1D45','#FFFFFF'],
+    mke:['#0B3B8C','#FFFFFF'], bursa:['#1E7A3C','#FFFFFF'], antep:['#C8102E','#FFFFFF'], denizli:['#1B4D3E','#FFFFFF'],
+    adana:['#C8102E','#FFFFFF'], bolu:['#7F1D1D','#FFFFFF'], gra:['#334155','#FFFFFF'], adiyaman:['#1D4ED8','#FFFFFF'],
+    konya:['#1E3A8A','#FFFFFF'], sivas:['#B91C1C','#FFFFFF'], alanya:['#C2410C','#FFFFFF'], kayseri:['#DC2626','#FFFFFF'],
+    antalyaspor:['#C8102E','#FFFFFF'], gazi:['#166534','#FFFFFF'], ist_bsk:['#7F1D1D','#FFFFFF'], malatya:['#7C2D12','#FFFFFF'],
+    rus:['#1E40AF','#FFFFFF'], 'kasımpaşa':['#1D4ED8','#FFFFFF'], fatih:['#374155','#FFFFFF'], pendik:['#166534','#FFFFFF'],
+    adademir:['#5B21B6','#FFFFFF'], hatay:['#B45309','#FFFFFF'], samsun:['#B91C1C','#FFFFFF'], eyup:['#14532D','#FFFFFF'], bodrum:['#0E7490','#FFFFFF']
+  };
+  var FALLBACK = ['#334155','#475569','#1E293B','#3F3F46','#44403C'];
+  function tcol(id){ if (TEAM_COLORS[id]) return TEAM_COLORS[id]; var h=0; for (var i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; return [FALLBACK[h%FALLBACK.length],'#FFFFFF']; }
+  function tshort(id){ return String(id).replace(/_/g,'').toUpperCase().slice(0,3); }
+  var tries = 0;
+  function msg(t, err){ var m=document.getElementById('czMsg'); if(!m) return; m.style.color = err ? 'var(--red)' : 'var(--pitch)'; m.textContent = t; setTimeout(function(){ if(m.textContent===t) m.textContent=''; },4000); }
+  function put(body){ return fetch('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();}); }
+  function load(){
+    var av = document.getElementById('czAvatars');
+    if (!av) { if (++tries < 30) setTimeout(load, 400); return; }
+    var u = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+    if (!u || !u.username) { document.getElementById('czLevel').textContent = 'Giriş yapınca kişiselleştirme açılır.'; return; }
+    fetch('/api/profile?username=' + encodeURIComponent(u.username), { cache:'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(p){
+        if (p.error) { document.getElementById('czLevel').textContent = p.error; return; }
+        document.getElementById('czLevel').textContent = 'Seviye ' + p.level + ' · ' + p.xp + ' XP' + (p.level < 5 ? " · fotoğraf değişimi Seviye 5'te açılır" : '');
+        // avatarlar
+        var teams = (typeof TEAMS_ERA !== 'undefined') ? TEAMS_ERA : [];
+        av.innerHTML = teams.map(function(t){
+          var c = tcol(t.id);
+          return '<button class="cz-ava' + (p.avatarTeam===t.id?' cur':'') + '" data-team="' + t.id + '" title="' + t.name + '" style="background:' + c[0] + ';color:' + c[1] + ';">' + tshort(t.id) + '</button>';
+        }).join('');
+        Array.prototype.forEach.call(av.querySelectorAll('.cz-ava'), function(b){
+          b.onclick = function(){
+            if (p.avatarTeam === b.dataset.team) return;
+            put({ username: u.username, avatarTeam: b.dataset.team }).then(function(r){
+              if (r.error) { msg(r.error, true); return; }
+              msg('Fotoğraf güncellendi: ' + b.dataset.team.toUpperCase(), false);
+              load();
+            }).catch(function(){ msg('Bağlantı hatası', true); });
+          };
+        });
+        // görünümler
+        var views = p.views || {};
+        var vw = document.getElementById('czViews');
+        vw.innerHTML = Object.keys(views).map(function(k){
+          var v = views[k];
+          var locked = p.level < v.min;
+          var sw = k==='default' ? 'background:linear-gradient(160deg,#1e293b,#0f172a)'
+            : k==='neon' ? 'background:linear-gradient(160deg,#064e3b,#022c22);border:1px solid #00e676'
+            : k==='gold' ? 'background:linear-gradient(160deg,#78350f,#451a03);border:1px solid #f0c33c'
+            : 'background:linear-gradient(160deg,#4c1d95,#2e1065);border:1px solid #a78bfa';
+          var sub = locked ? ('Seviye ' + v.min + 'de açılır') : (p.profileView===k ? 'aktif' : 'seç');
+          return '<button class="cz-view' + (p.profileView===k?' cur':'') + (locked?' locked':'') + '" data-view="' + k + '">' +
+            '<div class="sw" style="' + sw + '">' + (k==='default'?'':(locked?'🔒':'')) .replace('🔒','') + '</div>' +
+            '<div class="nm">' + v.label + '</div><div class="lk">' + sub + '</div></button>';
+        }).join('');
+        Array.prototype.forEach.call(vw.querySelectorAll('.cz-view'), function(b){
+          b.onclick = function(){
+            var k = b.dataset.view;
+            if (p.profileView === k) return;
+            put({ username: u.username, profileView: k }).then(function(r){
+              if (r.error) { msg(r.error, true); return; }
+              msg('Görünüm ayarlandı: ' + (views[k]||{}).label, false);
+              load();
+            }).catch(function(){ msg('Bağlantı hatası', true); });
+          };
+        });
+        // mevcut avatarı profile uygula
+        var pa = document.querySelector('.pc-avatar');
+        if (pa && p.avatarTeam) {
+          var c2 = tcol(p.avatarTeam);
+          pa.style.background = 'linear-gradient(160deg,' + c2[0] + ',' + c2[0] + ')';
+          pa.style.color = c2[1];
+          pa.textContent = tshort(p.avatarTeam);
+        }
+        // görünümü profile uygula
+        var pc = document.querySelector('.profile-card');
+        if (pc) {
+          pc.classList.remove('pv-neon','pv-gold','pv-royal');
+          if (p.profileView && p.profileView !== 'default') pc.classList.add('pv-' + p.profileView);
+        }
+      }).catch(function(){});
+  }
+  load();
 })();
 </script>
 </body>

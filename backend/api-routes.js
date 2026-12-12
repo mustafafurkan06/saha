@@ -337,12 +337,95 @@ router.get('/challenges', (req, res) => {
   }
 });
 
+router.post('/challenges/ready', (req, res) => {
+  try {
+    const { code, username } = req.body || {};
+    const result = ChallengeStore.setReady(code, username);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.post('/challenges/chat', (req, res) => {
+  try {
+    const { code, username, text } = req.body || {};
+    const result = ChallengeStore.sendChat(code, username, text);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
 router.get('/challenges/:code', (req, res) => {
   try {
-    const ch = ChallengeStore.getByCode(req.params.code);
+    const ch = ChallengeStore.getLobby(req.params.code, String(req.query.username || ''));
     if (!ch) return res.status(404).json({ error: 'Bulunamadı' });
     res.set('Cache-Control', 'no-store');
     res.json(ch);
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---- Profil kişiselleştirme (avatar + görünüm, seviye kapılı) ----
+const VIEW_REGISTRY = {
+  default: { min: 0, label: 'Klasik', desc: 'Sade ve temiz çerçeve' },
+  neon: { min: 5, label: 'Neon Yeşil', desc: 'Parlayan yeşil çerçeve' },
+  gold: { min: 10, label: 'Altın', desc: 'Altın parıltı' },
+  royal: { min: 15, label: 'Kraliyet', desc: 'Mor kraliyet çerçevesi' }
+};
+const AVATAR_TEAM_RE = /^[A-Za-z0-9_\-çğıöşüÇĞİÖŞÜ]{1,40}$/;
+
+router.get('/profile', (req, res) => {
+  try {
+    const username = String(req.query.username || '').trim();
+    if (!username) return res.status(400).json({ error: 'username gerekli' });
+    const prof = UsersStore.getProfile(username);
+    if (prof.error) return res.status(404).json(prof);
+    let xp = 0, level = 1;
+    try { const q = QuestStore.getForUser(username); xp = q.xp; level = q.level; } catch (e) {}
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ...prof, xp, level,
+      avatarChangeLevel: 5,
+      views: VIEW_REGISTRY
+    });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+router.put('/profile', (req, res) => {
+  try {
+    const { username, avatarTeam, profileView } = req.body || {};
+    if (!username) return res.status(400).json({ error: 'username gerekli' });
+    const prof = UsersStore.getProfile(username);
+    if (prof.error) return res.status(404).json(prof);
+
+    let level = 1;
+    try { level = QuestStore.getForUser(username).level; } catch (e) {}
+
+    const fields = {};
+    if (avatarTeam !== undefined) {
+      const val = String(avatarTeam || '').trim();
+      if (val && !AVATAR_TEAM_RE.test(val)) return res.status(400).json({ error: 'Geçersiz takım' });
+      if (val && prof.avatarTeam && prof.avatarTeam !== val && level < 5) {
+        return res.status(400).json({ error: 'Fotoğraf değiştirmek için Seviye5 gerekli (şu an Seviye ' + level + ')' });
+      }
+      fields.avatarTeam = val || null;
+    }
+    if (profileView !== undefined) {
+      const def = VIEW_REGISTRY[profileView];
+      if (!def) return res.status(400).json({ error: 'Geçersiz görünüm' });
+      if (level < def.min) return res.status(400).json({ error: 'Bu görünüm Seviye ' + def.min + "'de açılır (şu an Seviye " + level + ')' });
+      fields.profileView = profileView;
+    }
+    const result = UsersStore.setProfile(username, fields);
+    if (result.error) return res.status(400).json(result);
+    res.json({ ok: true, ...UsersStore.getProfile(username), level });
   } catch (err) {
     handleError(res, err);
   }
