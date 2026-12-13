@@ -402,5 +402,5 @@ async function init() {
 
 module.exports = {
   init, create, join, setReady, sendChat, onScore, getLobby, getByCode, listFor,
-  GAMES, DIFF_NAMES, CHAT_PRESETS
+  GAMES, DIFF_NAMES, CHAT_PRESETS, genBotScore, BOT_BANDS
 };

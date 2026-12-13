@@ -11,6 +11,7 @@
 
 const Persist = require('./persist');
 const UsersStore = require('./users-store');
+const BadWords = require('./bad-words');
 
 const KEY = 'clans';
 const FILENAME = 'clan-data.json';
@@ -233,6 +234,7 @@ function sendChat(username, text) {
   text = String(text || '').trim();
   if (!text) return { error: 'Mesaj boş olamaz' };
   if (text.length > CHAT_TEXT_MAX) return { error: 'En fazla ' + CHAT_TEXT_MAX + ' karakter' };
+  if (BadWords.contains(text)) return { error: 'Uygunsuz ifade içeriyor, lütfen ifadeni değiştir' };
 
   const key = userKey(user.username);
   const now = Date.now();

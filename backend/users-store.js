@@ -141,6 +141,14 @@ const BADGE_DEFINITIONS = {
   kariyer_first: { name: 'Kariyer', icon: '📈', game: 'kariyer' },
   kayip11_first: { name: 'Kayıp 11', icon: '📜', game: 'kayip11' },
   izgara9_first: { name: 'Izgara 9', icon: '🧩', game: 'izgara9' },
+  anagram_first: { name: 'Anagram', icon: '🔤', game: 'anagram' },
+  t38_first: { name: '38-0', icon: '🛡️', game: '38-0' },
+  ortak_first: { name: 'Ortak FC', icon: '🤝', game: 'ortak-futbolcu' },
+  lvl_5: { name: 'Seviye 5', icon: '🥉', threshold: 1400 },
+  lvl_10: { name: 'Seviye 10', icon: '🏅', threshold: 8000 },
+  lvl_15: { name: 'Seviye 15', icon: '🏆', threshold: 40000 },
+  lvl_20: { name: 'Seviye 20', icon: '👑', threshold: 125000 },
+  lvl_25: { name: 'Seviye 25', icon: '💎', threshold: 300000 },
 };
 
 function getBadgesForUser(userId) {
@@ -180,7 +188,7 @@ function getLeaderboard(period) {
     const isPremium = userObj ? !!userObj.isPremium : false;
     
     if (!map[s.user_id]) {
-      map[s.user_id] = { id: s.user_id, username, total_score: 0, badge_count: 0, isPremium };
+      map[s.user_id] = { id: s.user_id, username, total_score: 0, badge_count: 0, isPremium, isBot: !!(userObj && userObj.isBot) };
     }
     map[s.user_id].total_score += s.score || 0;
   }
@@ -244,6 +252,17 @@ function getUserTotalScore(userId) {
   return getUserScores(userId).reduce((sum, s) => sum + (s.score || 0), 0);
 }
 
+// Bot hesabi isaretle (bot-engine kullanir)
+function markBot(username) {
+  const user = findOrCreateUser(String(username || '').trim());
+  if (!user) return null;
+  if (!user.isBot) {
+    user.isBot = true;
+    persist();
+  }
+  return user;
+}
+
 function setPremium(userId, isPremium) {
   const data = ensureLoaded();
   if (data.users[userId]) {
@@ -254,4 +273,4 @@ function setPremium(userId, isPremium) {
   return false;
 }
 
-module.exports = { init, findOrCreateUser, findUserByUsername, loginUser, addScore, getLeaderboard, getSeasonTable, getProfile, setProfile, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, BADGE_DEFINITIONS };
+module.exports = { init, findOrCreateUser, findUserByUsername, loginUser, addScore, getLeaderboard, getSeasonTable, getProfile, setProfile, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, markBot, BADGE_DEFINITIONS };

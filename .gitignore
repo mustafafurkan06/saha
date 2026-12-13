@@ -13,3 +13,6 @@ backend/out/*.json
 *.log
 backend/data/quests-data.json
 backend/data/*-data.json
+
+# Kok .env (ADMIN_PASSWORD) - asla commit etme
+.env

@@ -24,6 +24,7 @@ const Db = require('./db');
 const QuestStore = require('./quest-store');
 const ChallengeStore = require('./challenge-store');
 const ClanStore = require('./clan-store');
+const BotEngine = require('./bot-engine');
 const Season = require('./season');
 const FeedStore = require('./feed-store');
 
@@ -375,6 +376,7 @@ router.get('/challenges/:code', (req, res) => {
 // ---- Sosyal Akış ----
 router.get('/feed', (req, res) => {
   try {
+    try { BotEngine.maybeTick(); } catch (e) { console.warn('[bot] tick:', e.message); }
     res.set('Cache-Control', 'no-store');
     res.json({ posts: FeedStore.list(String(req.query.username || ''), req.query.limit) });
   } catch (err) {

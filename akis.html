@@ -84,6 +84,7 @@
   .cmt-form input:focus{ outline:none; border-color:var(--pitch); }
   .cmt-form button{ background:transparent; border:1px solid var(--line); color:var(--chalk); border-radius:7px; padding:9px 14px; font-family:'JetBrains Mono',monospace; font-size:11.5px; cursor:pointer; }
   .cmt-form button:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .p-bot{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; color:var(--grey); border:1px solid var(--line); border-radius:4px; padding:1px 6px; text-transform:uppercase; vertical-align:middle; }
   .empty{ background:var(--navy-2); border:1px dashed var(--line); border-radius:12px; padding:26px; text-align:center; color:var(--grey); font-size:14px; }
 </style>
 </head>
@@ -300,7 +301,7 @@
     var html = '<div class="post" data-id="' + p.id + '">' +
       '<div class="p-head">' +
       '<div class="p-ava">' + esc(initial) + '</div>' +
-      '<div class="p-who"><div class="p-name">' + esc(p.username) + (p.mine ? ' <span style="color:var(--pitch);font-size:11px;">(sen)</span>' : '') + '</div>' +
+      '<div class="p-who"><div class="p-name">' + esc(p.username) + (p.mine ? ' <span style="color:var(--pitch);font-size:11px;">(sen)</span>' : '') + (p.bot ? ' <span class="p-bot">BOT</span>' : '') + '</div>' +
       '<div class="p-time">' + relTime(p.createdAt) + '</div></div>' +
       '<div class="p-type">' + (TYPE_LABEL[p.type] || p.type) + '</div>' +
       (p.mine ? '<button class="p-del" title="Sil" data-del="' + p.id + '">×</button>' : '') +

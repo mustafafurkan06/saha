@@ -70,6 +70,11 @@
       </div>
 
       <div class="stats-grid">
+        <div class="stat-card dash-link accent-blue" id="adminModeCard" onclick="toggleAdminMode()" title="Tüm kilitli temaları açar/kapar">
+          <div class="stat-label">Admin Modu</div>
+          <div class="stat-value" id="adminModeVal">–</div>
+          <div class="stat-trend" id="adminModeHint">Tıkla: kilitli temaları aç</div>
+        </div>
         <div class="stat-card dash-link accent-green" onclick="document.querySelector('.nav-item[data-page=players]').click()">
           <div class="stat-label">Toplam Oyuncu</div>
           <div class="stat-value" id="stat-total">–</div>
@@ -756,6 +761,31 @@
 <script src="../../data/common-players.js?v=3"></script>
 <script src="static-app.js?v=14"></script>
 <script src="extras-sync.js?v=1"></script>
+<script>
+(function () {
+  function adminModeOn() { try { return localStorage.getItem('saha_admin_mode') === '1'; } catch (e) { return false; } }
+  function paint() {
+    var on = adminModeOn();
+    var v = document.getElementById('adminModeVal');
+    if (v) v.textContent = on ? 'AÇIK' : 'Kapalı';
+    var h = document.getElementById('adminModeHint');
+    if (h) h.textContent = on ? 'Tüm temalar açık — ana sayfada dene' : 'Tıkla: kilitli temaları aç';
+    var c = document.getElementById('adminModeCard');
+    if (c) c.style.borderColor = on ? 'rgba(63,163,77,.55)' : '';
+  }
+  window.toggleAdminMode = function () {
+    var on = !adminModeOn();
+    try {
+      localStorage.setItem('saha_admin_mode', on ? '1' : '0');
+      localStorage.setItem('saha_theme_test', on ? '1' : '0');
+    } catch (e) {}
+    paint();
+  };
+  window.__paintAdminMode = paint;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
+  else paint();
+})();
+</script>
 </body>
 </html>
 

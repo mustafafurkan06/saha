@@ -11,6 +11,7 @@
 // ============================================================
 
 const Persist = require('./persist');
+const BadWords = require('./bad-words');
 
 const KEY = 'feed';
 const FILENAME = 'feed-data.json';
@@ -38,6 +39,7 @@ function view(p, forUser) {
   return {
     id: p.id,
     username: p.username,
+    bot: !!p.bot,
     type: p.type,
     text: p.text || '',
     data: p.data || null,
@@ -81,7 +83,7 @@ function validateData(type, data) {
   return {};
 }
 
-function create(username, type, text, data) {
+function create(username, type, text, data, meta) {
   const st = ensureLoaded();
   username = String(username || '').trim();
   if (!username) return { error: 'Kullanıcı gerekli' };
@@ -90,6 +92,7 @@ function create(username, type, text, data) {
   text = String(text || '').trim();
   if (type === 'text' && !text) return { error: 'Metin gerekli' };
   if (text.length > POST_TEXT_MAX) return { error: 'En fazla ' + POST_TEXT_MAX + ' karakter' };
+  if (BadWords.contains(text)) return { error: 'Uygunsuz ifade içeriyor, lütfen ifadeni değiştir' };
 
   const now = Date.now();
   const last = st.posts.filter((p) => p.username.toLowerCase() === username.toLowerCase()).pop();
@@ -109,7 +112,8 @@ function create(username, type, text, data) {
     data: type === 'text' ? null : d,
     createdAt: now,
     likes: [],
-    comments: []
+    comments: [],
+    bot: !!(meta && meta.bot)
   };
   st.posts.push(post);
   if (st.posts.length > MAX_POSTS) st.posts.splice(0, st.posts.length - MAX_POSTS);
@@ -144,6 +148,7 @@ function comment(username, id, text) {
   text = String(text || '').trim();
   if (!text) return { error: 'Yorum boş olamaz' };
   if (text.length > COMMENT_TEXT_MAX) return { error: 'En fazla ' + COMMENT_TEXT_MAX + ' karakter' };
+  if (BadWords.contains(text)) return { error: 'Uygunsuz ifade içeriyor, lütfen ifadeni değiştir' };
 
   const now = Date.now();
   const lastMy = (p.comments || []).filter((c) => c.username.toLowerCase() === u.toLowerCase()).pop();

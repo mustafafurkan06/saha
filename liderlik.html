@@ -123,7 +123,7 @@
         <div class="lb-row${isMe ? ' me' : ''}">
           <div class="lb-rank ${rankClass}">${rank}</div>
           <div class="lb-avatar">${initial}</div>
-          <div class="lb-name">${entry.username}${isMe ? ' (sen)' : ''}</div>
+          <div class="lb-name">${entry.username}${isMe ? ' (sen)' : ''}${entry.isBot ? ' <span style="font-family:JetBrains Mono,monospace;font-size:9px;letter-spacing:.1em;color:var(--grey);border:1px solid var(--line);border-radius:4px;padding:1px 6px;">BOT</span>' : ''}</div>
           <div class="lb-score">${entry.total_score || 0}</div>
           <div class="lb-badges">${entry.badge_count || 0}</div>
         </div>
@@ -201,7 +201,7 @@
         html += `<div class="lb-row${isMe ? ' me' : ''}">
           <div class="lb-rank ${rankClass}">${r}</div>
           <div class="lb-avatar">${initial}</div>
-          <div class="lb-name">${entry.username}${isMe ? ' (sen)' : ''}</div>
+          <div class="lb-name">${entry.username}${isMe ? ' (sen)' : ''}${entry.isBot ? ' <span style="font-family:JetBrains Mono,monospace;font-size:9px;letter-spacing:.1em;color:var(--grey);border:1px solid var(--line);border-radius:4px;padding:1px 6px;">BOT</span>' : ''}</div>
           <div class="lb-score">${entry.total_score || 0}</div>
           <div class="lb-badges">${entry.games || 0}</div>
         </div>`;

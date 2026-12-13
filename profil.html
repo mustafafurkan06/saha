@@ -40,6 +40,11 @@
   .badge-item{ background:var(--navy-2); border:1px solid var(--line); border-radius:8px; padding:12px 8px; text-align:center; }
   .badge-icon{ font-size:26px; }
   .badge-name{ font-size:10px; font-weight:600; color:var(--chalk); margin-top:4px; }
+  .badge-item.locked{ opacity:.5; filter:grayscale(.65); border-style:dashed; }
+  .badge-note{ font-size:9.5px; color:var(--grey); margin-top:4px; line-height:1.3; }
+  .next-badge{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); margin:0 0 10px; }
+  .next-badge b{ color:var(--pitch); }
+  .next-badge.done{ color:var(--pitch); }
   .badge-empty{ grid-column:1/-1; text-align:center; color:var(--grey); font-size:13px; padding:20px; }
 
   .game-history{ width:100%; max-width:500px; z-index:1; }
@@ -173,34 +178,51 @@
     const gameNames = { 'golcu': 'GOLCÜ', 'draft': 'DRAFT', 'piyasa': 'PİYASA', 'rota': 'ROTA', 'kariyer': 'KARİYER', 'kayip11': 'KAYIP 11', 'izgara9': 'IZGARA 9' };
     const gameIcons = { 'golcu': '⚽', 'draft': '⚔️', 'piyasa': '💹', 'rota': '🗺️', 'kariyer': '📈', 'kayip11': '📜', 'izgara9': '🧩' };
 
-    // Badge definitions
-    const icons = SAHA.BADGE_ICONS;
-    const names = SAHA.BADGE_NAMES;
+        // Rozet kataloğu: kazanılanlar + kilitliler (hangi seviyede/puanda açılır)
+    const badgeLvlInfo = (SAHA.getLevelInfo ? SAHA.getLevelInfo(totalScore) : null);
+    const level = badgeLvlInfo ? badgeLvlInfo.level : 1;
+    const ALL_GAMES = ['golcu','draft','piyasa','rota','kariyer','kayip11','izgara9','anagram','38-0','ortak-futbolcu'];
+    const BADGE_CATALOG = [
+      { key:'score_100',  icon:'⚽', name:'100 Puan',  test: totalScore>=100,   req:'100 puana ulaş' },
+      { key:'score_500',  icon:'🥈', name:'500 Puan',  test: totalScore>=500,   req:'500 puana ulaş' },
+      { key:'score_1000', icon:'🥇', name:'1000 Puan', test: totalScore>=1000,  req:'1000 puana ulaş' },
+      { key:'lvl_5',  icon:'🥉', name:'Seviye 5',  test: level>=5,  req:'Seviye 5 ol (1.400 puan)' },
+      { key:'lvl_10', icon:'🏅', name:'Seviye 10', test: level>=10, req:'Seviye 10 ol (8.000 puan)' },
+      { key:'lvl_15', icon:'🏆', name:'Seviye 15', test: level>=15, req:'Seviye 15 ol (40.000 puan)' },
+      { key:'lvl_20', icon:'👑', name:'Seviye 20', test: level>=20, req:'Seviye 20 ol (125.000 puan)' },
+      { key:'lvl_25', icon:'💎', name:'Seviye 25', test: level>=25, req:'Seviye 25 ol (300.000 puan)' },
+      { key:'golcu_first',    icon:'🎯', name:'Golcü',      test: !!gameStats['golcu'],           req:'Golcü oyununu oyna' },
+      { key:'draft_first',    icon:'⚔️', name:'Draft',      test: !!gameStats['draft'],           req:'Draft oyununu oyna' },
+      { key:'piyasa_first',   icon:'💹', name:'Piyasa',     test: !!gameStats['piyasa'],          req:'Piyasa oyununu oyna' },
+      { key:'rota_first',     icon:'🗺️', name:'Rota',       test: !!gameStats['rota'],            req:'Rota oyununu oyna' },
+      { key:'kariyer_first',  icon:'📈', name:'Kariyer',    test: !!gameStats['kariyer'],         req:'Kariyer oyununu oyna' },
+      { key:'kayip11_first',  icon:'📜', name:'Kayıp 11',   test: !!gameStats['kayip11'],         req:'Kayıp 11 oyununu oyna' },
+      { key:'izgara9_first',  icon:'🧩', name:'Izgara 9',   test: !!gameStats['izgara9'],         req:'İzgara 9 oyununu oyna' },
+      { key:'anagram_first',  icon:'🔤', name:'Anagram',    test: !!gameStats['anagram'],         req:'Anagram oyununu oyna' },
+      { key:'t38_first',      icon:'🛡️', name:'38-0',       test: !!gameStats['38-0'],            req:'38-0 oyununu oyna' },
+      { key:'ortak_first',    icon:'🤝', name:'Ortak FC',   test: !!gameStats['ortak-futbolcu'],  req:'Ortak Futbolcu oyununu oyna' },
+      { key:'oyun_asci',      icon:'⭐', name:'Oyun Ası',   test: ALL_GAMES.every(g => gameStats[g]), req:'10 oyunun tamamını oyna' },
+    ];
+    const earnedBadges = BADGE_CATALOG.filter(b => b.test);
+    const lockedBadges = BADGE_CATALOG.filter(b => !b.test);
+    const nextBadge = lockedBadges[0] || null;
 
-    // Simulate earned badges based on scores
-    const earnedBadges = [];
-    if (totalScore >= 100) earnedBadges.push('score_100');
-    if (totalScore >= 500) earnedBadges.push('score_500');
-    if (totalScore >= 1000) earnedBadges.push('score_1000');
-    if (gameStats['golcu']) earnedBadges.push('golcu_first');
-    if (gameStats['draft']) earnedBadges.push('draft_first');
-    if (gameStats['piyasa']) earnedBadges.push('piyasa_first');
-    if (gameStats['rota']) earnedBadges.push('rota_first');
-    if (gameStats['kariyer']) earnedBadges.push('kariyer_first');
-    if (gameStats['kayip11']) earnedBadges.push('kayip11_first');
-    if (gameStats['izgara9']) earnedBadges.push('izgara9_first');
-    
-    const allGamesPlayed = ['golcu','draft','piyasa','rota','kariyer','kayip11','izgara9'].every(g => gameStats[g]);
-    if (allGamesPlayed) earnedBadges.push('oyun_asci');
-
-    let badgeHtml = earnedBadges.length > 0 
-      ? earnedBadges.map(key => `
-          <div class="badge-item">
-            <div class="badge-icon">${icons[key] || '🏅'}</div>
-            <div class="badge-name">${names[key] || key}</div>
-          </div>
-        `).join('')
-      : '<div class="badge-empty">Henüz rozet kazanmadın. Oyun oynayarak rozetler kazanabilirsin!</div>';
+    let badgeHtml = earnedBadges.map(b =>
+          `<div class="badge-item">` +
+            `<div class="badge-icon">${b.icon}</div>` +
+            `<div class="badge-name">${b.name}</div>` +
+          `</div>`
+        ).join('')
+        + lockedBadges.map(b =>
+          `<div class="badge-item locked">` +
+            `<div class="badge-icon">${b.icon}</div>` +
+            `<div class="badge-name">${b.name}</div>` +
+            `<div class="badge-note">${b.req}</div>` +
+          `</div>`
+        ).join('');
+    if (earnedBadges.length === 0 && lockedBadges.length === 0) {
+      badgeHtml = '<div class="badge-empty">Henüz rozet kazanmadın. Oyun oynayarak rozetler kazanabilirsin!</div>';
+    }
 
     let gameHistoryHtml = localScores.length > 0
       ? [...localScores].reverse().slice(0, 20).map(s => `
@@ -307,7 +329,8 @@
         <div class="cz-msg" id="czMsg"></div>
       </div>
 
-      <div class="section-title">🎖️ Rozetlerim (${earnedBadges.length})</div>
+      <div class="section-title">🎖️ Rozetlerim (${earnedBadges.length}/${BADGE_CATALOG.length})</div>
+      ${nextBadge ? `<div class="next-badge">Sonraki rozet: <b>${nextBadge.icon} ${nextBadge.name}</b> — ${nextBadge.req}</div>` : `<div class="next-badge done">Tüm rozetleri topladın, efsanesin!</div>`}
       <div class="badge-grid">${badgeHtml}</div>
 
       <div class="section-title">📊 Oyun Geçmişi</div>
