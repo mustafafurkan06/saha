@@ -149,6 +149,8 @@ const BADGE_DEFINITIONS = {
   lvl_15: { name: 'Seviye 15', icon: '🏆', threshold: 40000 },
   lvl_20: { name: 'Seviye 20', icon: '👑', threshold: 125000 },
   lvl_25: { name: 'Seviye 25', icon: '💎', threshold: 300000 },
+  tesis_first: { name: 'Tesis', icon: '🏗️', game: 'tesis' },
+  tesis_usta: { name: 'Tesis Ustası', icon: '🧱', tesisPower: 500 },
 };
 
 function getBadgesForUser(userId) {
@@ -161,6 +163,11 @@ function getBadgesForUser(userId) {
   for (const [key, def] of Object.entries(BADGE_DEFINITIONS)) {
     if (def.threshold != null && total >= def.threshold) earned.push(key);
     if (def.game && playedGames.has(def.game)) earned.push(key);
+    if (def.tesisPower != null) {
+      let best = 0;
+      for (const sc of userScores) if (sc.game === 'tesis' && (sc.score || 0) > best) best = sc.score || 0;
+      if (best >= def.tesisPower) earned.push(key);
+    }
   }
 
   var firstKeys = Object.keys(BADGE_DEFINITIONS).filter((k) => k.indexOf('_first') !== -1);

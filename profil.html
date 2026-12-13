@@ -170,9 +170,10 @@
     // Group by game type
     const gameStats = {};
     localScores.forEach(s => {
-      if (!gameStats[s.game_type]) gameStats[s.game_type] = { count: 0, total: 0 };
+      if (!gameStats[s.game_type]) gameStats[s.game_type] = { count: 0, total: 0, max: 0 };
       gameStats[s.game_type].count++;
       gameStats[s.game_type].total += s.score;
+      if ((s.score || 0) > gameStats[s.game_type].max) gameStats[s.game_type].max = s.score;
     });
 
     const gameNames = { 'golcu': 'GOLCÜ', 'draft': 'DRAFT', 'piyasa': 'PİYASA', 'rota': 'ROTA', 'kariyer': 'KARİYER', 'kayip11': 'KAYIP 11', 'izgara9': 'IZGARA 9' };
@@ -181,7 +182,7 @@
         // Rozet kataloğu: kazanılanlar + kilitliler (hangi seviyede/puanda açılır)
     const badgeLvlInfo = (SAHA.getLevelInfo ? SAHA.getLevelInfo(totalScore) : null);
     const level = badgeLvlInfo ? badgeLvlInfo.level : 1;
-    const ALL_GAMES = ['golcu','draft','piyasa','rota','kariyer','kayip11','izgara9','anagram','38-0','ortak-futbolcu'];
+    const ALL_GAMES = ['golcu','draft','piyasa','rota','kariyer','kayip11','izgara9','anagram','38-0','ortak-futbolcu','tesis'];
     const BADGE_CATALOG = [
       { key:'score_100',  icon:'⚽', name:'100 Puan',  test: totalScore>=100,   req:'100 puana ulaş' },
       { key:'score_500',  icon:'🥈', name:'500 Puan',  test: totalScore>=500,   req:'500 puana ulaş' },
@@ -200,8 +201,10 @@
       { key:'izgara9_first',  icon:'🧩', name:'Izgara 9',   test: !!gameStats['izgara9'],         req:'İzgara 9 oyununu oyna' },
       { key:'anagram_first',  icon:'🔤', name:'Anagram',    test: !!gameStats['anagram'],         req:'Anagram oyununu oyna' },
       { key:'t38_first',      icon:'🛡️', name:'38-0',       test: !!gameStats['38-0'],            req:'38-0 oyununu oyna' },
-      { key:'ortak_first',    icon:'🤝', name:'Ortak FC',   test: !!gameStats['ortak-futbolcu'],  req:'Ortak Futbolcu oyununu oyna' },
-      { key:'oyun_asci',      icon:'⭐', name:'Oyun Ası',   test: ALL_GAMES.every(g => gameStats[g]), req:'10 oyunun tamamını oyna' },
+      { key:'ortak_first',    icon:'🤝', name:'Ortak FC',   test: !!gameStats['ortak-futbolcu'],  req:'Ortak Futbolcu oyununu oyna' },
+      { key:'tesis_first',    icon:'🏗️', name:'Tesis',        test: !!gameStats['tesis'],                 req:'Tesis oyununu oyna' },
+      { key:'tesis_usta',     icon:'🧱', name:'Tesis Ustası',  test: !!(gameStats['tesis'] && gameStats['tesis'].max >= 500), req:'Tesis Gücü 500\'e ulaş' },
+      { key:'oyun_asci',      icon:'⭐', name:'Oyun Ası',   test: ALL_GAMES.every(g => gameStats[g]), req:'Tüm oyunları oyna' },
     ];
     const earnedBadges = BADGE_CATALOG.filter(b => b.test);
     const lockedBadges = BADGE_CATALOG.filter(b => !b.test);

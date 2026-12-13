@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>TESİS — Kulüp İşletme Oyunu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=15">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:1100px; height:420px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; z-index:0; }
+  .top-bar{ display:flex; align-items:center; justify-content:space-between; width:100%; max-width:560px; z-index:1; margin-bottom:16px; }
+  .logo-area{ font-family:'Oswald',sans-serif; font-size:26px; font-weight:900; color:#fff; display:flex; align-items:center; gap:10px; }
+  .logo-area span{ color:var(--amber); }
+  .home-link{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); text-decoration:none; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition:all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .screen{ display:flex; flex-direction:column; gap:14px; width:100%; max-width:560px; z-index:1; animation:fadeIn .4s ease; }
+  @keyframes fadeIn{ from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(63,163,77,.4);} 50%{ box-shadow:0 0 0 8px rgba(63,163,77,0);} }
+
+  .gate{ background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:34px 22px; text-align:center; }
+  .gate h2{ font-family:'Oswald',sans-serif; margin:0 0 8px; font-size:22px; }
+  .gate p{ color:var(--grey); font-size:14px; margin:0 0 18px; line-height:1.6; }
+  .gate a{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; text-decoration:none; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; padding:12px 26px; border-radius:8px; }
+
+  .hud{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .hud-cell{ background:var(--navy-2); border:1px solid var(--line); border-radius:12px; padding:10px 8px; text-align:center; min-width:0; }
+  .hud-cell .lbl{ font-family:'JetBrains Mono',monospace; font-size:8.5px; letter-spacing:.12em; color:var(--grey); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hud-cell .val{ font-family:'Oswald',sans-serif; font-size:19px; font-weight:700; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hud-cell .val.green{ color:var(--pitch); }
+  .hud-cell .val.amber{ color:var(--amber); }
+  .hud-cell.money .val{ color:var(--amber); }
+
+  .collect-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(120deg, rgba(63,163,77,.12), rgba(15,38,56,.9)); border:1px solid rgba(63,163,77,.4); border-radius:14px; padding:14px 16px; }
+  .collect-bar .pending-lbl{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.14em; color:var(--grey); text-transform:uppercase; }
+  .collect-bar .pending-val{ font-family:'Oswald',sans-serif; font-size:26px; font-weight:900; color:var(--pitch); line-height:1.1; }
+  .btn{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; letter-spacing:.05em; padding:13px 22px; border-radius:8px; border:none; cursor:pointer; text-transform:uppercase; transition:all .15s; }
+  .btn-primary{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; }
+  .btn-primary:hover:not(:disabled){ transform:translateY(-2px); box-shadow:0 6px 16px rgba(63,163,77,.3); }
+  .btn-primary:disabled{ opacity:.35; cursor:not-allowed; }
+  .btn-glow{ animation:pulse 2s infinite; }
+
+  .panel{ background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .panel-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .panel-head h3{ font-family:'Oswald',sans-serif; font-size:15px; letter-spacing:.06em; margin:0; text-transform:uppercase; }
+  .panel-head .sub{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grey); }
+
+  .secs{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .sec-card{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:12px 10px; display:flex; flex-direction:column; gap:8px; }
+  .sec-top{ display:flex; align-items:center; gap:8px; }
+  .sec-ico{ width:34px; height:34px; border-radius:9px; background:linear-gradient(140deg, rgba(63,163,77,.25), rgba(63,163,77,.06)); border:1px solid rgba(63,163,77,.35); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sec-ico svg{ width:18px; height:18px; stroke:var(--pitch); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .sec-name{ font-family:'Oswald',sans-serif; font-size:13px; font-weight:700; letter-spacing:.04em; }
+  .sec-lvl{ font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--amber); }
+  .pips{ display:flex; gap:3px; }
+  .pip{ flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,.08); }
+  .pip.on{ background:linear-gradient(90deg,var(--pitch),#67d176); box-shadow:0 0 6px rgba(63,163,77,.5); }
+  .sec-eff{ font-size:10.5px; color:var(--grey); line-height:1.45; min-height:30px; }
+  .sec-btn{ width:100%; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; padding:8px 6px; border-radius:7px; border:1px solid rgba(244,185,66,.45); background:rgba(244,185,66,.1); color:var(--amber); cursor:pointer; transition:all .15s; }
+  .sec-btn:hover:not(:disabled){ background:rgba(244,185,66,.2); transform:translateY(-1px); }
+  .sec-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .sec-btn.max{ border-color:rgba(63,163,77,.4); color:var(--pitch); background:rgba(63,163,77,.1); }
+
+  .cand-list{ display:flex; flex-direction:column; gap:10px; }
+  .cand{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .cand-top{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .pos-chip{ font-family:'JetBrains Mono',monospace; font-size:9px; font-weight:700; letter-spacing:.08em; background:rgba(63,163,77,.15); color:var(--pitch); border:1px solid rgba(63,163,77,.4); border-radius:6px; padding:3px 7px; flex-shrink:0; }
+  .cand-name{ font-family:'Oswald',sans-serif; font-size:15px; font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ovr{ font-family:'Oswald',sans-serif; font-size:20px; font-weight:900; color:var(--amber); }
+  .cand-fee{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--grey); margin-bottom:8px; }
+  .cand-fee b{ color:var(--chalk); }
+  .deal-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .deal{ background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:8px; padding:8px 4px; cursor:pointer; text-align:center; transition:all .15s; }
+  .deal:hover:not(:disabled){ border-color:var(--pitch); background:rgba(63,163,77,.1); transform:translateY(-1px); }
+  .deal:disabled{ opacity:.35; cursor:not-allowed; }
+  .deal .d-name{ font-family:'Oswald',sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.03em; }
+  .deal .d-terms{ font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--grey); margin-top:3px; line-height:1.35; }
+  .empty-note{ font-size:12.5px; color:var(--grey); text-align:center; padding:8px 0; }
+
+  .squad-cap{ display:flex; align-items:center; gap:10px; }
+  .cap-bar{ flex:1; height:7px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+  .cap-fill{ height:100%; background:linear-gradient(90deg,var(--pitch),var(--amber)); border-radius:4px; transition:width .3s; }
+  .cap-txt{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grey); }
+  .player{ display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:11px 13px; }
+  .player .ovr{ font-size:18px; min-width:34px; text-align:center; }
+  .pl-mid{ flex:1; min-width:0; }
+  .pl-name{ font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pl-meta{ display:flex; align-items:center; gap:7px; margin-top:4px; flex-wrap:wrap; }
+  .ct-tag{ font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.06em; padding:2px 6px; border-radius:5px; border:1px solid var(--line); color:var(--grey); }
+  .ct-tag.maas{ color:#8ecdf0; border-color:rgba(142,205,240,.35); }
+  .ct-tag.yuzde{ color:var(--amber); border-color:rgba(244,185,66,.35); }
+  .ct-tag.kiraci{ color:#d79ef0; border-color:rgba(215,158,240,.35); }
+  .form-wrap{ display:flex; align-items:center; gap:6px; }
+  .form-lbl{ font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--grey); }
+  .form-bar{ width:56px; height:5px; background:rgba(255,255,255,.08); border-radius:3px; overflow:hidden; }
+  .form-fill{ height:100%; border-radius:3px; transition:width .3s; }
+  .pl-actions{ display:flex; gap:6px; flex-shrink:0; }
+  .mini-btn{ font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700; padding:8px 10px; border-radius:7px; cursor:pointer; border:1px solid rgba(63,163,77,.45); background:rgba(63,163,77,.12); color:var(--pitch); transition:all .15s; white-space:nowrap; }
+  .mini-btn:hover:not(:disabled){ background:rgba(63,163,77,.25); }
+  .mini-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .mini-btn.danger{ border-color:rgba(193,75,58,.4); background:rgba(193,75,58,.1); color:var(--red); }
+  .mini-btn.danger:hover{ background:rgba(193,75,58,.22); }
+
+  .fin-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+  .fin-cell{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:10px; padding:10px 8px; text-align:center; }
+  .fin-cell .lbl{ font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.1em; color:var(--grey); text-transform:uppercase; }
+  .fin-cell .val{ font-family:'Oswald',sans-serif; font-size:16px; font-weight:700; margin-top:3px; }
+  .refresh-line{ display:flex; justify-content:space-between; align-items:center; }
+  .link-btn{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grey); background:none; border:1px solid var(--line); border-radius:12px; padding:5px 12px; cursor:pointer; transition:all .15s; }
+  .link-btn:hover:not(:disabled){ border-color:var(--pitch); color:var(--pitch); }
+  .link-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .hoca{ background:linear-gradient(120deg, rgba(244,185,66,.08), rgba(15,38,56,.6)); border:1px solid rgba(244,185,66,.3); border-radius:14px; padding:16px; }
+  .hoca h3{ font-family:'Oswald',sans-serif; font-size:14px; margin:0 0 10px; color:var(--amber); letter-spacing:.05em; }
+  .hoca ol{ margin:0; padding-left:20px; font-size:13px; line-height:1.75; color:var(--chalk); }
+  .hoca ol b{ color:var(--pitch); }
+  .hoca-close{ margin-top:12px; }
+
+  .offline-pop{ position:fixed; inset:0; background:rgba(4,10,16,.78); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; animation:fadeIn .25s ease; }
+  .offline-pop.hidden{ display:none; }
+  .offline-card{ background:linear-gradient(160deg, #123044, #0c1c2b); border:1px solid rgba(63,163,77,.5); border-radius:16px; padding:26px 24px; width:100%; max-width:380px; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,.6); }
+  .offline-card .op-title{ font-family:'Oswald',sans-serif; font-size:17px; letter-spacing:.05em; color:var(--amber); text-transform:uppercase; }
+  .offline-card .op-time{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); margin-top:6px; }
+  .offline-card .op-net{ font-family:'Oswald',sans-serif; font-size:42px; font-weight:900; color:var(--pitch); margin:16px 0 4px; }
+  .offline-card .op-net-lbl{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.16em; color:var(--grey); text-transform:uppercase; }
+  .op-rows{ text-align:left; margin:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:10px 0; }
+  .op-row{ display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:11px; padding:4px 0; color:var(--grey); }
+  .op-row b{ color:var(--chalk); font-weight:700; }
+  .op-row.neg b{ color:var(--red); }
+  .offline-card .btn{ width:100%; }
+
+  .toast{ position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); background:#132536; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; padding:12px 20px; border-radius:10px; opacity:0; pointer-events:none; transition:all .25s; z-index:60; max-width:90vw; text-align:center; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.err{ border-color:rgba(193,75,58,.5); color:#f0a89e; }
+  .toast.good{ border-color:rgba(63,163,77,.5); color:#9fe8ab; }
+
+  @media (max-width:520px){
+    .hud{ grid-template-columns:repeat(2,1fr); }
+    .secs{ grid-template-columns:1fr; }
+    .deal-row{ grid-template-columns:repeat(3,1fr); }
+    .fin-grid{ grid-template-columns:repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+
+<div class="top-bar">
+  <div class="logo-area">TES<span>İ</span>S</div>
+  <a class="home-link" href="index.html">← ANA SAYFA</a>
+</div>
+
+<div class="screen" id="screen" style="display:none;">
+
+  <!-- ÇEVRİMDIŞI KAZANÇ -->
+  <div class="offline-pop hidden" id="offlinePop">
+    <div class="offline-card">
+      <div class="op-title">Sen Yokken Tesis Çalıştı</div>
+      <div class="op-time" id="opTime"></div>
+      <div class="op-net" id="opNet"></div>
+      <div class="op-net-lbl">Net Kasa Girişi</div>
+      <div class="op-rows" id="opRows"></div>
+      <button class="btn btn-primary btn-glow" id="opCollect">Kasaya Geçir</button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-cell money"><div class="lbl">Kasa</div><div class="val" id="hMoney">—</div></div>
+    <div class="hud-cell"><div class="lbl">Gelir / dk</div><div class="val green" id="hIpm">—</div></div>
+    <div class="hud-cell"><div class="lbl">Net / saat</div><div class="val green" id="hNet">—</div></div>
+    <div class="hud-cell"><div class="lbl">Tesis</div><div class="val amber" id="hLvl">—</div></div>
+  </div>
+
+  <!-- TOPLA -->
+  <div class="collect-bar">
+    <div>
+      <div class="pending-lbl">Bekleyen Gelir</div>
+      <div class="pending-val"><span id="cPending">0</span> ₺</div>
+    </div>
+    <button class="btn btn-primary" id="btnCollect" disabled>Topla</button>
+  </div>
+
+  <!-- TESİS BÖLÜMLERİ -->
+  <div class="panel">
+    <div class="panel-head"><h3>Tesis Bölümleri</h3><span class="sub" id="secPower"></span></div>
+    <div class="secs" id="secGrid"></div>
+  </div>
+
+  <!-- İŞ ARAYANLAR -->
+  <div class="panel">
+    <div class="panel-head">
+      <h3>İş Arayanlar</h3>
+      <button class="link-btn" id="btnRefresh">Listeyi Yenile</button>
+    </div>
+    <div class="cand-list" id="candList"></div>
+  </div>
+
+  <!-- KADRO -->
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Kadro</h3>
+      <div class="squad-cap" style="min-width:150px;">
+        <div class="cap-bar"><div class="cap-fill" id="capFill" style="width:0%"></div></div>
+        <span class="cap-txt" id="capTxt">0/0</span>
+      </div>
+    </div>
+    <div class="cand-list" id="playerList"></div>
+  </div>
+
+  <!-- FİNANS -->
+  <div class="panel">
+    <div class="panel-head"><h3>Finans Raporu</h3><span class="sub" id="finSub"></span></div>
+    <div class="fin-grid">
+      <div class="fin-cell"><div class="lbl">Toplam Kazanç</div><div class="val" id="fEarned" style="color:var(--pitch)">0 ₺</div></div>
+      <div class="fin-cell"><div class="lbl">İşlem</div><div class="val" id="fCollects">0</div></div>
+      <div class="fin-cell"><div class="lbl">Yatırım</div><div class="val" id="fInvested" style="color:var(--amber)">0 ₺</div></div>
+    </div>
+    <div class="fin-grid" style="margin-bottom:0;">
+      <div class="fin-cell"><div class="lbl">Güç</div><div class="val" id="fPower">0</div></div>
+      <div class="fin-cell"><div class="lbl">Maaş / saat</div><div class="val" id="fSal" style="color:var(--red)">0 ₺</div></div>
+      <div class="fin-cell"><div class="lbl">Çevrimdışı</div><div class="val" id="fCap">0 sa</div></div>
+    </div>
+  </div>
+
+  <!-- HOCA -->
+  <div class="hoca" id="hoca" style="display:none;">
+    <h3>HOCA'NIN NOTLARI</h3>
+    <ol>
+      <li><b>İş arayanlardan</b> bir oyuncu kirala — bonservis ödersin, sözleşme tipini sen seçersin.</li>
+      <li><b>Antrenman</b> başlat: form ve güç artar, kasa küçük bir bedel öder.</li>
+      <li>Gelirin <b>sen yokken de birikir</b>; kamp bölümünü geliştir, çevrimdışı süresi uzasın.</li>
+      <li><b>Topla</b> dedikçe kasa dolar; saha bölümünü geliştir, gelirin %15 artsın.</li>
+      <li>Oyuncu göndermek serbest, ama bonservis yanar. <b>İyi anlaşmalar!</b></li>
+    </ol>
+    <button class="btn btn-outline hoca-close" id="hocaClose" style="background:transparent;border:1px solid var(--line);color:var(--chalk);">Anlaşıldı, Hoca</button>
+  </div>
+
+</div>
+
+<!-- GİRİŞ KAPISI -->
+<div class="gate" id="gate" style="display:none; max-width:560px; width:100%; z-index:1;">
+  <h2>TESİS'e Hoş Geldin</h2>
+  <p>Bu oyun hesabına bağlı çalışır: kadron, kasan ve tesisin her girişte seni bekler.<br>Önce giriş yap, sonra kolları sıva.</p>
+  <a href="index.html">Giriş Yapmak İçin Ana Sayfa</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/saha-core.js?v=15"></script>
+<script>
+(function () {
+  'use strict';
+
+  var API = window.SAHA_API || '';
+  var user = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+
+  // beyaz ekran tuzağına karşı
+  try { SAHA.applyTheme(); } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var S = null, cands = [], viewPending = 0, busy = false, lastLevel = 0;
+
+  var SECS = {
+    saha: { name: 'SAHA', eff: function (l) { return 'Gelir +%' + (15 * (l - 1)) + ' → +%' + (15 * l); },
+      ico: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.4"/></svg>' },
+    salon: { name: 'SALON', eff: function (l) { return 'Form bozulması -%' + (10 * (l - 1)) + ' → -%' + (10 * l); },
+      ico: '<svg viewBox="0 0 24 24"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>' },
+    kamp: { name: 'KAMP', eff: function (l) { return 'Çevrimdışı ' + Math.min(12, 3 + l) + ' sa, kadro ' + (4 + Math.floor(l / 2)) + ' kişi'; },
+      ico: '<svg viewBox="0 0 24 24"><path d="M12 4 3.5 19.5h17z"/><path d="M12 4v15.5"/><path d="M8.5 19.5 12 13l3.5 6.5"/></svg>' }
+  };
+
+  function fmt(n) { return Math.round(n).toLocaleString('tr-TR'); }
+  function toast(msg, kind) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (kind ? ' ' + kind : '');
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.className = 'toast'; }, 2600);
+  }
+
+  // ---------- sunucu ----------
+  function sync(d) {
+    if (!d || !d.state) return;
+    S = d.state;
+    if (d.candidates) cands = d.candidates;
+    viewPending = S.pending;
+    if (lastLevel && S.level > lastLevel) toast('Tesis seviye ' + S.level + ' oldu! Yeni kapasite ve gelir.', 'good');
+    lastLevel = S.level;
+    render();
+    if (d.offline) showOffline(d.offline);
+  }
+
+  function load() {
+    if (!user) return;
+    fetch(API + '/api/tesis?username=' + encodeURIComponent(user.username), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) { toast(d.error, 'err'); return; }
+        sync(d);
+      })
+      .catch(function () { toast('Sunucuya ulaşılamadı', 'err'); });
+  }
+
+  function act(action, body, scoreToo) {
+    if (busy) return Promise.resolve(null);
+    busy = true;
+    var payload = { username: user.username, action: action };
+    if (body) for (var k in body) payload[k] = body[k];
+    return fetch(API + '/api/tesis', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        busy = false;
+        if (!x.ok) { toast(x.d.error || 'İşlem başarısız', 'err'); return null; }
+        sync({ state: x.d.state, candidates: x.d.candidates });
+        if (scoreToo !== false && (action === 'hire' || action === 'train' || action === 'upgrade')) {
+          try { SAHA.submitScore('tesis', x.d.state.power, { lvl: x.d.level || x.d.state.level, act: action }); } catch (e) {}
+        }
+        if (action === 'collect' && x.d.result && x.d.result.collected >= 5) {
+          try { SAHA.submitScore('tesis', x.d.state.power, { act: 'collect' }); } catch (e) {}
+        }
+        return x.d;
+      })
+      .catch(function () { busy = false; toast('Bağlantı hatası', 'err'); return null; });
+  }
+
+  // ---------- render ----------
+  function render() {
+    if (!S) return;
+    $('hMoney').textContent = fmt(S.money) + ' ₺';
+    $('hIpm').textContent = fmt(S.incomePerMin) + ' ₺';
+    var netH = S.incomePerMin * 60 - S.salaryPerHour - (S.incomePerMin * 60 * S.shareRate);
+    $('hNet').textContent = fmt(netH) + ' ₺';
+    $('hLvl').textContent = 'SV ' + S.level;
+    $('secPower').textContent = 'GÜÇ ' + S.power;
+
+    $('capFill').style.width = Math.min(100, Math.round(S.players.length / S.capacity * 100)) + '%';
+    $('capTxt').textContent = S.players.length + '/' + S.capacity;
+
+    $('fEarned').textContent = fmt(S.totalEarned) + ' ₺';
+    $('fCollects').textContent = fmt(S.collects);
+    $('fInvested').textContent = fmt(S.invested) + ' ₺';
+    $('fPower').textContent = fmt(S.power);
+    $('fSal').textContent = fmt(S.salaryPerHour) + ' ₺';
+    $('fCap').textContent = S.offlineCapH + ' sa';
+    $('finSub').textContent = 'TESİS SEVİYESİ ' + S.level + ' → SV ' + (S.level + 1) + ' için ' + fmt(S.nextLevelAt - S.invested) + ' ₺ yatırım';
+
+    renderPending();
+    renderSecs();
+    renderCands();
+    renderPlayers();
+  }
+
+  function renderPending() {
+    $('cPending').textContent = fmt(viewPending);
+    var b = $('btnCollect');
+    b.disabled = viewPending < 1;
+    b.classList.toggle('btn-glow', viewPending >= 1);
+  }
+
+  function renderSecs() {
+    var html = '';
+    Object.keys(SECS).forEach(function (key) {
+      var meta = SECS[key];
+      var lvl = S.sections[key];
+      var max = lvl >= S.maxSec;
+      var cost = Math.round({ saha: 350, salon: 300, kamp: 450 }[key] * Math.pow(1.7, lvl - 1));
+      var pips = '';
+      for (var i = 1; i <= S.maxSec; i++) pips += '<span class="pip' + (i <= lvl ? ' on' : '') + '"></span>';
+      html += '<div class="sec-card">'
+        + '<div class="sec-top"><span class="sec-ico">' + meta.ico + '</span>'
+        + '<div><div class="sec-name">' + meta.name + '</div><div class="sec-lvl">SEVİYE ' + lvl + '</div></div></div>'
+        + '<div class="pips">' + pips + '</div>'
+        + '<div class="sec-eff">' + meta.eff(lvl) + '</div>'
+        + '<button class="sec-btn' + (max ? ' max' : '') + '" data-sec="' + key + '"' + (max || S.money < cost ? ' disabled' : '') + '>'
+        + (max ? 'MAKSİMUM' : 'Geliştir · ' + fmt(cost) + ' ₺') + '</button>'
+        + '</div>';
+    });
+    $('secGrid').innerHTML = html;
+    Array.prototype.forEach.call($('secGrid').querySelectorAll('.sec-btn[data-sec]'), function (b) {
+      b.onclick = function () { act('upgrade', { section: b.getAttribute('data-sec') }); };
+    });
+  }
+
+  function renderCands() {
+    if (!cands.length) { $('candList').innerHTML = '<div class="empty-note">Liste boş — yenile.</div>'; return; }
+    var html = '';
+    cands.forEach(function (c, i) {
+      var fee = c.skill * 10;
+      var poor = S.money < fee;
+      html += '<div class="cand">'
+        + '<div class="cand-top"><span class="pos-chip">' + c.pos + '</span>'
+        + '<span class="cand-name">' + esc(c.name) + '</span>'
+        + '<span class="ovr">' + c.skill + '</span></div>'
+        + '<div class="cand-fee">Bonservis: <b>' + fmt(fee) + ' ₺</b> · ' + c.posName + ' · Sözleşmeyi seç</div>'
+        + '<div class="deal-row">'
+        + dealBtn(i, 'maas', 'Maaşlı', 'Sabit ' + fmt(c.skill * 3) + ' ₺/saat', poor)
+        + dealBtn(i, 'yuzde', 'Yüzdelik', 'Maaş yok · gelirin %35\'i', poor)
+        + dealBtn(i, 'kiraci', 'Kiracı', fmt(c.skill * 2.2) + ' ₺/saat + %15 pay', poor)
+        + '</div></div>';
+    });
+    $('candList').innerHTML = html;
+    Array.prototype.forEach.call($('candList').querySelectorAll('.deal[data-slot]'), function (b) {
+      b.onclick = function () {
+        act('hire', { slot: Number(b.getAttribute('data-slot')), contract: b.getAttribute('data-ct') })
+          .then(function (d) { if (d) toast(d.result.hired + ' kadroda! (' + fmt(d.result.fee) + ' ₺ bonservis)', 'good'); });
+      };
+    });
+  }
+
+  function dealBtn(slot, ct, name, terms, poor) {
+    return '<button class="deal" data-slot="' + slot + '" data-ct="' + ct + '"' + (poor ? ' disabled' : '') + '>'
+      + '<div class="d-name">' + name + '</div><div class="d-terms">' + terms + '</div></button>';
+  }
+
+  function renderPlayers() {
+    if (!S.players.length) {
+      $('playerList').innerHTML = '<div class="empty-note">Kadro boş. İş arayanlardan ilk oyuncunu kirala.</div>';
+      return;
+    }
+    var html = '';
+    S.players.forEach(function (p) {
+      var formColor = p.form >= 70 ? 'var(--pitch)' : p.form >= 40 ? 'var(--amber)' : 'var(--red)';
+      var cost = S.trainCost;
+      html += '<div class="player">'
+        + '<span class="ovr">' + p.skill + '</span>'
+        + '<div class="pl-mid">'
+        + '<div class="pl-name">' + esc(p.name) + '</div>'
+        + '<div class="pl-meta">'
+        + '<span class="pos-chip">' + p.pos + '</span>'
+        + '<span class="ct-tag ' + p.contract + '">' + ctLabel(p.contract) + '</span>'
+        + '<span class="form-wrap"><span class="form-lbl">FORM</span>'
+        + '<span class="form-bar"><span class="form-fill" style="width:' + p.form + '%;background:' + formColor + '"></span></span>'
+        + '<span class="form-lbl">' + p.form + '</span></span>'
+        + '</div></div>'
+        + '<div class="pl-actions">'
+        + '<button class="mini-btn" data-train="' + p.id + '"' + (S.money < cost || p.skill >= 95 ? ' disabled' : '') + '>Antrenman ' + fmt(cost) + '₺</button>'
+        + '<button class="mini-btn danger" data-fire="' + p.id + '" title="Gönder">Gönder</button>'
+        + '</div></div>';
+    });
+    $('playerList').innerHTML = html;
+    Array.prototype.forEach.call($('playerList').querySelectorAll('[data-train]'), function (b) {
+      b.onclick = function () {
+        act('train', { playerId: b.getAttribute('data-train') })
+          .then(function (d) { if (d) toast(d.result.trained + ' → güç ' + d.result.skill, 'good'); });
+      };
+    });
+    Array.prototype.forEach.call($('playerList').querySelectorAll('[data-fire]'), function (b) {
+      b.onclick = function () {
+        act('fire', { playerId: b.getAttribute('data-fire') })
+          .then(function (d) { if (d) toast(d.result.released + ' takımdan ayrıldı'); });
+      };
+    });
+  }
+
+  function ctLabel(ct) {
+    return ct === 'maas' ? 'MAAŞLI' : ct === 'yuzde' ? 'YÜZDELİK' : 'KİRACI';
+  }
+
+  function esc(x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // ---------- çevrimdışı popup ----------
+  function showOffline(o) {
+    var h = Math.floor(o.seconds / 3600), m = Math.floor((o.seconds % 3600) / 60);
+    $('opTime').textContent = h > 0 ? (h + ' sa ' + m + ' dk') : (m + ' dk');
+    $('opNet').textContent = '+' + fmt(o.net) + ' ₺';
+    $('opRows').innerHTML =
+      '<div class="op-row"><span>Brüt gelir</span><b>+' + fmt(o.gross) + ' ₺</b></div>'
+      + '<div class="op-row neg"><span>Oyuncu maaşları</span><b>-' + fmt(o.salary) + ' ₺</b></div>'
+      + '<div class="op-row neg"><span>Sözleşme payları</span><b>-' + fmt(o.share) + ' ₺</b></div>';
+    $('offlinePop').classList.remove('hidden');
+  }
+  $('opCollect').onclick = function () {
+    act('collect').then(function (d) {
+      if (d) toast('+' + fmt(d.result.collected) + ' ₺ kasaya geçti', 'good');
+      $('offlinePop').classList.add('hidden');
+    });
+  };
+
+  // ---------- butonlar ----------
+  $('btnCollect').onclick = function () {
+    act('collect').then(function (d) {
+      if (d) toast('+' + fmt(d.result.collected) + ' ₺ kasaya geçti', 'good');
+    });
+  };
+  $('btnRefresh').onclick = function () {
+    act('refresh', null, false).then(function (d) {
+      if (d) toast('Yeni iş arayanları listelendi', 'good');
+    });
+  };
+
+  // ---------- Hoca ----------
+  try {
+    if (!localStorage.getItem('saha_tesis_hoca_v1')) $('hoca').style.display = 'block';
+  } catch (e) { $('hoca').style.display = 'block'; }
+  $('hocaClose').onclick = function () {
+    $('hoca').style.display = 'none';
+    try { localStorage.setItem('saha_tesis_hoca_v1', '1'); } catch (e) {}
+  };
+
+  // ---------- canlı sayaç (yerel gösterim) ----------
+  setInterval(function () {
+    if (!S) return;
+    viewPending += S.incomePerMin / 60;
+    renderPending();
+  }, 1000);
+
+  // ---------- başlat ----------
+  if (!user) {
+    $('gate').style.display = 'block';
+  } else {
+    $('screen').style.display = 'flex';
+    load();
+    setInterval(load, 45000); // senkron
+    window.addEventListener('focus', load);
+    window.addEventListener('saha:login', function () {
+      user = SAHA.getLocalUser();
+      if (user) { $('gate').style.display = 'none'; $('screen').style.display = 'flex'; load(); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

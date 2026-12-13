@@ -24,6 +24,7 @@ const Db = require('./db');
 const QuestStore = require('./quest-store');
 const ChallengeStore = require('./challenge-store');
 const ClanStore = require('./clan-store');
+const TesisStore = require('./tesis-store');
 const BotEngine = require('./bot-engine');
 const Season = require('./season');
 const FeedStore = require('./feed-store');
@@ -458,9 +459,10 @@ router.get('/badges', (req, res) => {
       let req = '';
       if (d.threshold != null) req = d.threshold + ' puana ulaş';
       else if (d.game) req = d.game + ' oyununu oyna';
+      else if (d.tesisPower) req = d.tesisPower + ' Tesis Gücüne ulaş';
       return { key: k, name: d.name, icon: d.icon, req };
     });
-    badges.push({ key: 'oyun_asci', name: 'Oyun Ası', icon: '⭐', req: '10 oyunun tamamını oyna' });
+    badges.push({ key: 'oyun_asci', name: 'Oyun Ası', icon: '⭐', req: 'Tüm oyunları oyna' });
     res.set('Cache-Control', 'no-store');
     res.json({ badges });
   } catch (err) {
@@ -472,6 +474,54 @@ router.get('/badges', (req, res) => {
 router.get('/ping', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ ok: true, t: Date.now() });
+});
+
+// ---- TESİS (Sarı Durak futbol uyarlaması — idle kulüp tesisi) ----
+function r1(x) { return Math.round(x * 10) / 10; }
+
+router.get('/tesis', (req, res) => {
+  try {
+    const username = String(req.query.username || '').trim();
+    if (!username) return res.status(400).json({ error: 'username gerekli' });
+    const st = TesisStore.getUser(username);
+    if (!st) return res.status(404).json({ error: 'Kullanıcı bulunamadı' });
+    const now = Date.now();
+    const offline = TesisStore.settle(st, now);
+    TesisStore.save();
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      state: TesisStore.getState(st, now),
+      candidates: st.candidates,
+      offline: offline.seconds >= 60 ? {
+        seconds: Math.round(offline.seconds),
+        gross: r1(offline.gross), salary: r1(offline.salary),
+        share: r1(offline.share), net: r1(offline.net)
+      } : null,
+      now: now
+    });
+  } catch (err) { handleError(res, err); }
+});
+
+router.post('/tesis', (req, res) => {
+  try {
+    const { username, action } = req.body || {};
+    const uname = String(username || '').trim();
+    if (!uname) return res.status(400).json({ error: 'username gerekli' });
+    if (!action) return res.status(400).json({ error: 'action gerekli' });
+    const out = TesisStore.act(uname, action, req.body || {});
+    if (out.error) return res.status(400).json({ error: out.error });
+    const st = TesisStore.getUser(uname);
+    const now = Date.now();
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      result: out.result,
+      state: TesisStore.getState(st, now),
+      candidates: st.candidates,
+      now: now
+    });
+  } catch (err) { handleError(res, err); }
 });
 
 // ---- Klanlar (Faz3) ----

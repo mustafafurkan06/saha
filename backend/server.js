@@ -27,6 +27,7 @@ const ChallengeStore = require('./challenge-store');
 const SeasonStore = require('./season-store');
 const FeedStore = require('./feed-store');
 const ClanStore = require('./clan-store');
+const TesisStore = require('./tesis-store');
 const BotEngine = require('./bot-engine');
 const SocialStore = require('./social-store');
 const Db = require('./db');
@@ -254,6 +255,7 @@ async function start() {
       SeasonStore.init(),
       FeedStore.init(),
       ClanStore.init(),
+      TesisStore.init(),
     ]);
     try { BotEngine.init(); console.log('[SAHA] Bot motoru baslatildi.'); } catch (e) { console.warn('[bot] init:', e.message); }
     setInterval(() => { try { BotEngine.tick(); } catch (e) {} }, 60000);

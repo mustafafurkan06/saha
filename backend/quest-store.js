@@ -66,7 +66,7 @@ function mulberry32(a) {
 const GAME_NAMES = {
   'golcu': 'Golcü', 'rota': 'Rota', 'kayip11': 'Kayıp11', 'izgara9': 'İzgara9',
   'anagram': 'Anagram', 'draft': 'Draft', 'ortak-futbolcu': 'Ortak Futbolcu',
-  'kariyer': 'Kariyer', 'piyasa': 'Piyasa', '38-0': '38-0'
+  'kariyer': 'Kariyer', 'piyasa': 'Piyasa', '38-0': '38-0', 'tesis': 'Tesis'
 };
 
 const POOL = [
@@ -124,7 +124,7 @@ const POOL = [
   }
 ];
 // Oyun başına3'lük görevler (havuzu genişletir → tekrarsızlık)
-['golcu', 'kayip11', 'izgara9', 'anagram', 'draft', 'ortak-futbolcu', 'kariyer', 'piyasa'].forEach((g) => {
+['golcu', 'kayip11', 'izgara9', 'anagram', 'draft', 'ortak-futbolcu', 'kariyer', 'piyasa', 'tesis'].forEach((g) => {
   POOL.push({
     id: 'play_' + g, title: (GAME_NAMES[g] || g) + ' oyununu 3 kez oyna', xp: 45, target: 3,
     match: (ev) => (ev.type === 'score' && ev.game === g ? 1 : 0)
