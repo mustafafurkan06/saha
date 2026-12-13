@@ -475,6 +475,30 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
 .q-xptext{ font-size:12px; color:#8fa39a; white-space:nowrap; }
 </style>
 
+<div id="onboardCard" style="display:none; background:linear-gradient(120deg, rgba(63,163,77,.10), rgba(15,38,56,.85)); border:1px solid rgba(63,163,77,.4); border-radius:14px; padding:18px 20px; margin-bottom:6px;">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+    <div style="font-family:'Oswald',sans-serif; font-size:15px; letter-spacing:.06em; text-transform:uppercase; color:var(--pitch);">İlk Maça Hazır Mısın?</div>
+    <button id="obClose" style="font-family:'JetBrains Mono',monospace; font-size:10px; background:none; border:1px solid var(--line); color:var(--grey); border-radius:12px; padding:4px 12px; cursor:pointer;">Kapat</button>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+    <div style="background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:12px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--amber); letter-spacing:.14em; margin-bottom:6px;">ADIM 1</div>
+      <div style="font-size:12.5px; line-height:1.55; color:#d5dbe0;"><b style="color:var(--chalk);">Günlük görevleri</b> çöz — her gün yenilenir, XP ve seri bonusu verir.</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:12px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--amber); letter-spacing:.14em; margin-bottom:6px;">ADIM 2</div>
+      <div style="font-size:12.5px; line-height:1.55; color:#d5dbe0;"><b style="color:var(--chalk);">Oyunları oyna</b> — puan kazan, sıralamaya gir,19+ rozet topla.</div>
+    </div>
+    <div style="background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:12px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--amber); letter-spacing:.14em; margin-bottom:6px;">ADIM 3</div>
+      <div style="font-size:12.5px; line-height:1.55; color:#d5dbe0;"><b style="color:var(--chalk);">Tesis'i kur</b> — oyuncu kirala, antrenman yap, sen yokken kasana para gelsin.</div>
+    </div>
+  </div>
+  <div style="margin-top:12px; display:flex; gap:10px;">
+    <a href="tesis.html" style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; padding:10px 20px; border-radius:8px; text-decoration:none;">TESİS'E BAŞLA</a>
+    <button id="obStart" style="font-family:'JetBrains Mono',monospace; font-size:12px; background:none; border:1px solid var(--line); color:var(--chalk); padding:10px 20px; border-radius:8px; cursor:pointer;">Oyunlara Göz At</button>
+  </div>
+</div>
 <div class="game-grid" id="gameGrid">
   <a class="game-card" style="grid-column: 1 / -1; border-color: var(--amber);" href="38-0.html">
     <div class="card-icon" style="background: linear-gradient(160deg, var(--amber), #c4922b);">38</div>
@@ -591,6 +615,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
     <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
     <a href="kadro.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">Kadro</a>
+    <a href="kvkk.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">KVKK</a>
   </div>
 <div class="footer-copy">
     <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span>
@@ -678,6 +703,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     gameGrid.classList.add('show');
     document.getElementById('themeWidget').style.display = 'block';
     document.getElementById('questsWidget').style.display = 'block';
+    try { if (!localStorage.getItem('saha_onboard_v1')) document.getElementById('onboardCard').style.display = 'block'; } catch (e) {}
     document.getElementById('socialPanels').style.display = 'flex';
     document.getElementById('invitePanel').style.display = 'block';
     document.getElementById('teamPanel').style.display = 'block';
@@ -943,6 +969,16 @@ logoutBtn.addEventListener('click', () => {
   SAHA.applyTheme();
   showUserDashboard();
   loadSiteConfig();
+  (function () {
+    function obDismiss() {
+      var c = document.getElementById('onboardCard');
+      if (c) c.style.display = 'none';
+      try { localStorage.setItem('saha_onboard_v1', '1'); } catch (e) {}
+    }
+    var obC = document.getElementById('obClose'), obS = document.getElementById('obStart');
+    if (obC) obC.onclick = obDismiss;
+    if (obS) obS.onclick = obDismiss;
+  })();
 </script>
 <script>
 if ('serviceWorker' in navigator) {

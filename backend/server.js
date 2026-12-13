@@ -210,8 +210,12 @@ app.use(express.static(ROOT_DIR, {
 // ---- Basit sağlık kontrolü ----
 app.get('/healthz', (req, res) => res.json({ status: 'ok', uptime: process.uptime() }));
 
-// ---- 404 ----
+// ---- 404 (tarayıcı isteklerine özel sayfa, API'lere JSON) ----
 app.use((req, res) => {
+  const accept = String(req.headers.accept || '');
+  if (req.method === 'GET' && accept.includes('text/html')) {
+    return res.status(404).sendFile(path.join(ROOT_DIR, '404.html'));
+  }
   res.status(404).json({ error: 'Bulunamadı' });
 });
 

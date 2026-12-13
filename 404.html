@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Saha Bulunamadı — SAHA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=15">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:'Inter',sans-serif; background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  .box{ text-align:center; max-width:460px; width:100%; }
+  .code{ font-family:'Oswald',sans-serif; font-size:120px; font-weight:900; line-height:1; background:linear-gradient(160deg, var(--amber), #c4922b); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:0 0 60px rgba(244,185,66,.25); }
+  .title{ font-family:'Oswald',sans-serif; font-size:22px; letter-spacing:.06em; margin:14px 0 8px; text-transform:uppercase; }
+  .desc{ color:var(--grey); font-size:14px; line-height:1.7; margin-bottom:26px; }
+  .desc b{ color:var(--chalk); }
+  .actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .btn{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; letter-spacing:.05em; padding:13px 24px; border-radius:8px; text-decoration:none; transition:all .15s; display:inline-block; }
+  .btn-primary{ background:linear-gradient(160deg,var(--pitch),var(--pitch-dim)); color:#08160b; }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 6px 16px rgba(63,163,77,.3); }
+  .btn-ghost{ background:transparent; border:1px solid var(--line); color:var(--chalk); }
+  .btn-ghost:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .mini{ margin-top:30px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--grey); letter-spacing:.1em; }
+  .mini a{ color:var(--grey); text-decoration:none; }
+  .mini a:hover{ color:var(--pitch); }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="code">404</div>
+  <div class="title">Burada Top Oynamıyor</div>
+  <div class="desc">Aradığın sayfa taşınmış, silinmiş veya hiç var olmamış olabilir.<br><b>Maça dönmek</b> için ana sayfaya geç ya da doğrudan bir oyun seç.</div>
+  <div class="actions">
+    <a class="btn btn-primary" href="index.html">ANA SAYFA</a>
+    <a class="btn btn-ghost" href="liderlik.html">LİDERLİK</a>
+    <a class="btn btn-ghost" href="tesis.html">TESİS</a>
+  </div>
+  <div class="mini"><a href="hakkinda.html">Hakkında</a> · <a href="iletisim.html">İletişim</a> · <a href="kvkk.html">KVKK</a></div>
+</div>
+<script src="js/saha-core.js?v=15"></script>
+<script>try { SAHA.applyTheme(); } catch (e) {}</script>
+</body>
+</html>
