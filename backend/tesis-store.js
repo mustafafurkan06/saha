@@ -1,12 +1,22 @@
 // ============================================================
-// tesis-store.js — "TESİS" kulüp tesisi idle-tycoon (Sarı Durak futbol uyarlaması).
+// tesis-store.js — "TESİS" kulüp tesisi idle-tycoon (Sarı Durak modeli).
 //
-// Sarı Durak'tan futbola çevrilen çekirdek döngü:
+// Çekirdek döngü (Sarı Durak'tan futbola uyarlanan):
 //   - İş arayanlardan oyuncu kirala (maaşlı / yüzdelik / kiracı sözleşme)
 //   - Antrenman başlat (para → skill + form)
 //   - Tesis bölümlerini geliştir (saha / salon / kamp)
-//   - Sen yokken de gelir birikir (çevrimdışı; kamp seviyesi süreyi belirler)
-//   - Topla → kasaya geçir; finans özeti tutulur.
+//   - Sen yokken de gelir birikir (çevrimdışı; kamp süreyi belirler)
+//   - Topla → kasaya geçir
+//
+// PROFESYONEL KATMAN (Sarı Durak derinliği):
+//   - Haftalık MAÇ GÜNÜ: rakip lig, taktik, bilet fiyatı (talep esnekliği),
+//     dakika dakika simülasyon + anlatım olayları, golcü/istatistik
+//   - Lig tablosu (sen +9 bot, diğer maçlar da simüle edilir)
+//   - Sezon (9 hafta): prim, yükselmek/düşmek, yeni rakip güçleri
+//   - Oyuncu modeli: yaş, yorgunluk, moral, sakatlık (dinlenme → iyileşme)
+//   - Sponsorluk teklifleri (güçlü kulübe daha iyi marka geliri)
+//   - Altyapı (kamp ≥3): periyodik genç yetenek, indirimli bonservis
+//   - Finans DEFTERİ: son hareketler + sponsor geliri maç primiyle ödenir
 // TÜM para/durum sunucudadır; istemci yalnızca gösterim yapar.
 // ============================================================
 
@@ -38,6 +48,48 @@ const FEE_K = 10;                // bonservis = skill * 10
 const LEVEL_STEP = 600;          // her 600 yatırımda +1 tesis seviyesi
 const SKILL_MAX = 95;
 
+// ---------- maç / lig sabitleri ----------
+const MATCH_CD_MS = 45000;       // maçlar arası bekleme (idle ritmi)
+const SEASON_WEEKS = 9;          //10 takım → tek devre = 9 maç
+const MIN_PLAYERS = 4;           // maç için minimum kadro
+const FATIGUE_PLAY = 14;         // maç başına yorgunluk
+const FATIGUE_RECOVER_H = 6;     // saatte yorgunluk düşüşü
+const INJURY_BASE_MS = 150000;   // sakatlık: ~2.5-8 dk (idle hızı)
+const MORALE_WIN = 8, MORALE_LOSS = -7, MORALE_DRAW = 1;
+const SEATS_BASE = 3000, SEATS_SAHA = 3000; // stadyum = 3000 + saha*3000
+const TIER_NAMES = ['Bölgesel Amatör', '3. Lig', '2. Lig', '1. Lig', 'Süper Lig'];
+const TIER_DEMAND = [220, 400, 700, 1100, 1700]; // temel taraftar talebi (maç aktif geliri)
+const TIER_PRIZE = [2500, 4500, 8000, 14000, 24000]; // şampiyon primi
+const RIVAL_BASE = [420, 680, 1000, 1450, 2100];      // tier başına bot gücü
+const RIVAL_GROWTH_WK = 0.015;   // haftalık bot güç artışı
+const PROMOTION_SPOT = 3;        // ilk3 yükseltir, son3 düşürür
+const YOUTH_MIN_KAMP = 3;        // altyapı için gerekli kamp seviyesi
+const YOUTH_MS = 2 * 3600 * 1000 - 0; // temel:2 saat (kamp kısaltır)
+
+const TACTICS = {
+  hucum: { label: 'Hücum', atk: 1.18, def: 0.90, desc: 'Gol kovalar, boşluk verir' },
+  dengeli: { label: 'Dengeli', atk: 1.0, def: 1.0, desc: 'Dengeli oyun planı' },
+  defans: { label: 'Defans', atk: 0.88, def: 1.15, desc: 'Savunma prioritesi, kontratak' }
+};
+
+const RIVAL_NAMES = [
+  'Anadolu FK', 'Yıldızspor', 'Kuzey İdmanyurdu', 'Demir Elspor', 'Vatan Gücü',
+  'Ege Gençlerbirliği', 'Bozkırspor', 'Karadeniz FK', 'Doğu Gücü', 'Akdeniz SK',
+  'Işıkspor', 'Orhangazi FK', 'Çelikspor', 'Deniz Feneri SK', 'Tayfa FK'
+];
+
+const SPONSOR_BRANDS = [
+  'Yıldız Enerji', 'Marmara Tekstil', 'Boğaziçi Telekom', 'Anadolu Sigorta',
+  'Kuzey Gıda', 'Ege Yapı', 'Demir Lojistik', 'Atlas Spor Giyim',
+  'Pratik Market', 'Güneş Bankası', 'Trakya Makine', 'Ufuk Havayolları'
+];
+
+const CONTRACTS = {
+  maas: { label: 'Maaşlı', desc: 'Sabit saatlik maaş, gelirin tamamı tesisin' },
+  yuzde: { label: 'Yüzdelik', desc: 'Maaş yok, gelirin %35\'i oyuncuya' },
+  kiraci: { label: 'Kiracı', desc: 'Düşük maaş + gelirin %15\'i oyuncuya' }
+};
+
 // ---------- yardımcılar ----------
 function hashStr(s) {
   let h = 1779033703 ^ s.length;
@@ -52,6 +104,7 @@ function mulberry32(a) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
 
 const FIRST = ['Emre', 'Kerem', 'Arda', 'Berk', 'Can', 'Deniz', 'Efe', 'Furkan', 'Görkem', 'Hakan', 'Kaan', 'Levent', 'Mert', 'Murat', 'Oğuz', 'Ozan', 'Serkan', 'Tolga', 'Umut', 'Volkan', 'Yusuf', 'Zeki', 'Barış', 'Cem', 'Doruk', 'Eren', 'Fatih', 'Güneş', 'İsmail', 'Onur'];
 const LAST = ['Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Yıldız', 'Aydın', 'Öztürk', 'Arslan', 'Doğan', 'Kılıç', 'Aslan', 'Çetin', 'Kara', 'Koç', 'Kurt', 'Özdemir', 'Polat', 'Sönmez', 'Ateş', 'Bulut', 'Erdem', 'Tekin', 'Uçar'];
@@ -61,11 +114,6 @@ const POS = [
   { k: 'OS', n: 'Orta Saha' },
   { k: 'FV', n: 'Forvet' }
 ];
-const CONTRACTS = {
-  maas: { label: 'Maaşlı', desc: 'Sabit saatlik maaş, gelirin tamamı tesisin' },
-  yuzde: { label: 'Yüzdelik', desc: 'Maaş yok, gelirin %35\'i oyuncuya' },
-  kiraci: { label: 'Kiracı', desc: 'Düşük maaş + gelirin %15\'i oyuncuya' }
-};
 
 // ---------- store iskeleti ----------
 function ensureLoaded() {
@@ -90,14 +138,46 @@ function getUser(username) {
       created: Date.now()
     };
     genCandidates(st.users[k], k);
+    migrate(st.users[k]);
     Persist.save(KEY, FILENAME, cache);
+  } else {
+    migrate(st.users[k]);
   }
   return st.users[k];
+}
+
+// ---------- göç (eski kayıtları yeni alanlarla tamamla) ----------
+function migrate(st) {
+  if (!st.sections) st.sections = { saha: 1, salon: 1, kamp: 1 };
+  if (!Array.isArray(st.players)) st.players = [];
+  if (!Array.isArray(st.candidates)) st.candidates = [];
+  if (!st.ledger) st.ledger = [];
+  if (!st.stats) st.stats = { matches: 0, wins: 0, draws: 0, losses: 0, gf: 0, ga: 0, seasons: 0, best: 0, prizes: 0 };
+  if (!st.academy) st.academy = { lastYouth: Date.now() };
+  if (!st.sponsor) st.sponsor = { active: null, offer: null, offerAt: 0 };
+  if (!st.season) st.season = null;          // ilk erişimde kurulur
+  if (st.tactic == null) st.tactic = 'dengeli';
+  if (st.ticketPrice == null) st.ticketPrice = 15;
+  if (st.matchReadyAt == null) st.matchReadyAt = 0;
+  if (st.streak == null) st.streak = 0;
+  if (st.bestStreak == null) st.bestStreak = 0;
+  if (st.seasonNo == null) st.seasonNo = 1;
+  if (st.tier == null) st.tier = 0;
+  // oyuncu alanları
+  const rng = mulberry32(hashStr('mig-' + st.created));
+  st.players.forEach((p) => {
+    if (p.age == null) p.age = 18 + Math.floor(rng() * 13);        // 18-30
+    if (p.fatigue == null) p.fatigue = 0;
+    if (p.morale == null) p.morale = 70;
+    if (p.injuryUntil == null) p.injuryUntil = 0;
+    if (p.youth == null) p.youth = false;
+  });
 }
 
 // ---------- türetilmiş değerler ----------
 function offlineCapSec(st) { return Math.min(12, 3 + st.sections.kamp) * 3600; }
 function capacity(st) { return CAP_BASE + Math.floor(st.sections.kamp / 2); }
+function seats(st) { return SEATS_BASE + st.sections.saha * SEATS_SAHA; }
 function secCost(section, lvl) {
   const base = { saha: 350, salon: 300, kamp: 450 }[section];
   return Math.round(base * Math.pow(1.7, lvl - 1));
@@ -128,14 +208,29 @@ function shareWeight(st) {
   }, 0) / tot;
 }
 
-// ---------- aradaki süreyi işle: pending'e yaz, formu boz, lastTick ötele ----------
+// ---------- finans defteri ----------
+function ledger(st, kind, amount, note) {
+  st.ledger.unshift({ t: Date.now(), kind: kind, amount: Math.round(amount), note: note || '' });
+  if (st.ledger.length > 30) st.ledger.length = 30;
+}
+
+// ---------- aradaki süreyi işle ----------
 function settle(st, now) {
   const elapsed = Math.max(0, (now - (st.lastTick || now)) / 1000);
   if (elapsed < 1) return { seconds: 0, gross: 0, salary: 0, share: 0, net: 0 };
   const T = Math.min(elapsed, offlineCapSec(st));
   // form bozulması (aradan geçen tam süre kadar)
   const decay = FORM_DECAY_H * (1 - SALON_FORM_PERC * (st.sections.salon - 1)) * (elapsed / 3600);
-  st.players.forEach((p) => { p.form = Math.max(0, Math.round((p.form - decay) * 10) / 10); });
+  // yorgunluk dinlenmesi + sakatlık iyileşmesi + moral dengeleme
+  const rec = FATIGUE_RECOVER_H * (elapsed / 3600);
+  st.players.forEach((p) => {
+    p.form = Math.max(0, Math.round((p.form - decay) * 10) / 10);
+    p.fatigue = Math.max(0, Math.round((p.fatigue - rec) * 10) / 10);
+    if (p.injuryUntil && now >= p.injuryUntil) p.injuryUntil = 0;
+    // moral yavaşça 70'e yaklaşır
+    const drift = 1.2 * (elapsed / 3600);
+    p.morale = clamp(p.morale + (p.morale < 70 ? drift : -drift), 30, 100);
+  });
   const ipm = incomePerMin(st);
   const gross = ipm * (T / 60);
   const salary = fixedSalPerH(st) * (T / 3600);
@@ -143,15 +238,273 @@ function settle(st, now) {
   const net = Math.max(0, gross - salary - share);
   st.pending += net;
   st.lastTick = now;
+  // altyapı: kamp yeterliyse genç yetenek yetişir
+  youthCheck(st, now);
+  // sponsor teklif tazeleme
+  sponsorCheck(st, now);
   return { seconds: T, gross, salary, share, net };
 }
 
-// ---------- adaylar (iş arayanlar) ----------
+// ---------- altyapı (altyapıdan yetişen genç) ----------
+function youthIntervalMs(st) {
+  // kamp seviyesi arttıkça daha sık:2 sa → kamp10'da ~50 dk
+  return Math.max(0.8 * 3600 * 1000, YOUTH_MS - st.sections.kamp * 4.8 * 60 * 1000);
+}
+function youthCheck(st, now) {
+  if (st.sections.kamp < YOUTH_MIN_KAMP) return;
+  if (now - (st.academy.lastYouth || 0) < youthIntervalMs(st)) return;
+  st.academy.lastYouth = now;
+  // genç yetenek: düşük bonservis, yaş17-19, potansiyelli
+  const rng = mulberry32(hashStr('youth-' + st.created + '-' + Math.floor(now / 60000)));
+  const pos = POS[Math.floor(rng() * POS.length)];
+  const name = FIRST[Math.floor(rng() * FIRST.length)] + ' ' + LAST[Math.floor(rng() * LAST.length)];
+  const skill = Math.round(38 + levelOf(st) * 1.2 + st.tier * 3 + rng() * 14);
+  const youth = {
+    id: 'y' + now.toString(36),
+    name: name, pos: pos.k, posName: pos.n,
+    skill: clamp(skill, 30, 62),
+    fee: Math.round(skill * FEE_K * 0.45), // %55 indirim
+    youth: true, age: 17 + Math.floor(rng() * 3),
+    note: 'Altyapıdan yetişti'
+  };
+  st.candidates.push(youth);
+  if (st.candidates.length > 4) st.candidates.splice(3, 1); // en fazla1 altyapı slotu
+  ledger(st, 'youth', 0, name + ' altyapıdan yetişti');
+}
+
+// ---------- sponsor ----------
+function sponsorCheck(st, now) {
+  if (st.sponsor.active && st.sponsor.active.endsAt && now >= st.sponsor.active.endsAt) {
+    st.sponsor.active = null;
+  }
+  if (!st.sponsor.active && !st.sponsor.offer && now - (st.sponsor.offerAt || 0) > 60000) {
+    const rng = mulberry32(hashStr('sp-' + st.created + '-' + Math.floor(now / 300000)));
+    const power = powerOf(st);
+    const weekly = Math.round((140 + power * 0.30) * (1 + st.tier * 0.45) * (0.85 + rng() * 0.5) / 10) * 10;
+    st.sponsor.offer = {
+      id: 'sp' + Math.floor(rng() * 1e9).toString(36),
+      brand: SPONSOR_BRANDS[Math.floor(rng() * SPONSOR_BRANDS.length)],
+      weekly: weekly,
+      weeks: 4,
+      req: st.tier >= 3 ? 'Süper Lig kulübüne özel teklif' : 'Güç ' + Math.round(power) + ' ve üzeri kulüpler için'
+    };
+    st.sponsor.offerAt = now;
+  }
+}
+
+// ---------- sezon / lig ----------
+function ensureSeason(st, now) {
+  if (st.season && st.season.week < SEASON_WEEKS) return st.season;
+  if (st.season && st.season.week >= SEASON_WEEKS && !st.season.finished) {
+    finishSeason(st, now); // normalde playMatch kapatır; güvenlik
+    return st.season;
+  }
+  // yeni sezon kur
+  const rng = mulberry32(hashStr('season-' + st.created + '-' + st.seasonNo));
+  const myPower = powerOf(st);
+  const base = RIVAL_BASE[st.tier];
+  const used = {};
+  const rivals = [];
+  const pool = RIVAL_NAMES.slice();
+  for (let i = 0; i < SEASON_WEEKS; i++) {
+    let idx = Math.floor(rng() * pool.length);
+    let name = pool.splice(idx, 1)[0];
+    used[name] = 1;
+    rivals.push({
+      id: 'r' + i,
+      name: name,
+      power: Math.round(base * (0.82 + rng() * 0.40) * (1 + 0.06 * (st.seasonNo - 1)))
+    });
+  }
+  const table = {};
+  table.me = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+  rivals.forEach((r) => { table[r.id] = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
+  st.season = {
+    no: st.seasonNo, tier: st.tier, week: 0,
+    rivals: rivals, table: table, results: [],
+    finished: false, powerAtStart: myPower
+  };
+  return st.season;
+}
+
+function sortTable(season) {
+  const rows = [];
+  rows.push({ id: 'me', name: 'SENİN TESİS', t: season.table.me });
+  season.rivals.forEach((r) => rows.push({ id: r.id, name: r.name, t: season.table[r.id] }));
+  rows.sort((a, b) => (b.t.pts - a.t.pts) || ((b.t.gf - b.t.ga) - (a.t.gf - a.t.ga)) || (b.t.gf - a.t.gf));
+  return rows;
+}
+
+function applyResult(table, hg, ag) {
+  table.p += 1; table.gf += hg; table.ga += ag;
+  if (hg > ag) { table.w += 1; table.pts += 3; }
+  else if (hg === ag) { table.d += 1; table.pts += 1; }
+  else { table.l += 1; }
+}
+
+// diğer4 maç (botlar arası) — tabloyu gerçekçi tutar
+function simBotWeek(season, weekNo, rng) {
+  const ids = season.rivals.map((r) => r.id);
+  // basit fikstür: hafta i için çiftleştirme (round-robin)
+  const pairs = roundRobinPairs(ids, weekNo);
+  const out = [];
+  pairs.forEach(([a, b]) => {
+    const pa = season.rivals.find((r) => r.id === a).power * (1 + RIVAL_GROWTH_WK * weekNo);
+    const pb = season.rivals.find((r) => r.id === b).power * (1 + RIVAL_GROWTH_WK * weekNo);
+    const share = pa / (pa + pb);
+    const ga = poisson(1.35 * share * 2 * 0.75, rng);
+    const gb = poisson(1.35 * (1 - share) * 2 * 0.75, rng);
+    applyResult(season.table[a], ga, gb);
+    applyResult(season.table[b], gb, ga);
+    out.push({ home: a, away: b, hg: ga, ag: gb });
+  });
+  return out;
+}
+
+function roundRobinPairs(ids, weekNo) {
+  //9 bot: çember (circle) yöntemi — her hafta farklı eşleşme, herkes bir kez karşılaşır
+  const n = ids.length;
+  const rot = ((weekNo % (n - 1)) + (n - 1)) % (n - 1);
+  const rotated = [ids[0], ...ids.slice(1 + rot), ...ids.slice(1, 1 + rot)];
+  const pairs = [];
+  for (let i = 0; i < Math.floor(n / 2); i++) pairs.push([rotated[i], rotated[n - 1 - i]]);
+  return pairs;
+}
+
+function poisson(lambda, rng) {
+  const L = Math.exp(-lambda);
+  let k = 0, p = 1;
+  do { k++; p *= rng(); } while (p > L && k < 8);
+  return k - 1;
+}
+
+function finishSeason(st, now) {
+  const season = st.season;
+  season.finished = true;
+  const rows = sortTable(season);
+  const myIdx = rows.findIndex((r) => r.id === 'me');
+  const pos = myIdx + 1;
+  const tierIdx = season.tier;
+  // prim: şampiyon TIER_PRIZE, diğerleri kademeli
+  let prize = Math.round(TIER_PRIZE[tierIdx] * [1, 0.55, 0.35, 0.2, 0.14, 0.1, 0.07, 0.05, 0.03, 0.02][pos - 1]);
+  st.money += prize;
+  st.totalEarned += prize;
+  st.stats.prizes += prize;
+  st.stats.seasons += 1;
+  st.stats.best = Math.min(st.stats.best || 99, pos);
+  ledger(st, 'prize', prize, 'Sezon ' + pos + '. sıra primi');
+  // yükselme / düşme
+  let tierChange = 0;
+  if (pos <= PROMOTION_SPOT && st.tier < TIER_NAMES.length - 1) { st.tier += 1; tierChange = 1; }
+  else if (pos > SEASON_WEEKS - PROMOTION_SPOT && st.tier > 0) { st.tier -= 1; tierChange = -1; }
+  st.seasonNo += 1;
+  st.season.finalPos = pos;
+  st.season.prize = prize;
+  st.season.tierChange = tierChange;
+  return { pos, prize, tierChange };
+}
+
+// ---------- maç simülasyonu ----------
+function squadPower(st, tactic, opts) {
+  const tac = TACTICS[tactic] || TACTICS.dengeli;
+  const fit = st.players.filter((p) => !(p.injuryUntil > (opts && opts.now)));
+  let atk = 0, def = 0, hasGK = false;
+  fit.forEach((p) => {
+    const eff = p.skill * (0.55 + 0.45 * p.form / 100)
+      * (1 - clamp(p.fatigue, 0, 90) / 250)
+      * (0.90 + 0.10 * clamp(p.morale, 30, 100) / 100);
+    if (p.pos === 'KL') { hasGK = true; def += eff * 1.5; }
+    else if (p.pos === 'DF') def += eff * 1.2;
+    else if (p.pos === 'OS') { atk += eff * 0.9; def += eff * 0.5; }
+    else { atk += eff * 1.3; def += eff * 0.25; }
+  });
+  if (!hasGK && fit.length) def *= 0.82; // kalecisiz oyun cezası
+  const secBonus = 1 + (st.sections.saha - 1) * 0.02 + (st.sections.salon - 1) * 0.01;
+  return { atk: atk * tac.atk * secBonus, def: def * tac.def * secBonus, hasGK: hasGK, fitCount: fit.length, tac: tac };
+}
+
+function demandAt(st, price) {
+  const season = st.season;
+  const tier = season ? season.tier : st.tier;
+  const pts = season ? season.table.me.pts : 0;
+  const base = TIER_DEMAND[tier];
+  const powerF = 1 + powerOf(st) / 4000;
+  const formF = 1 + pts / 180;
+  const elasticity = clamp(1 - (price - 10) / 80, 0.25, 1.15); //10₺ tam talep, artan fiyat düşürür
+  return Math.round(base * powerF * formF * elasticity);
+}
+
+function ticketIncome(st, price) {
+  const cap = seats(st);
+  const dem = demandAt(st, price);
+  const fans = Math.min(cap, dem);
+  return { fans: fans, gross: fans * price, cap: cap, demand: dem };
+}
+
+// dakika bazlı olay üretimi (sunucu anlatımı)
+function simMatch(st, season, rival, rng, now) {
+  const my = squadPower(st, st.tactic, { now: now });
+  const oppBase = rival.power * (1 + RIVAL_GROWTH_WK * season.week) * (0.92 + rng() * 0.16);
+  const myScore = my.atk + my.def;
+  const oppScore = oppBase * 1.9;
+  const myShare = myScore / (myScore + oppScore);
+  const xgMe = clamp(1.55 * myShare * (my.atk / Math.max(1, my.atk + my.def) * 1.6 + 0.55), 0.25, 3.6);
+  const xgOpp = clamp(1.55 * (1 - myShare) * 1.1, 0.15, 3.2);
+
+  const events = [];
+  let hg = 0, ag = 0;
+  const fit = st.players.filter((p) => !(p.injuryUntil > now));
+  const scorerPool = fit.filter((p) => p.pos !== 'KL');
+  const goalMinutes = [];
+  for (let m = 1; m <= 90; m++) {
+    if (rng() < xgMe / 90) goalMinutes.push({ min: m, side: 'me' });
+    if (rng() < xgOpp / 90) goalMinutes.push({ min: m, side: 'opp' });
+  }
+  goalMinutes.sort((a, b) => a.min - b.min);
+  goalMinutes.forEach((g) => {
+    if (g.side === 'me') hg++; else ag++;
+    let scorer = 'Takım';
+    if (g.side === 'me' && scorerPool.length) {
+      const w = scorerPool.map((p) => (p.pos === 'FV' ? 4 : p.pos === 'OS' ? 2.2 : p.pos === 'DF' ? 1 : 0.2) * (0.5 + p.skill / 100));
+      const tot = w.reduce((s, x) => s + x, 0);
+      let r = rng() * tot;
+      for (let i = 0; i < scorerPool.length; i++) { r -= w[i]; if (r <= 0) { scorer = scorerPool[i].name; break; } }
+    }
+    events.push({
+      min: g.min, type: 'goal', side: g.side,
+      text: (g.side === 'me'
+        ? hg + '-' + ag + ' — GOL! ' + scorer + ' ağları havalandırdı!'
+        : hg + '-' + ag + ' — ' + rival.name + ' golü buldu.')
+    });
+  });
+  // tatlı olaylar (kaçırılan fırsatlar, kurtarışlar)
+  const flavor = [
+    { type: 'chance', text: 'fırsatı değerlendiremedi' },
+    { type: 'save', text: 'kaleci gole izin vermedi' },
+    { type: 'corner', text: 'korner kazandı' },
+    { type: 'foul', text: 'sert müdahale, faul' }
+  ];
+  const nFlavor = 6 + Math.floor(rng() * 4);
+  for (let i = 0; i < nFlavor; i++) {
+    const f = flavor[Math.floor(rng() * flavor.length)];
+    const mine = rng() < 0.5;
+    const who = mine && scorerPool.length ? scorerPool[Math.floor(rng() * scorerPool.length)].name : (mine ? 'Takım' : rival.name);
+    events.push({
+      min: 1 + Math.floor(rng() * 90), type: f.type, side: mine ? 'me' : 'opp',
+      text: who + ' ' + f.text
+    });
+  }
+  events.sort((a, b) => a.min - b.min);
+  return { hg, ag, events, my, oppPower: Math.round(oppBase) };
+}
+
+// ---------- adaylar ----------
 function genCandidates(st, seedKey) {
   const rng = mulberry32(hashStr('tesis-' + seedKey + '-' + Math.floor(Date.now() / 60000)));
   const used = {};
   st.candidates = [];
-  for (let i = 0; i < 3; i++) {
+  const count = 3;
+  for (let i = 0; i < count; i++) {
     let name = '';
     for (let a = 0; a < 12; a++) {
       name = FIRST[Math.floor(rng() * FIRST.length)] + ' ' + LAST[Math.floor(rng() * LAST.length)];
@@ -172,17 +525,29 @@ function genCandidates(st, seedKey) {
 // ---------- public: durum ----------
 function getState(st, now) {
   const lvl = levelOf(st);
+  const season = ensureSeason(st, now);
+  const rows = sortTable(season);
+  const myIdx = rows.findIndex((r) => r.id === 'me');
+  const nextRival = season.week < SEASON_WEEKS
+    ? season.rivals[season.week % season.rivals.length] : null;
+  const tt = ticketIncome(st, st.ticketPrice);
+  const injuryCount = st.players.filter((p) => p.injuryUntil > now).length;
+
   return {
     money: Math.round(st.money),
     pending: Math.round(st.pending),
     sections: { saha: st.sections.saha, salon: st.sections.salon, kamp: st.sections.kamp },
     players: st.players.map((p) => ({
       id: p.id, name: p.name, pos: p.pos, posName: p.posName,
-      skill: p.skill, form: Math.round(p.form), contract: p.contract
+      skill: p.skill, form: Math.round(p.form), contract: p.contract,
+      age: p.age, fatigue: Math.round(p.fatigue), morale: Math.round(p.morale),
+      injurySec: p.injuryUntil > now ? Math.ceil((p.injuryUntil - now) / 1000) : 0,
+      youth: !!p.youth
     })),
     level: lvl,
     power: powerOf(st),
     capacity: capacity(st),
+    seats: seats(st),
     incomePerMin: Math.round(incomePerMin(st) * 10) / 10,
     salaryPerHour: Math.round(fixedSalPerH(st) * 10) / 10,
     shareRate: Math.round(shareWeight(st) * 1000) / 1000,
@@ -195,11 +560,62 @@ function getState(st, now) {
     lastTrain: st.lastTrain || 0,
     lastRefresh: st.lastRefresh || 0,
     maxSec: MAX_SEC,
-    contracts: CONTRACTS
+    contracts: CONTRACTS,
+    // ---- maç / lig ----
+    tactic: st.tactic,
+    tactics: TACTICS,
+    ticket: {
+      price: st.ticketPrice,
+      fans: tt.fans, gross: tt.gross, cap: tt.cap, demand: tt.demand,
+      optimum: optimumPrice(st)
+    },
+    matchReadyAt: st.matchReadyAt || 0,
+    matchCdSec: Math.ceil(MATCH_CD_MS / 1000),
+    season: {
+      no: season.no, tier: season.tier, tierName: TIER_NAMES[season.tier],
+      week: season.week, weeks: SEASON_WEEKS,
+      finished: !!season.finished, finalPos: season.finalPos || null,
+      prize: season.prize || 0, tierChange: season.tierChange || 0,
+      rows: rows.map((r, i) => ({ pos: i + 1, id: r.id, name: r.name, me: r.id === 'me', t: r.t })),
+      myPos: myIdx + 1,
+      next: nextRival ? { id: nextRival.id, name: nextRival.name, power: nextRival.power } : null,
+      results: season.results.slice(-5)
+    },
+    streak: st.streak, bestStreak: st.bestStreak,
+    stats: st.stats,
+    sponsor: {
+      active: st.sponsor.active,
+      offer: st.sponsor.offer
+    },
+    academy: {
+      unlocked: st.sections.kamp >= YOUTH_MIN_KAMP,
+      intervalMin: Math.round(youthIntervalMs(st) / 60000),
+      progress: academyProgress(st, now)
+    },
+    ledger: st.ledger.slice(0, 12),
+    injuryCount: injuryCount,
+    now: now
   };
 }
 
-// ---------- aksiyonlar (hepsi önce settle eder) ----------
+function academyProgress(st, now) {
+  if (st.sections.kamp < YOUTH_MIN_KAMP) return 0;
+  const iv = youthIntervalMs(st);
+  const el = now - (st.academy.lastYouth || 0);
+  return Math.round(clamp(el / iv, 0, 1) * 100);
+}
+
+function optimumPrice(st) {
+  // basit tarama:5-60₺ arası gelir maksimumu
+  let best = 15, bestG = -1;
+  for (let p = 5; p <= 60; p += 5) {
+    const g = ticketIncome(st, p).gross;
+    if (g > bestG) { bestG = g; best = p; }
+  }
+  return best;
+}
+
+// ---------- aksiyonlar ----------
 function act(username, action, body) {
   const st = getUser(username);
   if (!st) return { error: 'Kullanıcı bulunamadı' };
@@ -213,20 +629,23 @@ function act(username, action, body) {
     if (!st.candidates[slot]) return { error: 'Bu aday artık listede yok' };
     if (st.players.length >= capacity(st)) return { error: 'Kadro dolu! Kamp bölümünü geliştir.' };
     const c = st.candidates[slot];
-    const fee = c.skill * FEE_K;
+    const fee = c.youth ? c.fee : c.skill * FEE_K;
     if (st.money < fee) return { error: 'Kasa yetersiz (bonservis: ' + fee + ' ₺)' };
     st.money -= fee;
     st.invested += fee;
     st.hired += 1;
+    ledger(st, 'hire', -fee, c.name + ' bonservisi');
     st.players.push({
       id: 'p' + now.toString(36) + Math.floor(Math.random() * 1e4).toString(36),
       name: c.name, pos: c.pos, posName: c.posName,
-      skill: c.skill, form: FORM_START, contract: contract, signedAt: now
+      skill: c.skill, form: FORM_START, contract: contract, signedAt: now,
+      age: c.age != null ? c.age : 18 + Math.floor(Math.random() * 13),
+      fatigue: 0, morale: 70, injuryUntil: 0, youth: !!c.youth
     });
     st.candidates.splice(slot, 1);
     if (st.candidates.length < 3) genCandidates(st, username + '-' + st.hired);
     save();
-    return { ok: true, result: { hired: c.name, fee: fee, contract: contract } };
+    return { ok: true, result: { hired: c.name, fee: fee, contract: contract, youth: !!c.youth } };
   }
 
   if (action === 'fire') {
@@ -235,6 +654,7 @@ function act(username, action, body) {
     if (i < 0) return { error: 'Oyuncu bulunamadı' };
     const p = st.players[i];
     st.players.splice(i, 1);
+    ledger(st, 'fire', 0, p.name + ' takımdan ayrıldı');
     save();
     return { ok: true, result: { released: p.name } };
   }
@@ -253,6 +673,9 @@ function act(username, action, body) {
     st.lastTrain = now;
     p.skill += 1;
     p.form = Math.min(100, Math.round((p.form + 12) * 10) / 10);
+    p.fatigue = Math.min(100, Math.round((p.fatigue + 5) * 10) / 10);
+    p.morale = clamp(p.morale + 3, 30, 100);
+    ledger(st, 'train', -cost, p.name + ' antrenmanı');
     save();
     return { ok: true, result: { trained: p.name, cost: cost, skill: p.skill } };
   }
@@ -267,6 +690,7 @@ function act(username, action, body) {
     st.money -= cost;
     st.invested += cost;
     st.sections[section] = lvl + 1;
+    ledger(st, 'upgrade', -cost, section.toUpperCase() + ' → seviye ' + (lvl + 1));
     save();
     return { ok: true, result: { section: section, level: lvl + 1, cost: cost } };
   }
@@ -278,6 +702,7 @@ function act(username, action, body) {
     st.totalEarned += collected;
     st.pending = 0;
     st.collects += 1;
+    ledger(st, 'collect', collected, 'Bekleyen gelir toplandı');
     save();
     return { ok: true, result: { collected: collected } };
   }
@@ -290,6 +715,155 @@ function act(username, action, body) {
     return { ok: true, result: { refreshed: true } };
   }
 
+  // ================= YENİ: maç / lig / sponsor =================
+
+  if (action === 'setTactic') {
+    const t = String(body.tactic || '');
+    if (!TACTICS[t]) return { error: 'Geçersiz taktik' };
+    st.tactic = t;
+    save();
+    return { ok: true, result: { tactic: t } };
+  }
+
+  if (action === 'setTicket') {
+    const p = clamp(Math.round(Number(body.price)), 5, 60);
+    if (!isFinite(p)) return { error: 'Geçersiz fiyat' };
+    st.ticketPrice = p;
+    save();
+    return { ok: true, result: { price: p, ...ticketIncome(st, p) } };
+  }
+
+  if (action === 'playMatch') {
+    const season = ensureSeason(st, now);
+    if (season.finished || season.week >= SEASON_WEEKS) {
+      // yeni sezon başlat
+      const fin = season.finished ? { pos: season.finalPos, prize: season.prize, tierChange: season.tierChange } : null;
+      st.season = null;
+      ensureSeason(st, now);
+      save();
+      return { ok: true, result: { newSeason: true, fin: fin }, state: getState(st, now) };
+    }
+    if (now < (st.matchReadyAt || 0)) {
+      return { error: 'Maç için daha ' + Math.ceil(((st.matchReadyAt - now) / 1000)) + ' saniye var' };
+    }
+    if (st.players.length < MIN_PLAYERS) return { error: 'Maç için en az ' + MIN_PLAYERS + ' oyuncu gerekli' };
+
+    const weekNo = season.week;
+    const rival = season.rivals[weekNo % season.rivals.length];
+    const rng = mulberry32(hashStr(username + '-m' + season.no + '-' + weekNo) ^ (now & 0xffff));
+    const sim = simMatch(st, season, rival, rng, now);
+
+    // tablo: benim maçım
+    applyResult(season.table.me, sim.hg, sim.ag);
+    // botların maçı
+    const botResults = simBotWeek(season, weekNo, rng);
+    season.week += 1;
+    season.results.push({
+      week: weekNo + 1, home: 'me', away: rival.id,
+      hg: sim.hg, ag: sim.ag, opp: rival.name,
+      events: sim.events
+    });
+
+    // oyuncu etkileri: oynayanlar (sakat olmayanlar) yorgunluk + moral
+    const fit = st.players.filter((p) => !(p.injuryUntil > now));
+    fit.forEach((p) => {
+      p.fatigue = Math.min(100, Math.round((p.fatigue + FATIGUE_PLAY + rng() * 8) * 10) / 10);
+      // sakatlık riski: yorgunluk yüksekse
+      if (p.fatigue > 75 && rng() < 0.14) {
+        p.injuryUntil = now + INJURY_BASE_MS + Math.floor(rng() * 5) * 60000;
+      }
+    });
+    const win = sim.hg > sim.ag, draw = sim.hg === sim.ag;
+    const dm = win ? MORALE_WIN : draw ? MORALE_DRAW : MORALE_LOSS;
+    st.players.forEach((p) => { p.morale = clamp(p.morale + dm, 30, 100); });
+    st.streak = win ? st.streak + 1 : 0;
+    st.bestStreak = Math.max(st.bestStreak, st.streak);
+
+    // gelir: bilet + sponsor
+    const ti = ticketIncome(st, st.ticketPrice);
+    let income = ti.gross;
+    let sponsorPay = 0;
+    if (st.sponsor.active) {
+      sponsorPay = st.sponsor.active.weekly;
+      income += sponsorPay;
+      st.sponsor.active.weeksLeft = (st.sponsor.active.weeksLeft || st.sponsor.active.weeks) - 1;
+      if (st.sponsor.active.weeksLeft <= 0) st.sponsor.active = null;
+    }
+    st.pending += income;
+    ledger(st, 'match', income, 'Maç günü: ' + ti.fans + ' taraftar × ' + st.ticketPrice + ' ₺'
+      + (sponsorPay ? ' + sponsor ' + sponsorPay : ''));
+
+    // istatistikler
+    st.stats.matches += 1;
+    if (win) st.stats.wins += 1; else if (draw) st.stats.draws += 1; else st.stats.losses += 1;
+    st.stats.gf += sim.hg; st.stats.ga += sim.ag;
+
+    // sezon sonu?
+    let seasonEnd = null;
+    if (season.week >= SEASON_WEEKS) {
+      seasonEnd = finishSeason(st, now);
+    }
+
+    st.matchReadyAt = now + MATCH_CD_MS;
+    save();
+
+    const rows = sortTable(season);
+    const myIdx = rows.findIndex((r) => r.id === 'me');
+    return {
+      ok: true,
+      result: {
+        match: {
+          week: weekNo + 1, opp: rival.name, oppPower: sim.oppPower,
+          hg: sim.hg, ag: sim.ag, win: win, draw: draw,
+          events: sim.events, tactic: st.tactic,
+          fans: ti.fans, ticketPrice: st.ticketPrice,
+          gate: ti.gross, sponsorPay: sponsorPay, income: income,
+          injuries: fit.filter((p) => p.injuryUntil > now).length
+        },
+        table: rows.map((r, i) => ({ pos: i + 1, name: r.name, me: r.id === 'me', t: r.t })),
+        myPos: myIdx + 1,
+        botResults: botResults,
+        seasonEnd: seasonEnd
+      },
+      state: getState(st, now)
+    };
+  }
+
+  if (action === 'sponsorAccept') {
+    if (!st.sponsor.offer) return { error: 'Bekleyen sponsor teklifi yok' };
+    st.sponsor.active = {
+      brand: st.sponsor.offer.brand,
+      weekly: st.sponsor.offer.weekly,
+      weeks: st.sponsor.offer.weeks,
+      weeksLeft: st.sponsor.offer.weeks,
+      endsAt: now + st.sponsor.offer.weeks * MATCH_CD_MS * 2
+    };
+    st.sponsor.offer = null;
+    ledger(st, 'sponsor', 0, st.sponsor.active.brand + ' sponsorluğu başladı (' + st.sponsor.active.weekly + ' ₺/hafta)');
+    save();
+    return { ok: true, result: { sponsor: st.sponsor.active } };
+  }
+
+  if (action === 'sponsorDecline') {
+    if (!st.sponsor.offer) return { error: 'Bekleyen sponsor teklifi yok' };
+    const b = st.sponsor.offer.brand;
+    st.sponsor.offer = null;
+    st.sponsor.offerAt = now;
+    save();
+    return { ok: true, result: { declined: b } };
+  }
+
+  if (action === 'rest') {
+    // tüm takımı dinlendir: yorgunluğu yarıya indir (küçük gelir kaybı yok, antrenman CD ile)
+    const tired = st.players.filter((p) => p.fatigue > 20);
+    if (!tired.length) return { error: 'Takım zaten dinç' };
+    if (now - (st.lastTrain || 0) < TRAIN_CD_MS) return { error: 'Dinlenme tesisleri meşgul, biraz bekle' };
+    st.lastTrain = now;
+    tired.forEach((p) => { p.fatigue = Math.max(0, Math.round(p.fatigue * 0.5)); });
+    save();
+    return { ok: true, result: { rested: tired.length } };
+  }
+
   return { error: 'Bilinmeyen işlem' };
 }
 
@@ -300,5 +874,9 @@ module.exports = {
   },
   getUser, getState, settle, act, save,
   genCandidates,
-  _helpers: { levelOf, powerOf, incomePerMin, capacity, secCost, trainCost, offlineCapSec, CONTRACTS }
+  _helpers: {
+    levelOf, powerOf, incomePerMin, capacity, secCost, trainCost, offlineCapSec,
+    CONTRACTS, TACTICS, TIER_NAMES, demandAt, ticketIncome, ensureSeason, sortTable,
+    seats, optimumPrice, migrate
+  }
 };
