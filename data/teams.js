@@ -953,3 +953,6 @@ const TEAMS_ERA = [
 if (typeof window !== 'undefined') {
   window.TEAMS_ERA = TEAMS_ERA;
 }
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = TEAMS_ERA;
+}

@@ -6,7 +6,6 @@
 const express = require('express');
 const router = express.Router();
 
-const ApiFootball = require('./api-football');
 const FootballData = require('./football-data');
 const SquadCache = require('./squad-cache');
 const PlayersStore = require('./players-store');
@@ -25,13 +24,14 @@ const QuestStore = require('./quest-store');
 const ChallengeStore = require('./challenge-store');
 const ClanStore = require('./clan-store');
 const TesisStore = require('./tesis-store');
+const LocalFootball = require('./local-football');
 const BotEngine = require('./bot-engine');
 const Season = require('./season');
 const FeedStore = require('./feed-store');
 
 function handleError(res, err) {
   console.error('[API HATA]', err.message);
-  const status = err.status === 429 ? 429 : err.status === 403 ? 403 : err.code === 'NO_API_KEY' ? 400 : 500;
+  const status = err.status === 429 ? 429 : err.status === 403 ? 403 : err.status === 404 ? 404 : err.code === 'NO_API_KEY' ? 400 : 500;
   res.status(status).json({ error: err.message });
 }
 
@@ -94,35 +94,33 @@ router.post('/ai-squad', async (req, res) => {
 
 // ---------------- API-Football (RapidAPI) uçları ----------------
 
-router.get('/squad/:teamId', async (req, res) => {
+router.get('/squad/:teamId', (req, res) => {
   try {
     const { teamId } = req.params;
-    const enrich = req.query.enrich === '1';
-    const force = req.query.force === '1';
-    const data = await ApiFootball.getSquad(teamId, { enrich, force });
+    const searchOnly = req.query.searchOnly === '1';
+    const data = LocalFootball.getSquad(teamId, { searchOnly });
+    res.set('Cache-Control', 'no-store');
     res.json(data);
   } catch (err) {
     handleError(res, err);
   }
 });
 
-router.get('/team/search', async (req, res) => {
+router.get('/team/search', (req, res) => {
   try {
     const name = req.query.name;
     if (!name) return res.status(400).json({ error: 'name parametresi gerekli' });
-    const teams = await ApiFootball.searchTeam(name);
-    res.json({ teams });
+    res.json({ teams: LocalFootball.searchTeams(name) });
   } catch (err) {
     handleError(res, err);
   }
 });
 
-router.get('/player/search', async (req, res) => {
+router.get('/player/search', (req, res) => {
   try {
     const name = req.query.name;
     if (!name) return res.status(400).json({ error: 'name parametresi gerekli' });
-    const players = await ApiFootball.searchPlayer(name);
-    res.json({ players });
+    res.json({ players: LocalFootball.searchPlayer(name) });
   } catch (err) {
     handleError(res, err);
   }

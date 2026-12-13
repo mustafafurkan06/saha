@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>SAHA - Kadro Görüntüleyici (API-Football)</title>
+<title>SAHA - Kadro Görüntüleyici</title>
 <link rel="stylesheet" href="css/themes.css?v=15">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -59,30 +59,91 @@
 
 <div class="header">
   <h1>⚽ SAHA Kadro Görüntüleyici</h1>
-  <p>API-Football (RapidAPI) üzerinden takım kadroları ve oyuncu bilgileri</p>
+  <p>Önemli liglerin kadroları — yerel veri tabanı, internet kesintisinde bile çalışır</p>
 </div>
 
 <div class="container">
   <div class="controls">
     <select id="teamSelect">
       <option value="">— Takım seçin —</option>
-      <option value="gs">Galatasaray</option>
-      <option value="fb">Fenerbahçe</option>
-      <option value="bjk">Beşiktaş</option>
-      <option value="ts">Trabzonspor</option>
-      <option value="adademir">Adana Demirspor</option>
-      <option value="antalyaspor">Antalyaspor</option>
-      <option value="hatay">Hatayspor</option>
-      <option value="kasımpaşa">Kasımpaşa</option>
-      <option value="samsun">Samsunspor</option>
-      <option value="eyup">Eyüpspor</option>
-      <option value="bodrum">Bodrumspor</option>
-      <option value="ist_bsk">Başakşehir</option>
-      <option value="konya">Konyaspor</option>
-      <option value="sivas">Sivasspor</option>
-      <option value="alanya">Alanyaspor</option>
-      <option value="kayseri">Kayserispor</option>
-      <option value="gazi">Gaziantep FK</option>
+      <optgroup label="Süper Lig">
+        <option value="gs">Galatasaray</option>
+        <option value="fb">Fenerbahçe</option>
+        <option value="bjk">Beşiktaş</option>
+        <option value="ts">Trabzonspor</option>
+        <option value="adademir">Adana Demirspor</option>
+        <option value="antalyaspor">Antalyaspor</option>
+        <option value="hatay">Hatayspor</option>
+        <option value="kasımpaşa">Kasımpaşa</option>
+        <option value="samsun">Samsunspor</option>
+        <option value="eyup">Eyüpspor</option>
+        <option value="bodrum">Bodrumspor</option>
+        <option value="ist_bsk">Başakşehir</option>
+        <option value="konya">Konyaspor</option>
+        <option value="sivas">Sivasspor</option>
+        <option value="alanya">Alanyaspor</option>
+        <option value="kayseri">Kayserispor</option>
+        <option value="gazi">Gaziantep FK</option>
+        <option value="gra">Göztepe</option>
+        <option value="rus">Çaykur Rizespor</option>
+        <option value="mke">MKE Ankaragücü</option>
+      </optgroup>
+      <optgroup label="Premier League">
+        <option value="arsenal">Arsenal</option>
+        <option value="manchester-city">Manchester City</option>
+        <option value="manchester-united">Manchester United</option>
+        <option value="liverpool">Liverpool</option>
+        <option value="chelsea">Chelsea</option>
+        <option value="tottenham">Tottenham</option>
+        <option value="newcastle">Newcastle United</option>
+        <option value="aston-villa">Aston Villa</option>
+        <option value="brighton">Brighton</option>
+        <option value="west-ham">West Ham</option>
+        <option value="everton">Everton</option>
+        <option value="nottingham-forest">Nottingham Forest</option>
+      </optgroup>
+      <optgroup label="La Liga">
+        <option value="real-madrid">Real Madrid</option>
+        <option value="barcelona">Barcelona</option>
+        <option value="atletico-madrid">Atlético Madrid</option>
+        <option value="athletic-bilbao">Athletic Bilbao</option>
+        <option value="real-sociedad">Real Sociedad</option>
+        <option value="sevilla">Sevilla</option>
+        <option value="villarreal">Villarreal</option>
+        <option value="real-betis">Real Betis</option>
+        <option value="valencia">Valencia</option>
+        <option value="girona">Girona</option>
+      </optgroup>
+      <optgroup label="Serie A">
+        <option value="inter">Inter</option>
+        <option value="milan">AC Milan</option>
+        <option value="juventus">Juventus</option>
+        <option value="napoli">Napoli</option>
+        <option value="roma">Roma</option>
+        <option value="lazio">Lazio</option>
+        <option value="atalanta">Atalanta</option>
+        <option value="fiorentina">Fiorentina</option>
+      </optgroup>
+      <optgroup label="Bundesliga">
+        <option value="bayern-munih">Bayern Münih</option>
+        <option value="dortmund">Borussia Dortmund</option>
+        <option value="leverkusen">Bayer Leverkusen</option>
+        <option value="leipzig">RB Leipzig</option>
+        <option value="frankfurt">Eintracht Frankfurt</option>
+        <option value="stuttgart">VfB Stuttgart</option>
+        <option value="wolfsburg">VfL Wolfsburg</option>
+      </optgroup>
+      <optgroup label="Ligue 1">
+        <option value="paris-saint-germain">Paris Saint-Germain</option>
+        <option value="marseille">Marseille</option>
+        <option value="monaco">AS Monaco</option>
+        <option value="lyon">Olympique Lyon</option>
+        <option value="lille">LOSC Lille</option>
+        <option value="nice">OG Nice</option>
+      </optgroup>
+      <optgroup label="Diğer (yazarak da arayabilirsiniz)">
+        <option value="galatasaray">Galatasaray (yazılı arama)</option>
+      </optgroup>
     </select>
     <input type="number" id="seasonInput" placeholder="Sezon (boş = güncel)" style="width:110px">
     <label><input type="checkbox" id="enrichCheck"> Zenginleştir (detay)</label>
@@ -200,7 +261,7 @@ forceBtn.addEventListener('click', () => fetchSquad(true));
     <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
     <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
   </div>
-  <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>KADRO</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span></div>
+  <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>KADRO</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">YEREL VERİ</span></div>
 </footer>
 <script>
 if ('serviceWorker' in navigator) {

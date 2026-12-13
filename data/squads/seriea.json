@@ -1,0 +1,1220 @@
+{
+ "inter": {
+  "name": "Inter",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "Yann Sommer",
+    "mevki": "Kaleci",
+    "uyruk": "İsviçre",
+    "yas": 37,
+    "no": 1,
+    "guc": 83,
+    "deger": 8,
+    "zorluk": 3
+   },
+   {
+    "name": "Josep Martínez",
+    "mevki": "Kaleci",
+    "uyruk": "İspanya",
+    "yas": 28,
+    "no": 12,
+    "guc": 78,
+    "deger": 12,
+    "zorluk": 2
+   },
+   {
+    "name": "Matteo Darmian",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 36,
+    "no": 36,
+    "guc": 79,
+    "deger": 6,
+    "zorluk": 2
+   },
+   {
+    "name": "Alessandro Bastoni",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 27,
+    "no": 95,
+    "guc": 87,
+    "deger": 75,
+    "zorluk": 5
+   },
+   {
+    "name": "Francesco Acerbi",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 38,
+    "no": 15,
+    "guc": 79,
+    "deger": 2,
+    "zorluk": 1
+   },
+   {
+    "name": "Denzel Dumfries",
+    "mevki": "Defans",
+    "uyruk": "Hollanda",
+    "yas": 30,
+    "no": 2,
+    "guc": 84,
+    "deger": 40,
+    "zorluk": 4
+   },
+   {
+    "name": "Federico Dimarco",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 29,
+    "no": 32,
+    "guc": 85,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Stefan de Vrij",
+    "mevki": "Defans",
+    "uyruk": "Hollanda",
+    "yas": 34,
+    "no": 6,
+    "guc": 80,
+    "deger": 8,
+    "zorluk": 2
+   },
+   {
+    "name": "Nicolò Barella",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 29,
+    "no": 23,
+    "guc": 87,
+    "deger": 70,
+    "zorluk": 5
+   },
+   {
+    "name": "Hakan Çalhanoğlu",
+    "mevki": "Orta Saha",
+    "uyruk": "Türkiye",
+    "yas": 33,
+    "no": 20,
+    "guc": 86,
+    "deger": 35,
+    "zorluk": 4
+   },
+   {
+    "name": "Henrikh Mkhitaryan",
+    "mevki": "Orta Saha",
+    "uyruk": "Ermenistan",
+    "yas": 37,
+    "no": 22,
+    "guc": 79,
+    "deger": 3,
+    "zorluk": 2
+   },
+   {
+    "name": "Davide Frattesi",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 27,
+    "no": 16,
+    "guc": 83,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Marcus Thuram",
+    "mevki": "Forvet",
+    "uyruk": "Fransa",
+    "yas": 29,
+    "no": 9,
+    "guc": 86,
+    "deger": 75,
+    "zorluk": 5
+   },
+   {
+    "name": "Lautaro Martínez",
+    "mevki": "Forvet",
+    "uyruk": "Arjantin",
+    "yas": 29,
+    "no": 10,
+    "guc": 89,
+    "deger": 100,
+    "zorluk": 5
+   },
+   {
+    "name": "Mehdi Taremi",
+    "mevki": "Forvet",
+    "uyruk": "İran",
+    "yas": 34,
+    "no": 99,
+    "guc": 80,
+    "deger": 12,
+    "zorluk": 3
+   }
+  ]
+ },
+ "milan": {
+  "name": "AC Milan",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "Mike Maignan",
+    "mevki": "Kaleci",
+    "uyruk": "Fransa",
+    "yas": 31,
+    "no": 16,
+    "guc": 87,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Marco Sportiello",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 34,
+    "no": 96,
+    "guc": 77,
+    "deger": 5,
+    "zorluk": 1
+   },
+   {
+    "name": "Fikayo Tomori",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 23,
+    "guc": 83,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Malick Thiaw",
+    "mevki": "Defans",
+    "uyruk": "Almanya",
+    "yas": 25,
+    "no": 4,
+    "guc": 83,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Matteo Gabbia",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 26,
+    "no": 46,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Theo Hernández",
+    "mevki": "Defans",
+    "uyruk": "Fransa",
+    "yas": 29,
+    "no": 19,
+    "guc": 86,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Davide Calabria",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 30,
+    "no": 2,
+    "guc": 79,
+    "deger": 12,
+    "zorluk": 2
+   },
+   {
+    "name": "Emerson Royal",
+    "mevki": "Defans",
+    "uyruk": "Brezilya",
+    "yas": 27,
+    "no": 22,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Youssouf Fofana",
+    "mevki": "Orta Saha",
+    "uyruk": "Fransa",
+    "yas": 27,
+    "no": 29,
+    "guc": 83,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Tijjani Reijnders",
+    "mevki": "Orta Saha",
+    "uyruk": "Hollanda",
+    "yas": 28,
+    "no": 14,
+    "guc": 86,
+    "deger": 70,
+    "zorluk": 4
+   },
+   {
+    "name": "Yunus Musah",
+    "mevki": "Orta Saha",
+    "uyruk": "ABD",
+    "yas": 24,
+    "no": 80,
+    "guc": 81,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Rafael Leão",
+    "mevki": "Kanat",
+    "uyruk": "Portekiz",
+    "yas": 27,
+    "no": 10,
+    "guc": 86,
+    "deger": 75,
+    "zorluk": 5
+   },
+   {
+    "name": "Christian Pulisic",
+    "mevki": "Kanat",
+    "uyruk": "ABD",
+    "yas": 28,
+    "no": 11,
+    "guc": 85,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Álvaro Morata",
+    "mevki": "Forvet",
+    "uyruk": "İspanya",
+    "yas": 34,
+    "no": 7,
+    "guc": 81,
+    "deger": 15,
+    "zorluk": 3
+   },
+   {
+    "name": "Santiago Giménez",
+    "mevki": "Forvet",
+    "uyruk": "Meksika",
+    "yas": 25,
+    "no": 79,
+    "guc": 83,
+    "deger": 55,
+    "zorluk": 4
+   }
+  ]
+ },
+ "juventus": {
+  "name": "Juventus",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "Michele Di Gregorio",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 29,
+    "no": 29,
+    "guc": 84,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Carlo Pinsoglio",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 36,
+    "no": 1,
+    "guc": 75,
+    "deger": 2,
+    "zorluk": 1
+   },
+   {
+    "name": "Bremer",
+    "mevki": "Defans",
+    "uyruk": "Brezilya",
+    "yas": 29,
+    "no": 3,
+    "guc": 87,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Federico Gatti",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 28,
+    "no": 47,
+    "guc": 82,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Pierre Kalulu",
+    "mevki": "Defans",
+    "uyruk": "Fransa",
+    "yas": 27,
+    "no": 15,
+    "guc": 82,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Andrea Cambiaso",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 27,
+    "no": 27,
+    "guc": 83,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Nicolò Savona",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 23,
+    "no": 17,
+    "guc": 80,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Manuel Locatelli",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 28,
+    "no": 5,
+    "guc": 83,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Teun Koopmeiners",
+    "mevki": "Orta Saha",
+    "uyruk": "Hollanda",
+    "yas": 28,
+    "no": 8,
+    "guc": 83,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Khéphren Thuram",
+    "mevki": "Orta Saha",
+    "uyruk": "Fransa",
+    "yas": 25,
+    "no": 19,
+    "guc": 83,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Vasilije Adžić",
+    "mevki": "Orta Saha",
+    "uyruk": "Karadağ",
+    "yas": 21,
+    "no": 10,
+    "guc": 81,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Kenan Yıldız",
+    "mevki": "Kanat",
+    "uyruk": "Türkiye",
+    "yas": 21,
+    "no": 10,
+    "guc": 85,
+    "deger": 80,
+    "zorluk": 5
+   },
+   {
+    "name": "Nicolás González",
+    "mevki": "Kanat",
+    "uyruk": "Arjantin",
+    "yas": 28,
+    "no": 11,
+    "guc": 82,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Dušan Vlahović",
+    "mevki": "Forvet",
+    "uyruk": "Sırbistan",
+    "yas": 26,
+    "no": 9,
+    "guc": 85,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Randal Kolo Muani",
+    "mevki": "Forvet",
+    "uyruk": "Fransa",
+    "yas": 27,
+    "no": 20,
+    "guc": 83,
+    "deger": 50,
+    "zorluk": 4
+   }
+  ]
+ },
+ "napoli": {
+  "name": "Napoli",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "Alex Meret",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 29,
+    "no": 1,
+    "guc": 83,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Nikita Contini",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 30,
+    "no": 12,
+    "guc": 76,
+    "deger": 5,
+    "zorluk": 1
+   },
+   {
+    "name": "Giovanni Di Lorenzo",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 33,
+    "no": 22,
+    "guc": 83,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Amir Rrahmani",
+    "mevki": "Defans",
+    "uyruk": "Kosova",
+    "yas": 32,
+    "no": 13,
+    "guc": 83,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Alessandro Buongiorno",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 27,
+    "no": 4,
+    "guc": 84,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Mathías Olivera",
+    "mevki": "Defans",
+    "uyruk": "Uruguay",
+    "yas": 29,
+    "no": 17,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Juan Jesus",
+    "mevki": "Defans",
+    "uyruk": "Brezilya",
+    "yas": 35,
+    "no": 5,
+    "guc": 77,
+    "deger": 3,
+    "zorluk": 1
+   },
+   {
+    "name": "Stanislav Lobotka",
+    "mevki": "Orta Saha",
+    "uyruk": "Slovakya",
+    "yas": 31,
+    "no": 68,
+    "guc": 85,
+    "deger": 40,
+    "zorluk": 4
+   },
+   {
+    "name": "André-Frank Anguissa",
+    "mevki": "Orta Saha",
+    "uyruk": "Kamerun",
+    "yas": 30,
+    "no": 99,
+    "guc": 84,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Jens Cajuste",
+    "mevki": "Orta Saha",
+    "uyruk": "İsveç",
+    "yas": 27,
+    "no": 45,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Matteo Politano",
+    "mevki": "Kanat",
+    "uyruk": "İtalya",
+    "yas": 33,
+    "no": 21,
+    "guc": 82,
+    "deger": 18,
+    "zorluk": 3
+   },
+   {
+    "name": "Kevin Kvaratskhelia",
+    "mevki": "Kanat",
+    "uyruk": "Gürcistan",
+    "yas": 25,
+    "no": 77,
+    "guc": 88,
+    "deger": 100,
+    "zorluk": 5
+   },
+   {
+    "name": "Giacomo Raspadori",
+    "mevki": "Forvet",
+    "uyruk": "İtalya",
+    "yas": 26,
+    "no": 81,
+    "guc": 81,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Romelu Lukaku",
+    "mevki": "Forvet",
+    "uyruk": "Belçika",
+    "yas": 33,
+    "no": 11,
+    "guc": 84,
+    "deger": 20,
+    "zorluk": 4
+   },
+   {
+    "name": "Victor Osimhen",
+    "mevki": "Forvet",
+    "uyruk": "Nijerya",
+    "yas": 27,
+    "no": 9,
+    "guc": 87,
+    "deger": 75,
+    "zorluk": 5
+   }
+  ]
+ },
+ "roma": {
+  "name": "Roma",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "Mile Svilar",
+    "mevki": "Kaleci",
+    "uyruk": "Sırbistan",
+    "yas": 27,
+    "no": 99,
+    "guc": 83,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Pierluigi Gollini",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 31,
+    "no": 1,
+    "guc": 78,
+    "deger": 10,
+    "zorluk": 2
+   },
+   {
+    "name": "Gianluca Mancini",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 30,
+    "no": 23,
+    "guc": 83,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Evan Ndicka",
+    "mevki": "Defans",
+    "uyruk": "Fildişi Sahili",
+    "yas": 27,
+    "no": 5,
+    "guc": 84,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Mario Hermoso",
+    "mevki": "Defans",
+    "uyruk": "İspanya",
+    "yas": 31,
+    "no": 22,
+    "guc": 80,
+    "deger": 15,
+    "zorluk": 2
+   },
+   {
+    "name": "Angeliño",
+    "mevki": "Defans",
+    "uyruk": "İspanya",
+    "yas": 29,
+    "no": 3,
+    "guc": 81,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Zeki Çelik",
+    "mevki": "Defans",
+    "uyruk": "Türkiye",
+    "yas": 29,
+    "no": 43,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Leandro Paredes",
+    "mevki": "Orta Saha",
+    "uyruk": "Arjantin",
+    "yas": 32,
+    "no": 16,
+    "guc": 83,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Manu Koné",
+    "mevki": "Orta Saha",
+    "uyruk": "Fransa",
+    "yas": 25,
+    "no": 4,
+    "guc": 84,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Nicolò Pellegrini",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 30,
+    "no": 7,
+    "guc": 81,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Matías Soulé",
+    "mevki": "Kanat",
+    "uyruk": "Arjantin",
+    "yas": 23,
+    "no": 18,
+    "guc": 83,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Stephan El Shaarawy",
+    "mevki": "Kanat",
+    "uyruk": "İtalya",
+    "yas": 34,
+    "no": 92,
+    "guc": 78,
+    "deger": 5,
+    "zorluk": 2
+   },
+   {
+    "name": "Paulo Dybala",
+    "mevki": "Forvet",
+    "uyruk": "Arjantin",
+    "yas": 33,
+    "no": 21,
+    "guc": 84,
+    "deger": 25,
+    "zorluk": 4
+   },
+   {
+    "name": "Artem Dovbyk",
+    "mevki": "Forvet",
+    "uyruk": "Ukrayna",
+    "yas": 29,
+    "no": 11,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Eldor Shomurodov",
+    "mevki": "Forvet",
+    "uyruk": "Özbekistan",
+    "yas": 31,
+    "no": 14,
+    "guc": 78,
+    "deger": 12,
+    "zorluk": 2
+   }
+  ]
+ },
+ "lazio": {
+  "name": "Lazio",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "Ivan Provedel",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 32,
+    "no": 94,
+    "guc": 83,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Christos Mandas",
+    "mevki": "Kaleci",
+    "uyruk": "Yunanistan",
+    "yas": 25,
+    "no": 33,
+    "guc": 79,
+    "deger": 20,
+    "zorluk": 2
+   },
+   {
+    "name": "Alessio Romagnoli",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 31,
+    "no": 13,
+    "guc": 82,
+    "deger": 20,
+    "zorluk": 3
+   },
+   {
+    "name": "Nicolò Casale",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 28,
+    "no": 34,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Adam Marusic",
+    "mevki": "Defans",
+    "uyruk": "Karadağ",
+    "yas": 33,
+    "no": 77,
+    "guc": 79,
+    "deger": 8,
+    "zorluk": 2
+   },
+   {
+    "name": "Nuno Tavares",
+    "mevki": "Defans",
+    "uyruk": "Portekiz",
+    "yas": 26,
+    "no": 30,
+    "guc": 82,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Patric",
+    "mevki": "Defans",
+    "uyruk": "İspanya",
+    "yas": 33,
+    "no": 4,
+    "guc": 78,
+    "deger": 6,
+    "zorluk": 1
+   },
+   {
+    "name": "Mattia Zaccagni",
+    "mevki": "Kanat",
+    "uyruk": "İtalya",
+    "yas": 31,
+    "no": 10,
+    "guc": 84,
+    "deger": 40,
+    "zorluk": 4
+   },
+   {
+    "name": "Felipe Anderson",
+    "mevki": "Kanat",
+    "uyruk": "Brezilya",
+    "yas": 33,
+    "no": 7,
+    "guc": 81,
+    "deger": 15,
+    "zorluk": 3
+   },
+   {
+    "name": "Luis Alberto",
+    "mevki": "Orta Saha",
+    "uyruk": "İspanya",
+    "yas": 33,
+    "no": 20,
+    "guc": 82,
+    "deger": 18,
+    "zorluk": 3
+   },
+   {
+    "name": "Danilo Cataldi",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 32,
+    "no": 32,
+    "guc": 79,
+    "deger": 10,
+    "zorluk": 2
+   },
+   {
+    "name": "Nicolò Rovella",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 24,
+    "no": 8,
+    "guc": 82,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Valentin Castellanos",
+    "mevki": "Forvet",
+    "uyruk": "Arjantin",
+    "yas": 27,
+    "no": 9,
+    "guc": 83,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Boulaye Dia",
+    "mevki": "Forvet",
+    "uyruk": "Senegal",
+    "yas": 30,
+    "no": 17,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   }
+  ]
+ },
+ "atalanta": {
+  "name": "Atalanta",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "Marco Carnesecchi",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 26,
+    "no": 29,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Francesco Rossi",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 35,
+    "no": 31,
+    "guc": 75,
+    "deger": 2,
+    "zorluk": 1
+   },
+   {
+    "name": "Rasmus Højlund",
+    "mevki": "Forvet",
+    "uyruk": "Danimarka",
+    "yas": 23,
+    "no": 17,
+    "guc": 85,
+    "deger": 75,
+    "zorluk": 5
+   },
+   {
+    "name": "Berat Djimsiti",
+    "mevki": "Defans",
+    "uyruk": "Kosova",
+    "yas": 29,
+    "no": 42,
+    "guc": 82,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Sead Kolašinac",
+    "mevki": "Defans",
+    "uyruk": "Bosna-Hersek",
+    "yas": 33,
+    "no": 23,
+    "guc": 79,
+    "deger": 6,
+    "zorluk": 2
+   },
+   {
+    "name": "Davide Zappacosta",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 34,
+    "no": 77,
+    "guc": 79,
+    "deger": 6,
+    "zorluk": 1
+   },
+   {
+    "name": "Isak Hien",
+    "mevki": "Defans",
+    "uyruk": "İsveç",
+    "yas": 27,
+    "no": 4,
+    "guc": 82,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Odilon Kossounou",
+    "mevki": "Defans",
+    "uyruk": "Fildişi Sahili",
+    "yas": 25,
+    "no": 3,
+    "guc": 82,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Éderson",
+    "mevki": "Orta Saha",
+    "uyruk": "Brezilya",
+    "yas": 26,
+    "no": 13,
+    "guc": 85,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Marten de Roon",
+    "mevki": "Orta Saha",
+    "uyruk": "Hollanda",
+    "yas": 35,
+    "no": 15,
+    "guc": 79,
+    "deger": 5,
+    "zorluk": 2
+   },
+   {
+    "name": "Mario Pašalić",
+    "mevki": "Orta Saha",
+    "uyruk": "Hırvatistan",
+    "yas": 31,
+    "no": 8,
+    "guc": 81,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Charles De Ketelaere",
+    "mevki": "Orta Saha",
+    "uyruk": "Belçika",
+    "yas": 25,
+    "no": 11,
+    "guc": 85,
+    "deger": 70,
+    "zorluk": 4
+   },
+   {
+    "name": "Ademola Lookman",
+    "mevki": "Kanat",
+    "uyruk": "Nijerya",
+    "yas": 29,
+    "no": 10,
+    "guc": 85,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Gianluca Scamacca",
+    "mevki": "Forvet",
+    "uyruk": "İtalya",
+    "yas": 27,
+    "no": 90,
+    "guc": 81,
+    "deger": 35,
+    "zorluk": 3
+   }
+  ]
+ },
+ "fiorentina": {
+  "name": "Fiorentina",
+  "lig": "Serie A",
+  "players": [
+   {
+    "name": "David de Gea",
+    "mevki": "Kaleci",
+    "uyruk": "İspanya",
+    "yas": 36,
+    "no": 43,
+    "guc": 83,
+    "deger": 8,
+    "zorluk": 3
+   },
+   {
+    "name": "Pietro Terracciano",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 36,
+    "no": 1,
+    "guc": 76,
+    "deger": 3,
+    "zorluk": 1
+   },
+   {
+    "name": "Cristiano Biraghi",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 34,
+    "no": 3,
+    "guc": 79,
+    "deger": 6,
+    "zorluk": 2
+   },
+   {
+    "name": "Nikola Milenković",
+    "mevki": "Defans",
+    "uyruk": "Sırbistan",
+    "yas": 29,
+    "no": 4,
+    "guc": 83,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Luca Ranieri",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 27,
+    "no": 6,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Dodô",
+    "mevki": "Defans",
+    "uyruk": "Brezilya",
+    "yas": 28,
+    "no": 2,
+    "guc": 81,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Robin Gosens",
+    "mevki": "Defans",
+    "uyruk": "Almanya",
+    "yas": 32,
+    "no": 22,
+    "guc": 80,
+    "deger": 12,
+    "zorluk": 2
+   },
+   {
+    "name": "Sofyan Amrabat",
+    "mevki": "Orta Saha",
+    "uyruk": "Fas",
+    "yas": 30,
+    "no": 4,
+    "guc": 82,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Rolando Mandragora",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 29,
+    "no": 38,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Giacomo Bonaventura",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 37,
+    "no": 5,
+    "guc": 78,
+    "deger": 3,
+    "zorluk": 2
+   },
+   {
+    "name": "Nico González",
+    "mevki": "Kanat",
+    "uyruk": "Arjantin",
+    "yas": 28,
+    "no": 11,
+    "guc": 83,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Riccardo Sottil",
+    "mevki": "Kanat",
+    "uyruk": "İtalya",
+    "yas": 27,
+    "no": 7,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Moise Kean",
+    "mevki": "Forvet",
+    "uyruk": "İtalya",
+    "yas": 26,
+    "no": 20,
+    "guc": 84,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Jonathan Ikoné",
+    "mevki": "Kanat",
+    "uyruk": "Fransa",
+    "yas": 28,
+    "no": 10,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   }
+  ]
+ }
+}

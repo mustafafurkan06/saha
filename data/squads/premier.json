@@ -1,0 +1,1110 @@
+{
+ "chelsea": {
+  "name": "Chelsea",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Robert Sánchez",
+    "mevki": "Kaleci",
+    "uyruk": "İspanya",
+    "yas": 29,
+    "no": 1,
+    "guc": 82,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Filipe Jørgensen",
+    "mevki": "Kaleci",
+    "uyruk": "Danimarka",
+    "yas": 25,
+    "no": 12,
+    "guc": 79,
+    "deger": 18,
+    "zorluk": 2
+   },
+   {
+    "name": "Levi Colwill",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 23,
+    "no": 6,
+    "guc": 84,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Wesley Fofana",
+    "mevki": "Defans",
+    "uyruk": "Fransa",
+    "yas": 25,
+    "no": 29,
+    "guc": 84,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Trevoh Chalobah",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 27,
+    "no": 23,
+    "guc": 81,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Marc Cucurella",
+    "mevki": "Defans",
+    "uyruk": "İspanya",
+    "yas": 28,
+    "no": 3,
+    "guc": 85,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Malo Gusto",
+    "mevki": "Defans",
+    "uyruk": "Fransa",
+    "yas": 23,
+    "no": 27,
+    "guc": 82,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Moisés Caicedo",
+    "mevki": "Orta Saha",
+    "uyruk": "Ekvador",
+    "yas": 24,
+    "no": 25,
+    "guc": 87,
+    "deger": 90,
+    "zorluk": 5
+   },
+   {
+    "name": "Enzo Fernández",
+    "mevki": "Orta Saha",
+    "uyruk": "Arjantin",
+    "yas": 25,
+    "no": 8,
+    "guc": 86,
+    "deger": 75,
+    "zorluk": 4
+   },
+   {
+    "name": "Cole Palmer",
+    "mevki": "Orta Saha",
+    "uyruk": "İngiltere",
+    "yas": 24,
+    "no": 20,
+    "guc": 88,
+    "deger": 110,
+    "zorluk": 5
+   },
+   {
+    "name": "Pedro Neto",
+    "mevki": "Kanat",
+    "uyruk": "Portekiz",
+    "yas": 26,
+    "no": 7,
+    "guc": 83,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Nicolas Jackson",
+    "mevki": "Forvet",
+    "uyruk": "Senegal",
+    "yas": 25,
+    "no": 15,
+    "guc": 84,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Estêvão Willian",
+    "mevki": "Kanat",
+    "uyruk": "Brezilya",
+    "yas": 19,
+    "no": 41,
+    "guc": 84,
+    "deger": 75,
+    "zorluk": 5
+   },
+   {
+    "name": "Liam Delap",
+    "mevki": "Forvet",
+    "uyruk": "İngiltere",
+    "yas": 23,
+    "no": 9,
+    "guc": 82,
+    "deger": 45,
+    "zorluk": 3
+   }
+  ]
+ },
+ "tottenham": {
+  "name": "Tottenham",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Guglielmo Vicario",
+    "mevki": "Kaleci",
+    "uyruk": "İtalya",
+    "yas": 30,
+    "no": 1,
+    "guc": 84,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Fraser Forster",
+    "mevki": "Kaleci",
+    "uyruk": "İngiltere",
+    "yas": 38,
+    "no": 20,
+    "guc": 76,
+    "deger": 2,
+    "zorluk": 1
+   },
+   {
+    "name": "Cristian Romero",
+    "mevki": "Defans",
+    "uyruk": "Arjantin",
+    "yas": 28,
+    "no": 17,
+    "guc": 86,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Micky van de Ven",
+    "mevki": "Defans",
+    "uyruk": "Hollanda",
+    "yas": 25,
+    "no": 37,
+    "guc": 85,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Radu Dragusin",
+    "mevki": "Defans",
+    "uyruk": "Romanya",
+    "yas": 24,
+    "no": 6,
+    "guc": 81,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Pedro Porro",
+    "mevki": "Defans",
+    "uyruk": "İspanya",
+    "yas": 27,
+    "no": 23,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Destiny Udogie",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 23,
+    "no": 13,
+    "guc": 83,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Rodrigo Bentancur",
+    "mevki": "Orta Saha",
+    "uyruk": "Uruguay",
+    "yas": 29,
+    "no": 30,
+    "guc": 83,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Dejan Kulusevski",
+    "mevki": "Kanat",
+    "uyruk": "İsveç",
+    "yas": 26,
+    "no": 21,
+    "guc": 84,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "James Maddison",
+    "mevki": "Orta Saha",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 10,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Son Heung-min",
+    "mevki": "Kanat",
+    "uyruk": "Güney Kore",
+    "yas": 34,
+    "no": 7,
+    "guc": 85,
+    "deger": 20,
+    "zorluk": 4
+   },
+   {
+    "name": "Dominic Solanke",
+    "mevki": "Forvet",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 19,
+    "guc": 83,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Mathys Tel",
+    "mevki": "Forvet",
+    "uyruk": "Fransa",
+    "yas": 21,
+    "no": 11,
+    "guc": 82,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Lucas Bergvall",
+    "mevki": "Orta Saha",
+    "uyruk": "İsveç",
+    "yas": 20,
+    "no": 15,
+    "guc": 81,
+    "deger": 45,
+    "zorluk": 4
+   }
+  ]
+ },
+ "newcastle": {
+  "name": "Newcastle United",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Aaron Ramsdale",
+    "mevki": "Kaleci",
+    "uyruk": "İngiltere",
+    "yas": 28,
+    "no": 1,
+    "guc": 82,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Nick Pope",
+    "mevki": "Kaleci",
+    "uyruk": "İngiltere",
+    "yas": 34,
+    "no": 22,
+    "guc": 81,
+    "deger": 10,
+    "zorluk": 2
+   },
+   {
+    "name": "Sven Botman",
+    "mevki": "Defans",
+    "uyruk": "Hollanda",
+    "yas": 26,
+    "no": 4,
+    "guc": 84,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Fabian Schär",
+    "mevki": "Defans",
+    "uyruk": "İsviçre",
+    "yas": 35,
+    "no": 5,
+    "guc": 81,
+    "deger": 8,
+    "zorluk": 2
+   },
+   {
+    "name": "Tino Livramento",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 24,
+    "no": 21,
+    "guc": 83,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Lewis Hall",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 21,
+    "no": 20,
+    "guc": 83,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Bruno Guimarães",
+    "mevki": "Orta Saha",
+    "uyruk": "Brezilya",
+    "yas": 29,
+    "no": 39,
+    "guc": 86,
+    "deger": 70,
+    "zorluk": 5
+   },
+   {
+    "name": "Sandro Tonali",
+    "mevki": "Orta Saha",
+    "uyruk": "İtalya",
+    "yas": 26,
+    "no": 8,
+    "guc": 85,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Joelinton",
+    "mevki": "Orta Saha",
+    "uyruk": "Brezilya",
+    "yas": 30,
+    "no": 7,
+    "guc": 82,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Anthony Gordon",
+    "mevki": "Kanat",
+    "uyruk": "İngiltere",
+    "yas": 25,
+    "no": 10,
+    "guc": 84,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Anthony Elanga",
+    "mevki": "Kanat",
+    "uyruk": "İsveç",
+    "yas": 24,
+    "no": 11,
+    "guc": 82,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Nick Woltemade",
+    "mevki": "Forvet",
+    "uyruk": "Almanya",
+    "yas": 24,
+    "no": 9,
+    "guc": 82,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Harvey Barnes",
+    "mevki": "Kanat",
+    "uyruk": "İngiltere",
+    "yas": 24,
+    "no": 14,
+    "guc": 81,
+    "deger": 40,
+    "zorluk": 3
+   }
+  ]
+ },
+ "aston-villa": {
+  "name": "Aston Villa",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Emiliano Martínez",
+    "mevki": "Kaleci",
+    "uyruk": "Arjantin",
+    "yas": 34,
+    "no": 1,
+    "guc": 85,
+    "deger": 25,
+    "zorluk": 4
+   },
+   {
+    "name": "Morgan Rogers",
+    "mevki": "Orta Saha",
+    "uyruk": "İngiltere",
+    "yas": 24,
+    "no": 27,
+    "guc": 84,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Ezri Konsa",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 4,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Pau Torres",
+    "mevki": "Defans",
+    "uyruk": "İspanya",
+    "yas": 29,
+    "no": 14,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Lucas Digne",
+    "mevki": "Defans",
+    "uyruk": "Fransa",
+    "yas": 33,
+    "no": 12,
+    "guc": 81,
+    "deger": 12,
+    "zorluk": 2
+   },
+   {
+    "name": "Matty Cash",
+    "mevki": "Defans",
+    "uyruk": "Polonya",
+    "yas": 29,
+    "no": 2,
+    "guc": 81,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Youri Tielemans",
+    "mevki": "Orta Saha",
+    "uyruk": "Belçika",
+    "yas": 29,
+    "no": 8,
+    "guc": 84,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "John McGinn",
+    "mevki": "Orta Saha",
+    "uyruk": "İskoçya",
+    "yas": 32,
+    "no": 7,
+    "guc": 81,
+    "deger": 15,
+    "zorluk": 2
+   },
+   {
+    "name": "Marco Asensio",
+    "mevki": "Kanat",
+    "uyruk": "İspanya",
+    "yas": 31,
+    "no": 21,
+    "guc": 82,
+    "deger": 20,
+    "zorluk": 3
+   },
+   {
+    "name": "Emi Buendía",
+    "mevki": "Orta Saha",
+    "uyruk": "Arjantin",
+    "yas": 30,
+    "no": 10,
+    "guc": 81,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Ollie Watkins",
+    "mevki": "Forvet",
+    "uyruk": "İngiltere",
+    "yas": 31,
+    "no": 11,
+    "guc": 85,
+    "deger": 40,
+    "zorluk": 4
+   },
+   {
+    "name": "Jadon Sancho",
+    "mevki": "Kanat",
+    "uyruk": "İngiltere",
+    "yas": 26,
+    "no": 17,
+    "guc": 82,
+    "deger": 40,
+    "zorluk": 4
+   },
+   {
+    "name": "Donyell Malen",
+    "mevki": "Forvet",
+    "uyruk": "Hollanda",
+    "yas": 27,
+    "no": 19,
+    "guc": 82,
+    "deger": 35,
+    "zorluk": 3
+   }
+  ]
+ },
+ "brighton": {
+  "name": "Brighton",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Bart Verbruggen",
+    "mevki": "Kaleci",
+    "uyruk": "Hollanda",
+    "yas": 24,
+    "no": 1,
+    "guc": 83,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Lewis Dunk",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 30,
+    "no": 5,
+    "guc": 81,
+    "deger": 15,
+    "zorluk": 2
+   },
+   {
+    "name": "Jan Paul van Hecke",
+    "mevki": "Defans",
+    "uyruk": "Hollanda",
+    "yas": 26,
+    "no": 29,
+    "guc": 82,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Igor Julio",
+    "mevki": "Defans",
+    "uyruk": "Brezilya",
+    "yas": 28,
+    "no": 3,
+    "guc": 81,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Joël Veltman",
+    "mevki": "Defans",
+    "uyruk": "Hollanda",
+    "yas": 34,
+    "no": 34,
+    "guc": 79,
+    "deger": 6,
+    "zorluk": 1
+   },
+   {
+    "name": "Carlos Baleba",
+    "mevki": "Orta Saha",
+    "uyruk": "Kamerun",
+    "yas": 22,
+    "no": 17,
+    "guc": 83,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Mats Wieffer",
+    "mevki": "Orta Saha",
+    "uyruk": "Hollanda",
+    "yas": 26,
+    "no": 27,
+    "guc": 81,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Kaoru Mitoma",
+    "mevki": "Kanat",
+    "uyruk": "Japonya",
+    "yas": 29,
+    "no": 22,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 4
+   },
+   {
+    "name": "Yankuba Minteh",
+    "mevki": "Kanat",
+    "uyruk": "Gambiya",
+    "yas": 22,
+    "no": 11,
+    "guc": 81,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Georginio Rutter",
+    "mevki": "Forvet",
+    "uyruk": "Fransa",
+    "yas": 24,
+    "no": 9,
+    "guc": 82,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Evan Ferguson",
+    "mevki": "Forvet",
+    "uyruk": "İrlanda",
+    "yas": 22,
+    "no": 28,
+    "guc": 81,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Danny Welbeck",
+    "mevki": "Forvet",
+    "uyruk": "İngiltere",
+    "yas": 36,
+    "no": 18,
+    "guc": 79,
+    "deger": 3,
+    "zorluk": 1
+   },
+   {
+    "name": "Solly March",
+    "mevki": "Kanat",
+    "uyruk": "İngiltere",
+    "yas": 32,
+    "no": 7,
+    "guc": 79,
+    "deger": 8,
+    "zorluk": 2
+   }
+  ]
+ },
+ "west-ham": {
+  "name": "West Ham",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Alphonse Areola",
+    "mevki": "Kaleci",
+    "uyruk": "Fransa",
+    "yas": 33,
+    "no": 1,
+    "guc": 82,
+    "deger": 18,
+    "zorluk": 2
+   },
+   {
+    "name": "Aaron Wan-Bissaka",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 2,
+    "guc": 82,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Jean-Clair Todibo",
+    "mevki": "Defans",
+    "uyruk": "Fransa",
+    "yas": 27,
+    "no": 4,
+    "guc": 81,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Max Kilman",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 26,
+    "guc": 81,
+    "deger": 25,
+    "zorluk": 2
+   },
+   {
+    "name": "Konstantinos Mavropanos",
+    "mevki": "Defans",
+    "uyruk": "Yunanistan",
+    "yas": 29,
+    "no": 15,
+    "guc": 79,
+    "deger": 18,
+    "zorluk": 2
+   },
+   {
+    "name": "Emerson Palmieri",
+    "mevki": "Defans",
+    "uyruk": "İtalya",
+    "yas": 32,
+    "no": 3,
+    "guc": 81,
+    "deger": 12,
+    "zorluk": 2
+   },
+   {
+    "name": "James Ward-Prowse",
+    "mevki": "Orta Saha",
+    "uyruk": "İngiltere",
+    "yas": 32,
+    "no": 8,
+    "guc": 82,
+    "deger": 15,
+    "zorluk": 3
+   },
+   {
+    "name": "Lucas Paquetá",
+    "mevki": "Orta Saha",
+    "uyruk": "Brezilya",
+    "yas": 29,
+    "no": 10,
+    "guc": 84,
+    "deger": 50,
+    "zorluk": 4
+   },
+   {
+    "name": "Carlos Soler",
+    "mevki": "Orta Saha",
+    "uyruk": "İspanya",
+    "yas": 29,
+    "no": 47,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Jarrod Bowen",
+    "mevki": "Kanat",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 20,
+    "guc": 85,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Niclas Füllkrug",
+    "mevki": "Forvet",
+    "uyruk": "Almanya",
+    "yas": 33,
+    "no": 9,
+    "guc": 81,
+    "deger": 12,
+    "zorluk": 2
+   },
+   {
+    "name": "Crysencio Summerville",
+    "mevki": "Kanat",
+    "uyruk": "Hollanda",
+    "yas": 25,
+    "no": 14,
+    "guc": 80,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Danny Ings",
+    "mevki": "Forvet",
+    "uyruk": "İngiltere",
+    "yas": 34,
+    "no": 22,
+    "guc": 78,
+    "deger": 5,
+    "zorluk": 1
+   }
+  ]
+ },
+ "everton": {
+  "name": "Everton",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Jordan Pickford",
+    "mevki": "Kaleci",
+    "uyruk": "İngiltere",
+    "yas": 33,
+    "no": 1,
+    "guc": 84,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "James Tarkowski",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 34,
+    "no": 6,
+    "guc": 81,
+    "deger": 10,
+    "zorluk": 2
+   },
+   {
+    "name": "Jarrad Branthwaite",
+    "mevki": "Defans",
+    "uyruk": "İngiltere",
+    "yas": 24,
+    "no": 32,
+    "guc": 84,
+    "deger": 55,
+    "zorluk": 4
+   },
+   {
+    "name": "Vitaliy Mykolenko",
+    "mevki": "Defans",
+    "uyruk": "Ukrayna",
+    "yas": 27,
+    "no": 19,
+    "guc": 79,
+    "deger": 20,
+    "zorluk": 2
+   },
+   {
+    "name": "Nathan Patterson",
+    "mevki": "Defans",
+    "uyruk": "İskoçya",
+    "yas": 25,
+    "no": 2,
+    "guc": 79,
+    "deger": 20,
+    "zorluk": 2
+   },
+   {
+    "name": "Idrissa Gueye",
+    "mevki": "Orta Saha",
+    "uyruk": "Senegal",
+    "yas": 37,
+    "no": 17,
+    "guc": 79,
+    "deger": 4,
+    "zorluk": 1
+   },
+   {
+    "name": "James Garner",
+    "mevki": "Orta Saha",
+    "uyruk": "İngiltere",
+    "yas": 25,
+    "no": 8,
+    "guc": 81,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Jesper Lindstrøm",
+    "mevki": "Kanat",
+    "uyruk": "Danimarka",
+    "yas": 26,
+    "no": 10,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Jack Harrison",
+    "mevki": "Kanat",
+    "uyruk": "İngiltere",
+    "yas": 29,
+    "no": 11,
+    "guc": 79,
+    "deger": 22,
+    "zorluk": 2
+   },
+   {
+    "name": "Abdoulaye Doucouré",
+    "mevki": "Orta Saha",
+    "uyruk": "Fransa",
+    "yas": 34,
+    "no": 16,
+    "guc": 79,
+    "deger": 6,
+    "zorluk": 2
+   },
+   {
+    "name": "Beto",
+    "mevki": "Forvet",
+    "uyruk": "Portekiz",
+    "yas": 29,
+    "no": 9,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Charly Alcaraz",
+    "mevki": "Orta Saha",
+    "uyruk": "Arjantin",
+    "yas": 24,
+    "no": 24,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Youssef Chermiti",
+    "mevki": "Forvet",
+    "uyruk": "Portekiz",
+    "yas": 23,
+    "no": 16,
+    "guc": 79,
+    "deger": 30,
+    "zorluk": 3
+   }
+  ]
+ },
+ "nottingham-forest": {
+  "name": "Nottingham Forest",
+  "lig": "Premier League",
+  "players": [
+   {
+    "name": "Matz Sels",
+    "mevki": "Kaleci",
+    "uyruk": "Belçika",
+    "yas": 34,
+    "no": 26,
+    "guc": 81,
+    "deger": 12,
+    "zorluk": 2
+   },
+   {
+    "name": "Murillo",
+    "mevki": "Defans",
+    "uyruk": "Brezilya",
+    "yas": 24,
+    "no": 5,
+    "guc": 84,
+    "deger": 60,
+    "zorluk": 4
+   },
+   {
+    "name": "Nikola Milenkovic",
+    "mevki": "Defans",
+    "uyruk": "Sırbistan",
+    "yas": 29,
+    "no": 31,
+    "guc": 84,
+    "deger": 45,
+    "zorluk": 3
+   },
+   {
+    "name": "Ola Aina",
+    "mevki": "Defans",
+    "uyruk": "Nijerya",
+    "yas": 29,
+    "no": 34,
+    "guc": 80,
+    "deger": 22,
+    "zorluk": 2
+   },
+   {
+    "name": "Neco Williams",
+    "mevki": "Defans",
+    "uyruk": "Galler",
+    "yas": 25,
+    "no": 43,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Danilo",
+    "mevki": "Orta Saha",
+    "uyruk": "Brezilya",
+    "yas": 25,
+    "no": 8,
+    "guc": 81,
+    "deger": 35,
+    "zorluk": 3
+   },
+   {
+    "name": "Nico Domínguez",
+    "mevki": "Orta Saha",
+    "uyruk": "Arjantin",
+    "yas": 28,
+    "no": 10,
+    "guc": 80,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Morgan Gibbs-White",
+    "mevki": "Orta Saha",
+    "uyruk": "İngiltere",
+    "yas": 26,
+    "no": 15,
+    "guc": 84,
+    "deger": 65,
+    "zorluk": 4
+   },
+   {
+    "name": "Ibrahim Sangaré",
+    "mevki": "Orta Saha",
+    "uyruk": "Fildişi Sahili",
+    "yas": 29,
+    "no": 8,
+    "guc": 81,
+    "deger": 30,
+    "zorluk": 3
+   },
+   {
+    "name": "Callum Hudson-Odoi",
+    "mevki": "Kanat",
+    "uyruk": "İngiltere",
+    "yas": 25,
+    "no": 14,
+    "guc": 81,
+    "deger": 40,
+    "zorluk": 3
+   },
+   {
+    "name": "Chris Wood",
+    "mevki": "Forvet",
+    "uyruk": "Yeni Zelanda",
+    "yas": 35,
+    "no": 11,
+    "guc": 82,
+    "deger": 10,
+    "zorluk": 3
+   },
+   {
+    "name": "Taiwo Awoniyi",
+    "mevki": "Forvet",
+    "uyruk": "Nijerya",
+    "yas": 29,
+    "no": 9,
+    "guc": 80,
+    "deger": 25,
+    "zorluk": 3
+   },
+   {
+    "name": "Igor Jesus",
+    "mevki": "Forvet",
+    "uyruk": "Brezilya",
+    "yas": 21,
+    "no": 19,
+    "guc": 80,
+    "deger": 40,
+    "zorluk": 3
+   }
+  ]
+ }
+}
