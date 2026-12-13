@@ -264,6 +264,15 @@ async function start() {
 
   app.listen(PORT, () => {
     console.log(`\n⚽ SAHA sunucusu çalışıyor: http://localhost:${PORT}`);
+    // Render free plan uyumasın: her10 dk'da bir prod adresine ping at
+    try {
+      const PING_URL = process.env.PING_URL || 'https://saha-3833.onrender.com';
+      const pingLib = PING_URL.startsWith('http://') ? require('http') : require('https');
+      setInterval(() => {
+        pingLib.get(PING_URL + '/api/ping', (r) => { r.resume(); }).on('error', () => {});
+      }, 10 * 60 * 1000);
+      console.log(`   Uyku önleyici: ${PING_URL}/api/ping (10 dk)`);
+    } catch (e) {}
     console.log(`   Ana sayfa:     http://localhost:${PORT}/index.html`);
     console.log(`   Admin paneli:  http://localhost:${PORT}/admin/static.html`);
     console.log(`   API örneği:    http://localhost:${PORT}/api/squad/gs\n`);

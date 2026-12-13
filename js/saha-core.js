@@ -309,17 +309,17 @@ window.SAHA = {
     // Orijinal (varsayılan) tema "klasik"tir; diğerleri puan toplandıkça açılır.
     // Temalar belirli PUAN veya SEVİYE ile açılır (hangisi gerekli eşiği sağlarsa).
     THEMES: {
-        klasik:    { name: 'Klasik Stadyum',  icon: '🏟️', desc: 'Orijinal gece maçı atmosferi, çim şeritleri', requiredScore: 0,     requiredLevel: 1 },
-        taktik:    { name: 'Taktik Tahtası',  icon: '📋', desc: 'Kara tahta, tebeşir dokusu',               requiredScore: 300,   requiredLevel: 4 },
-        tribun:    { name: 'Tribün Ateşi',    icon: '🔥', desc: 'Sarı-lacivert meşale ambiyansı',           requiredScore: 1000,  requiredLevel: 7 },
-        retro:     { name: 'Retro / Arşiv',   icon: '📼', desc: '90\'lar CRT ve arşiv nostaljisi',          requiredScore: 2500,  requiredLevel: 10 },
-        maestro:   { name: 'Maestro Gecesi',  icon: '🎭', desc: 'Şampiyonlar gecesi, altın spot ışığı',     requiredScore: 5000,  requiredLevel: 14 },
-        neon:      { name: 'Siber Neon',      icon: '⚡', desc: 'Cyberpunk tarzı, göz alıcı neon ışıklar',  requiredScore: 10000, requiredLevel: 18 },
-        galaktiko: { name: 'Galaktiko',       icon: '🌌', desc: 'Uzay derinliği, yıldızlar ve nebula',      requiredScore: 20000, requiredLevel: 25 },
+        klasik:    { name: 'Klasik Stadyum',  icon: '🏟️', desc: 'Orijinal gece maçı atmosferi, çim şeritleri', requiredScore: 0,     requiredLevel: 1, c1: '#3fa34d', c2: '#175526' },
+        taktik:    { name: 'Taktik Tahtası',  icon: '📋', desc: 'Kara tahta, tebeşir dokusu',               requiredScore: 300,   requiredLevel: 4, c1: '#e8e6d8', c2: '#7d7a68' },
+        tribun:    { name: 'Tribün Ateşi',    icon: '🔥', desc: 'Sarı-lacivert meşale ambiyansı',           requiredScore: 1000,  requiredLevel: 7, c1: '#ffd21a', c2: '#8f1f2f' },
+        retro:     { name: 'Retro / Arşiv',   icon: '📼', desc: '90\'lar CRT ve arşiv nostaljisi',          requiredScore: 2500,  requiredLevel: 10, c1: '#c9b458', c2: '#5e4f22' },
+        maestro:   { name: 'Maestro Gecesi',  icon: '🎭', desc: 'Şampiyonlar gecesi, altın spot ışığı',     requiredScore: 5000,  requiredLevel: 14, c1: '#d4af37', c2: '#6b5718' },
+        neon:      { name: 'Siber Neon',      icon: '⚡', desc: 'Cyberpunk tarzı, göz alıcı neon ışıklar',  requiredScore: 10000, requiredLevel: 18, c1: '#00e5ff', c2: '#ff2fd6' },
+        galaktiko: { name: 'Galaktiko',       icon: '🌌', desc: 'Uzay derinliği, yıldızlar ve nebula',      requiredScore: 20000, requiredLevel: 25, c1: '#7c5cff', c2: '#241456' },
         // Faz5 — yeni temalar
-        buz:       { name: 'Kutup Gecesi',    icon: '❄️', desc: 'Buz mavisi kutup atmosferi, kar taneleri', requiredScore: 7500,  requiredLevel: 16 },
-        gunbatimi: { name: 'Gün Batımı',      icon: '🌇', desc: 'Turuncu-mor gün batımı, sıcak ambiyans',   requiredScore: 15000, requiredLevel: 21 },
-        orman:     { name: 'Orman Feneri',    icon: '🌲', desc: 'Derin yeşil orman, sisli projektör ışığı', requiredScore: 30000, requiredLevel: 30 }
+        buz:       { name: 'Kutup Gecesi',    icon: '❄️', desc: 'Buz mavisi kutup atmosferi, kar taneleri', requiredScore: 7500,  requiredLevel: 16, c1: '#5ad1ff', c2: '#123f5c', yeni: true },
+        gunbatimi: { name: 'Gün Batımı',      icon: '🌇', desc: 'Turuncu-mor gün batımı, sıcak ambiyans',   requiredScore: 15000, requiredLevel: 21, c1: '#ff9d5c', c2: '#5b2470', yeni: true },
+        orman:     { name: 'Orman Feneri',    icon: '🌲', desc: 'Derin yeşil orman, sisli projektör ışığı', requiredScore: 30000, requiredLevel: 30, c1: '#4ade80', c2: '#0f3d24', yeni: true }
     },
     // Test modu: tüm temalar kilitli olmadan denenebilir.
     // URL'ye ?testthemes=1 eklersen veya localStorage'a saha_theme_test=1 yazarsan aktif olur.

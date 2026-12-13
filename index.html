@@ -43,6 +43,8 @@
     mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 96%);
     -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 96%);
 filter: drop-shadow(0 -8px 24px rgba(8,20,32,0.55)); }
+  @keyframes grassSway{ 0%,100%{ transform: perspective(600px) rotateX(14deg) translateX(-9px) scaleX(1.005); } 50%{ transform: perspective(600px) rotateX(14deg) translateX(9px) scaleX(0.995); } }
+  .pitch-bg::after{ animation: grassSway 9s ease-in-out infinite; will-change: transform; }
   header{ text-align:center; z-index:1; margin-bottom:8px; }
   .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.32em; color:var(--amber); text-transform:uppercase; margin-bottom:10px; }
   h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(48px,12vw,86px); letter-spacing:0.02em; margin:0; color:var(--chalk); text-shadow: 0 0 40px rgba(63,163,77,0.4); cursor:pointer; transition:transform .15s; }
@@ -239,6 +241,135 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
 </header>
 <div class="today" id="todayLabel"></div>
 
+<!-- ===== SAĞ ÜST: GÖREVLER + TEMA (açılır widget'lar) ===== -->
+<div id="cornerWidgets">
+  <div class="quests-widget" id="questsWidget" style="display:none;">
+    <button class="theme-toggle" id="questsToggle" type="button">
+      <span class="q-toggle-dot"></span>
+      <span id="questsToggleLabel">Görevler</span>
+      <span class="q-badge" id="qProg"></span>
+      <span class="theme-chev">▼</span>
+    </button>
+    <div class="theme-menu quests-menu" id="questsMenu">
+      <div class="theme-head">Günün Görevleri</div>
+      <div class="quests-pop-body" id="questsPopBody">
+<div class="quests-card" id="questsCard" style="display:none;">
+  <div class="quests-head"><strong>Günün Görevleri</strong><div class="q-meta" id="q-meta"></div></div>
+  <div id="q-list"></div>
+  <div class="q-xpwrap"><div class="q-xpbar"><div id="q-xpfill"></div></div><span id="q-xptext"></span></div>
+</div>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
+  var card = document.getElementById('questsCard');
+  if (!card) return;
+  function load() {
+    var u = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+    if (!u || !u.username) { card.style.display = 'none'; var qp0 = document.getElementById('qProg'); if (qp0) qp0.textContent = ''; return; }
+    fetch('/api/quests?username=' + encodeURIComponent(u.username), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(render)
+      .catch(function () {});
+  }
+  function render(d) {
+    if (!d || d.error || !d.quests) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    var meta = '';
+    meta += '<span class="q-chip' + (d.streak > 0 ? ' hot' : '') + '">Seri: ' + d.streak + ' gün</span>';
+    meta += '<span class="q-chip">Seviye ' + d.level + '</span>';
+    meta += '<span class="q-chip">' + d.xp + ' XP</span>';
+    if (d.allDone) meta += '<span class="q-chip hot">Gün tamam</span>';
+    document.getElementById('q-meta').innerHTML = meta;
+    document.getElementById('q-list').innerHTML = d.quests.map(function (q, i) {
+      var pct = q.target ? Math.min(100, Math.round((q.progress / q.target) * 100)) : 0;
+      var acts = '';
+      if (!q.completed) {
+        if (q.link) acts += '<a class="q-link" href="' + esc(q.link) + '">Oyna →</a>';
+        if (d.rerollAvailable && i > 0) acts += '<button class="q-reroll" data-i="' + i + '">Değiştir</button>';
+      }
+      return '<div class="q-row' + (q.completed ? ' done' : '') + '">' +
+        '<div class="q-top"><span class="q-title">' + esc(q.title) + '</span><span class="q-xp">+' + q.xp + ' XP</span></div>' +
+        '<div class="q-bar"><div class="q-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="q-bot"><span class="q-prog">' + (q.completed ? 'Tamamlandı' : q.progress + '/' + q.target) + '</span>' +
+        '<span class="q-acts">' + acts + '</span></div>' +
+        '</div>';
+    }).join('');
+    var qp = document.getElementById('qProg');
+    if (qp) { var doneN = d.quests.filter(function (q) { return q.completed; }).length; qp.textContent = doneN + '/' + d.quests.length; }
+    document.getElementById('q-xpfill').style.width = (d.pct || 0) + '%';
+    document.getElementById('q-xptext').textContent = 'Seviye ' + d.level + ' · sonraki seviyeye ' + ((d.toNext || 0) - (d.into || 0)) + ' XP';
+    Array.prototype.forEach.call(card.querySelectorAll('.q-reroll'), function (b) {
+      b.onclick = function () {
+        var usr = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
+        if (!usr) return;
+        b.disabled = true;
+        fetch('/api/quests/reroll', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: usr.username, index: Number(b.dataset.i) })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res.error && window.SAHA && SAHA.showNotification) SAHA.showNotification(res.error, 'error');
+            load();
+          })
+          .catch(function () { b.disabled = false; });
+      };
+    });
+  }
+  window.addEventListener('focus', load);
+  window.addEventListener('saha:login', load);
+  window.addEventListener('saha:quest-update', load);
+  setInterval(load, 30000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
+</script>
+      </div>
+    </div>
+  </div>
+<div class="theme-widget" id="themeWidget" style="display:none;">
+  <button class="theme-toggle" id="themeToggle">
+    <span class="theme-swatch" id="themeSwatch"></span>
+    <span id="themeToggleLabel">Tema</span>
+    <span class="theme-chev">▼</span>
+  </button>
+  <div class="theme-menu" id="themeMenu">
+    <div class="theme-head">🎨 Tema Seç</div>
+    <div id="themeOptions"></div>
+  </div>
+</div>
+</div>
+<style>
+#cornerWidgets{ position:fixed; top:16px; right:16px; display:flex; gap:10px; z-index:120; align-items:flex-start; }
+#cornerWidgets .theme-widget{ position:relative; top:auto; right:auto; }
+.quests-menu{ width:344px; padding:10px; }
+.quests-pop-body{ overflow-y:auto; overflow-x:hidden; }
+.quests-pop-body .quests-card{ margin-top:0; padding:14px 16px; border:none; background:transparent; }
+.q-toggle-dot{ width:10px; height:10px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px rgba(244,185,66,.7); flex-shrink:0; }
+.q-badge{ font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; background:var(--pitch); color:#08160b; border-radius:10px; padding:2px 7px; line-height:1.2; }
+.quests-pop-body .q-row{ background:#0c1520; border:1px solid var(--line); border-radius:9px; padding:9px 11px; margin-bottom:8px; }
+/* ===== WOW TEMA MENUSU ===== */
+#cornerWidgets .theme-menu{ width:322px; padding:10px; background:linear-gradient(180deg, rgba(20,34,46,.985), rgba(9,17,26,.99)); border:1px solid rgba(63,163,77,.38); box-shadow:0 30px 70px rgba(0,0,0,.62), 0 0 44px rgba(63,163,77,.14); }
+#cornerWidgets .theme-head{ letter-spacing:.2em; color:var(--pitch); padding:6px 10px 8px; font-size:10px; }
+#cornerWidgets .theme-option{ display:flex; gap:12px; align-items:center; padding:9px 10px; border:1px solid transparent; border-radius:14px; margin-bottom:5px; transition:all .16s; }
+#cornerWidgets .to-tile{ width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:21px; flex-shrink:0; box-shadow:inset 0 0 0 1px rgba(255,255,255,.2), inset 0 -16px 26px rgba(0,0,0,.28), 0 6px 16px rgba(0,0,0,.42); }
+#cornerWidgets .to-body{ flex:1; min-width:0; }
+#cornerWidgets .to-name{ font-family:'Oswald',sans-serif; font-size:14.5px; letter-spacing:.03em; color:var(--chalk); display:flex; align-items:center; gap:7px; }
+#cornerWidgets .to-new{ font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:700; letter-spacing:.14em; background:var(--amber); color:#1a1206; padding:2px 6px; border-radius:4px; text-transform:uppercase; }
+#cornerWidgets .to-req{ font-size:10.5px; color:var(--grey); margin-top:2px; }
+#cornerWidgets .to-progress{ height:4px; background:rgba(255,255,255,.09); border-radius:3px; margin-top:6px; overflow:hidden; }
+#cornerWidgets .to-progress-fill{ height:100%; background:linear-gradient(90deg,var(--pitch),var(--amber)); border-radius:3px; }
+#cornerWidgets .theme-option.active{ border-color:var(--pitch); background:linear-gradient(90deg, rgba(63,163,77,.16), rgba(63,163,77,.04)); box-shadow:0 0 24px rgba(63,163,77,.3); }
+#cornerWidgets .theme-option:not(.locked):hover{ transform:translateY(-1px); border-color:rgba(63,163,77,.55); background:rgba(63,163,77,.09); }
+#cornerWidgets .theme-option.locked .to-tile{ filter:grayscale(.55) brightness(.72); }
+#cornerWidgets .to-check{ color:var(--pitch); font-size:15px; font-weight:700; }
+#cornerWidgets .to-dot{ color:var(--pitch); font-size:9px; opacity:.7; }
+#cornerWidgets .to-lock{ font-size:12px; opacity:.8; }
+@media (max-width:640px){
+  #cornerWidgets{ top:10px; right:10px; transform:scale(.82); transform-origin:top right; }
+}
+</style>
+
 <div class="login-box" id="loginBox">
   <h2>🏟️ SAHA'ya Hoş Geldin</h2>
   <p>Liderlik tablosuna katılmak için kullanıcı adı belirle</p>
@@ -427,102 +558,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   <div style="color:var(--pitch); font-size:14px; white-space:nowrap;">Düello →</div>
 </a>
 
-<!-- ===== OYUNLARIN ALTINDA: TEMALAR + GÖREVLER YAN YANA ===== -->
-<div class="bottom-row">
-  <div class="br-col br-theme">
-  <div class="theme-widget" id="themeWidget" style="display:none;">
-  <button class="theme-toggle" id="themeToggle">
-    <span class="theme-swatch" id="themeSwatch"></span>
-    <span id="themeToggleLabel">Tema</span>
-    <span class="theme-chev">▼</span>
-  </button>
-  <div class="theme-menu" id="themeMenu">
-    <div class="theme-head">🎨 Tema Seç</div>
-    <div id="themeOptions"></div>
-  </div>
-</div>
-  </div>
-  <div class="br-col br-quests">
-<div class="quests-card" id="questsCard" style="display:none;">
-  <div class="quests-head"><strong>Günün Görevleri</strong><div class="q-meta" id="q-meta"></div></div>
-  <div id="q-list"></div>
-  <div class="q-xpwrap"><div class="q-xpbar"><div id="q-xpfill"></div></div><span id="q-xptext"></span></div>
-</div>
-<script>
-(function () {
-  function esc(s) { return String(s).replace(/[<>&"]/g, function (c) { return ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]; }); }
-  var card = document.getElementById('questsCard');
-  if (!card) return;
-  function load() {
-    var u = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
-    if (!u || !u.username) { card.style.display = 'none'; return; }
-    fetch('/api/quests?username=' + encodeURIComponent(u.username), { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(render)
-      .catch(function () {});
-  }
-  function render(d) {
-    if (!d || d.error || !d.quests) { card.style.display = 'none'; return; }
-    card.style.display = 'block';
-    var meta = '';
-    meta += '<span class="q-chip' + (d.streak > 0 ? ' hot' : '') + '">Seri: ' + d.streak + ' gün</span>';
-    meta += '<span class="q-chip">Seviye ' + d.level + '</span>';
-    meta += '<span class="q-chip">' + d.xp + ' XP</span>';
-    if (d.allDone) meta += '<span class="q-chip hot">Gün tamam</span>';
-    document.getElementById('q-meta').innerHTML = meta;
-    document.getElementById('q-list').innerHTML = d.quests.map(function (q, i) {
-      var pct = q.target ? Math.min(100, Math.round((q.progress / q.target) * 100)) : 0;
-      var acts = '';
-      if (!q.completed) {
-        if (q.link) acts += '<a class="q-link" href="' + esc(q.link) + '">Oyna →</a>';
-        if (d.rerollAvailable && i > 0) acts += '<button class="q-reroll" data-i="' + i + '">Değiştir</button>';
-      }
-      return '<div class="q-row' + (q.completed ? ' done' : '') + '">' +
-        '<div class="q-top"><span class="q-title">' + esc(q.title) + '</span><span class="q-xp">+' + q.xp + ' XP</span></div>' +
-        '<div class="q-bar"><div class="q-fill" style="width:' + pct + '%"></div></div>' +
-        '<div class="q-bot"><span class="q-prog">' + (q.completed ? 'Tamamlandı' : q.progress + '/' + q.target) + '</span>' +
-        '<span class="q-acts">' + acts + '</span></div>' +
-        '</div>';
-    }).join('');
-    document.getElementById('q-xpfill').style.width = (d.pct || 0) + '%';
-    document.getElementById('q-xptext').textContent = 'Seviye ' + d.level + ' · sonraki seviyeye ' + ((d.toNext || 0) - (d.into || 0)) + ' XP';
-    Array.prototype.forEach.call(card.querySelectorAll('.q-reroll'), function (b) {
-      b.onclick = function () {
-        var usr = (window.SAHA && SAHA.getLocalUser) ? SAHA.getLocalUser() : null;
-        if (!usr) return;
-        b.disabled = true;
-        fetch('/api/quests/reroll', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: usr.username, index: Number(b.dataset.i) })
-        })
-          .then(function (r) { return r.json(); })
-          .then(function (res) {
-            if (res.error && window.SAHA && SAHA.showNotification) SAHA.showNotification(res.error, 'error');
-            load();
-          })
-          .catch(function () { b.disabled = false; });
-      };
-    });
-  }
-  window.addEventListener('focus', load);
-  window.addEventListener('saha:login', load);
-  window.addEventListener('saha:quest-update', load);
-  setInterval(load, 30000);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
-  else load();
-})();
-</script>
-  </div>
-</div>
-<style>
-.bottom-row{ display:grid; grid-template-columns:250px 1fr; gap:14px; margin-top:16px; align-items:start; }
-@media (max-width:700px){ .bottom-row{ grid-template-columns:1fr; } }
-.br-col{ min-width:0; }
-.bottom-row .theme-widget{ position:relative; transform:none; }
-.bottom-row .theme-toggle{ width:100%; justify-content:center; }
-.bottom-row .theme-menu{ left:0; right:auto; width:100%; }
-.bottom-row .quests-card{ margin-top:0; }
-</style>
+
 <div class="social-panels" id="socialPanels" style="display:none;">
   <div class="team-panel" id="teamPanel" style="display:none;">
     <h3 id="teamPanelTitle">⚽ Takım Kur</h3>
@@ -589,13 +625,40 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     loginBox.classList.toggle('show', loginOpen);
     if(loginOpen) usernameInput.focus();
   });
-function showUserDashboard() {
+  // ===== PROFİL FOTOĞRAFI (takım avatarı — ana ekranda) =====
+  var TEAM_COLORS_AV = {
+    gs:['#A90432','#FFFFFF'], fb:['#123B7A','#FFFFFF'], bjk:['#171717','#FFFFFF'], ts:['#6C1D45','#FFFFFF'],
+    mke:['#0B3B8C','#FFFFFF'], bursa:['#1E7A3C','#FFFFFF'], antep:['#C8102E','#FFFFFF'], denizli:['#1B4D3E','#FFFFFF'],
+    adana:['#C8102E','#FFFFFF'], bolu:['#7F1D1D','#FFFFFF'], gra:['#334155','#FFFFFF'], adiyaman:['#1D4ED8','#FFFFFF'],
+    konya:['#1E3A8A','#FFFFFF'], sivas:['#B91C1C','#FFFFFF'], alanya:['#C2410C','#FFFFFF'], kayseri:['#DC2626','#FFFFFF'],
+    antalyaspor:['#C8102E','#FFFFFF'], gazi:['#166534','#FFFFFF'], ist_bsk:['#7F1D1D','#FFFFFF'], malatya:['#7C2D12','#FFFFFF'],
+    rus:['#1E40AF','#FFFFFF'], 'kasımpaşa':['#1D4ED8','#FFFFFF'], fatih:['#374155','#FFFFFF'], pendik:['#166534','#FFFFFF'],
+    adademir:['#5B21B7','#FFFFFF'], hatay:['#B45309','#FFFFFF'], samsun:['#B91C1C','#FFFFFF'], eyup:['#14532D','#FFFFFF'], bodrum:['#0E7490','#FFFFFF']
+  };
+  function paintAvatar(user) {
+    var ava = document.getElementById('userAvatar');
+    if (!ava) return;
+    ava.textContent = user.username.charAt(0).toUpperCase();
+    ava.style.background = ''; ava.style.color = '';
+    fetch('/api/profile?username=' + encodeURIComponent(user.username), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (p) {
+        if (!p || p.error || !p.avatarTeam) return;
+        var c = TEAM_COLORS_AV[p.avatarTeam];
+        if (c) { ava.style.background = c[0]; ava.style.color = c[1]; }
+        ava.textContent = String(p.avatarTeam).replace(/_/g, '').toUpperCase().slice(0, 3);
+      })
+      .catch(function () {});
+  }
+
+  function showUserDashboard() {
     const user = SAHA.getLocalUser();
     if (!user) {
       loginBox.classList.remove('show');
       userInfo.classList.remove('show');
       gameGrid.classList.remove('show');
       document.getElementById('themeWidget').style.display = 'none';
+      document.getElementById('questsWidget').style.display = 'none';
       document.getElementById('socialPanels').style.display = 'none';
       sahaSub.textContent = 'Futbol bilginle yarış. Giriş yapmak için SAHA\'ya tıkla.';
       loginOpen = false;
@@ -606,11 +669,12 @@ function showUserDashboard() {
     userInfo.classList.add('show');
     gameGrid.classList.add('show');
     document.getElementById('themeWidget').style.display = 'block';
+    document.getElementById('questsWidget').style.display = 'block';
     document.getElementById('socialPanels').style.display = 'flex';
     document.getElementById('invitePanel').style.display = 'block';
     document.getElementById('teamPanel').style.display = 'block';
     sahaSub.textContent = 'Hoş geldin ' + user.username + '! Hadi oyna.';
-    document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+    paintAvatar(user);
     document.getElementById('udName').textContent = user.username;
     const totalScore = SAHA.getUserTotalScore();
     document.getElementById('udTotalScore').textContent = totalScore || '—';
@@ -636,15 +700,7 @@ function showUserDashboard() {
     const t = SAHA.THEMES[current];
     document.getElementById('themeToggleLabel').textContent = t.icon + ' ' + t.name;
     const swatch = document.getElementById('themeSwatch');
-    const swatchMap = {
-      klasik: 'linear-gradient(135deg,#3fa34d,#2c7a38)',
-      taktik: 'linear-gradient(135deg,#e8e6d8,#c9c5ad)',
-      tribun: 'linear-gradient(135deg,#ffd21a,#e6b800)',
-      retro: 'linear-gradient(135deg,#c9b458,#a08a3e)',
-      maestro: 'linear-gradient(135deg,#d4af37,#b8942f)',
-      neon: 'linear-gradient(135deg,#00e5ff,#ff2fd6)'
-    };
-    swatch.style.background = swatchMap[current] || 'linear-gradient(135deg,var(--pitch),var(--pitch-dim))';
+    swatch.style.background = `linear-gradient(135deg, ${t.c1 || '#3fa34d'}, ${t.c2 || '#175526'})`;
     const opts = document.getElementById('themeOptions');
     opts.innerHTML = Object.keys(SAHA.THEMES).map(key => {
       const th = SAHA.THEMES[key];
@@ -656,16 +712,13 @@ function showUserDashboard() {
         : (prog ? prog.requiredScore + ' puanla açılır' : '');
       return `
         <div class="theme-option${active ? ' active' : ''}${unlocked ? '' : ' locked'}" data-theme-key="${key}">
-          <span class="to-ico">${th.icon}</span>
-          <div style="flex:1; min-width:0;">
-            <div class="to-name">${th.name}</div>
+          <span class="to-tile" style="background:linear-gradient(140deg, ${th.c1 || '#3fa34d'}, ${th.c2 || '#175526'})">${th.icon}</span>
+          <div class="to-body">
+            <div class="to-name">${th.name}${th.yeni ? '<span class="to-new">Yeni</span>' : ''}</div>
             <div class="to-req">${unlocked ? (th.requiredScore === 0 ? 'Varsayılan' : '✓ Açık') : needText}</div>
-            ${prog ? `
-              <div class="to-progress"><div class="to-progress-fill" style="width:${prog.pct}%"></div></div>
-              <div class="to-req" style="font-size:9px;">${prog.pct}% ilerleme</div>
-            ` : ''}
+            ${prog ? `<div class="to-progress"><div class="to-progress-fill" style="width:${prog.pct}%"></div></div>` : ''}
           </div>
-          ${active ? '<span class="to-check">✓</span>' : (unlocked ? '<span class="to-check" style="color:var(--pitch);">●</span>' : '<span class="to-lock">🔒</span>')}
+          ${active ? '<span class="to-check">✓</span>' : (unlocked ? '<span class="to-dot">●</span>' : '<span class="to-lock">🔒</span>')}
         </div>`;
     }).join('');
     opts.querySelectorAll('.theme-option').forEach(opt => {
@@ -689,12 +742,28 @@ function showUserDashboard() {
       });
     });
   }
+  const questsWidget = document.getElementById('questsWidget');
+  const questsMenu = document.getElementById('questsMenu');
+  const questsToggle = document.getElementById('questsToggle');
+  function fitQuestsHeight() {
+    const first = document.querySelector('#gameGrid .game-card');
+    const h = first ? first.offsetHeight : 240;
+    document.getElementById('questsPopBody').style.height = h + 'px';
+  }
   themeToggle.addEventListener('click', (e) => {
     e.stopPropagation();
+    questsMenu.classList.remove('open');
     themeMenu.classList.toggle('open');
+  });
+  questsToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    themeMenu.classList.remove('open');
+    if (!questsMenu.classList.contains('open')) fitQuestsHeight();
+    questsMenu.classList.toggle('open');
   });
   document.addEventListener('click', (e) => {
     if (!themeWidget.contains(e.target)) themeMenu.classList.remove('open');
+    if (!questsWidget.contains(e.target)) questsMenu.classList.remove('open');
   });
 
   // ===== DAVET PANELİ =====

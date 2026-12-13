@@ -449,6 +449,31 @@ router.get('/feed/shareables', (req, res) => {
   }
 });
 
+// ---- Rozet kataloğu (admin panel + genel bakış) ----
+router.get('/badges', (req, res) => {
+  try {
+    const defs = UsersStore.BADGE_DEFINITIONS;
+    const badges = Object.keys(defs).map((k) => {
+      const d = defs[k];
+      let req = '';
+      if (d.threshold != null) req = d.threshold + ' puana ulaş';
+      else if (d.game) req = d.game + ' oyununu oyna';
+      return { key: k, name: d.name, icon: d.icon, req };
+    });
+    badges.push({ key: 'oyun_asci', name: 'Oyun Ası', icon: '⭐', req: '10 oyunun tamamını oyna' });
+    res.set('Cache-Control', 'no-store');
+    res.json({ badges });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---- Uyku önleyici ping (Render free uyumasın) ----
+router.get('/ping', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, t: Date.now() });
+});
+
 // ---- Klanlar (Faz3) ----
 router.get('/clans', (req, res) => {
   try {

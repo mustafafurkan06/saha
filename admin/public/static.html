@@ -40,6 +40,7 @@
       <button class="nav-item" data-page="updates"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/><path d="M12 8v4.2l3 1.8"/></svg></span><span>Güncelleme</span></button>
       <button class="nav-item" data-page="backup"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h11l3.5 3.5v13.5H5z"/><path d="M8.5 3.5v5.5h7V3.5"/><rect x="8" y="13.5" width="8" height="5.5" rx="1"/></svg></span><span>Yedekleme</span></button>
       <button class="nav-item" data-page="agent"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5 9.3 11.7 4.5 10l4.8-1.7z"/><path d="M18 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></span><span>Ajan</span></button>
+      <button class="nav-item" data-page="badges"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.2"/><path d="M8.6 13.4 7.4 21l4.6-2.3L16.6 21l-1.2-7.6"/></svg></span><span>Rozetler</span></button>
       <button class="nav-item" data-page="feedback"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9.5a6 6 0 1 0-12 0c0 5.5-2.5 7-2.5 7h17S18 15 18 9.5"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></span><span>Bildirimler</span><span class="nav-count hidden" id="fb-count"></span></button>
     </nav>
     <div class="sidebar-foot">
@@ -657,6 +658,22 @@
       </div>
     </section>
 
+    <section class="page" id="page-badges">
+      <div class="page-head">
+        <div>
+          <h1>Rozetler</h1>
+          <span class="page-sub">Kazanılabilir tüm rozetler — tanım, ikon ve şart</span>
+        </div>
+        <div class="head-actions">
+          <button id="badges-refresh" class="btn btn-ghost">↻ Yenile</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Rozet Kataloğu</h3><span class="card-sub" id="badges-count"></span></div>
+        <div id="badges-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;"></div>
+      </div>
+    </section>
+
   </main>
 </div>
 
@@ -784,6 +801,44 @@
   window.__paintAdminMode = paint;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint);
   else paint();
+})();
+</script>
+<script>
+// ===== ROZETLER SAYFASI =====
+(function () {
+  var grid = document.getElementById('badges-grid');
+  if (!grid) return;
+  function esc(x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function paint(badges) {
+    document.getElementById('badges-count').textContent = badges.length + ' rozet';
+    grid.innerHTML = badges.map(function (b) {
+      return '<div style="display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.03);">'
+        + '<span style="font-size:24px;width:34px;text-align:center;flex-shrink:0;">' + esc(b.icon) + '</span>'
+        + '<div style="min-width:0;">'
+        + '<div style="font-family:Oswald,sans-serif;font-size:14px;letter-spacing:.04em;color:#e9e7d9;">' + esc(b.name) + '</div>'
+        + '<div style="font-size:11px;color:#93a1b0;margin-top:3px;">' + esc(b.req || '—') + '</div>'
+        + '</div></div>';
+    }).join('');
+  }
+  function load() {
+    grid.innerHTML = '<div style="color:#93a1b0;grid-column:1/-1;">Yükleniyor…</div>';
+    fetch('/api/badges', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.badges) paint(d.badges);
+        else grid.innerHTML = '<div style="color:#f87171;grid-column:1/-1;">Hata: ' + esc(d && d.error) + '</div>';
+      })
+      .catch(function () {
+        grid.innerHTML = '<div style="color:#f87171;grid-column:1/-1;">Sunucuya ulaşılamadı</div>';
+      });
+  }
+  var rb = document.getElementById('badges-refresh');
+  if (rb) rb.addEventListener('click', load);
+  load();
 })();
 </script>
 </body>
