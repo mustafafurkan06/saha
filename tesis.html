@@ -11,7 +11,7 @@
 <title>TESİS — Kulüp İşletme Oyunu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=15">
+<link rel="stylesheet" href="css/themes.css?v=16">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
   *{box-sizing:border-box;} html,body{margin:0;padding:0;}
@@ -994,7 +994,7 @@
     var sub = '';
     if (d.type === 'antrenman') sub = 'BUGÜN: antrenmanlar %50 indirimli · +2 güç';
     else if (d.type === 'toplama') sub = 'BUGÜN: toplamada kasaya +%10 bonus';
-    else sub = 'BUGÜN: stadyum doluyor — talep ×' + ((S.dayEffects && S.dayEffects.matchDemand) || 1.8) + ' · maçına çık';
+    else sub = 'BUGÜN: stadyum doluyor — talep ×' + ((S.dayEffects && S.dayEffects.matchDemand) || 1.8) + ' · İLK ON BİR: ' + (S.xiReady ? 'HAZIR (11/11)' : 'EKSİK — TAKIM sekmesinden diz');
     $('dsSub').textContent = sub;
     // toplama çipi
     $('collChip').innerHTML = d.type === 'toplama' ? '<span class="day-chip coll">+%10 GÜN BONUSU</span>' : '';

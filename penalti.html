@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1e2d">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PENALTI — Nokta Atışı Düellosu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css?v=16">
+<style>
+  :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{ background: radial-gradient(1200px 600px at 50% -10%, #123448 0%, var(--navy) 55%, #081420 100%); color:var(--chalk); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 60px; overflow-x:hidden; }
+  .floodlight{ position:fixed; top:-200px; left:50%; transform:translateX(-50%); width:900px; height:400px; background: conic-gradient(from 200deg at 50% 0%, rgba(244,185,66,0.10), transparent 40%, transparent 60%, rgba(63,163,77,0.08)); filter: blur(10px); pointer-events:none; animation: sweep 14s ease-in-out infinite; z-index:0; }
+  @keyframes sweep{ 0%,100%{ transform:translateX(-56%) rotate(-3deg);} 50%{ transform:translateX(-44%) rotate(3deg);} }
+  @media (prefers-reduced-motion: reduce){ .floodlight{ animation:none; } }
+  header{ text-align:center; z-index:1; margin-bottom:6px; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:9px 14px; border-radius:16px; transition: all .15s; }
+  .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,64px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
+  h1 span{ color:var(--pitch); }
+  .sub{ color:var(--grey); font-size:14px; margin-top:6px; max-width:520px; text-align:center; }
+  .topline{ display:flex; gap:18px; margin:14px 0 8px; z-index:1; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--grey); flex-wrap:wrap; justify-content:center; }
+  .topline b{ color:var(--chalk); }
+  .topline .highlight{ color:var(--amber); }
+
+  /* ----- Saha ----- */
+  .stage{ z-index:1; position:relative; width:100%; max-width:560px; margin-top:18px; }
+  .goal-frame{ position:relative; width:100%; aspect-ratio: 16/9.5; background: linear-gradient(180deg, #0a1a2b, #081522); border:2px solid rgba(245,245,240,0.16); border-bottom:none; border-radius:10px 10px 0 0; overflow:hidden;
+    box-shadow: 0 0 0 6px rgba(8,20,32,0.8), 0 24px 60px rgba(0,0,0,0.45), inset 0 0 60px rgba(0,0,0,0.5); }
+  .net{ position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(245,245,240,0.10) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(0deg, rgba(245,245,240,0.10) 0 1px, transparent 1px 26px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0.55));
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0.55)); }
+  .zones{ position:absolute; inset:8% 5% 6%; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); gap:8px; }
+  .zone{ background: rgba(63,163,77,0.05); border:1.5px dashed rgba(245,245,240,0.22); border-radius:10px; cursor:pointer; transition: all .15s; min-height:34px; }
+  .zone:hover:not(:disabled){ background: rgba(244,185,66,0.14); border-color: var(--amber); transform: translateY(-2px); }
+  .zone:disabled{ cursor:default; opacity:.85; }
+  .zone.shot{ background: rgba(244,185,66,0.22); border:2px solid var(--amber); }
+  .zone.saved{ background: rgba(193,75,58,0.20); border:2px solid var(--red); }
+  .zone.keeper{ outline: 2px solid rgba(90,209,255,0.75); outline-offset:-4px; }
+  .zone.goal-flash{ background: rgba(63,163,77,0.35); border:2px solid var(--pitch); }
+
+  .ball{ position:absolute; left:50%; bottom:4%; width:26px; height:26px; margin-left:-13px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #d9dee3 60%, #9aa3ab);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset -3px -3px6px rgba(0,0,0,0.25);
+    transition: transform .45s cubic-bezier(.2,.9,.3,1), opacity .2s; z-index:3; }
+  .ball::before{ content:''; position:absolute; inset:6px; border-radius:50%; border:2px solid rgba(20,20,20,0.55); border-top-color:transparent; transform: rotate(35deg); }
+  .keeper{ position:absolute; bottom:4%; left:50%; width:34px; height:34px; margin-left:-17px; z-index:2; transition: transform .45s cubic-bezier(.2,.9,.3,1); }
+  .keeper svg{ width:100%; height:100%; filter: drop-shadow(0 3px6px rgba(0,0,0,0.5)); }
+  .verdict{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:clamp(30px,8vw,52px); letter-spacing:0.06em; opacity:0; pointer-events:none; z-index:4; transform: scale(0.7); transition: all .25s; }
+  .verdict.show{ opacity:1; transform: scale(1); }
+  .verdict.gol{ color:var(--pitch); text-shadow:0 0 30px rgba(63,163,77,0.8); }
+  .verdict.kurtaris{ color:var(--red); text-shadow:0 0 30px rgba(193,75,58,0.8); }
+
+  /* ----- Skor tablosu ----- */
+  .pips{ display:flex; gap:8px; justify-content:center; margin-top:14px; z-index:1; }
+  .pip{ width:34px; height:8px; border-radius:4px; background:rgba(245,245,240,0.12); transition: all .2s; }
+  .pip.g{ background:var(--pitch); box-shadow:0 010px rgba(63,163,77,0.5); }
+  .pip.m{ background:var(--red); opacity:.7; }
+  .pip.now{ background:var(--amber); box-shadow:0 010px rgba(244,185,66,0.6); }
+  .hint{ text-align:center; color:var(--grey); font-size:13px; margin-top:12px; z-index:1; min-height:20px; }
+  .hint b{ color:var(--amber); }
+
+  .actions{ display:flex; gap:10px; justify-content:center; margin-top:16px; z-index:1; flex-wrap:wrap; }
+  .btn{ font-family:'Oswald',sans-serif; font-size:15px; letter-spacing:0.06em; text-transform:uppercase; padding:12px 26px; border-radius:10px; border:1px solid var(--line); background:var(--navy-2); color:var(--chalk); cursor:pointer; transition: all .15s; text-decoration:none; display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+  .btn:hover{ border-color:var(--pitch); transform: translateY(-1px); }
+  .btn.primary{ background:linear-gradient(160deg, var(--pitch), var(--pitch-dim)); border-color:transparent; color:#fff; box-shadow:0 8px24px rgba(63,163,77,0.3); }
+  .btn.primary:hover{ box-shadow:0 12px30px rgba(63,163,77,0.45); }
+  .btn.amber{ background:linear-gradient(160deg, var(--amber), #c4922b); border-color:transparent; color:#14212c; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+  /* ----- Bitiş kartı ----- */
+  .finish{ z-index:1; width:100%; max-width:560px; margin-top:18px; background:var(--navy-2); border:1px solid var(--amber); border-radius:16px; padding:26px 22px; text-align:center; display:none; animation: popIn .35s ease; }
+  .finish.show{ display:block; }
+  @keyframes popIn{ from{ transform:translateY(14px); opacity:0; } to{ transform:none; opacity:1; } }
+  .finish .big{ font-family:'Oswald',sans-serif; font-size:52px; color:var(--amber); line-height:1; text-shadow:0 030px rgba(244,185,66,0.4); }
+  .finish .lbl{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.2em; color:var(--grey); text-transform:uppercase; margin-top:6px; }
+  .finish .row{ display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+  .fin-stats{ display:flex; gap:18px; justify-content:center; margin-top:14px; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--grey); flex-wrap:wrap; }
+  .fin-stats b{ color:var(--chalk); }
+
+  /* ----- Canlı liderlik ----- */
+  .mini-lb{ z-index:1; width:100%; max-width:560px; margin-top:22px; background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:16px 16px 10px; }
+  .mini-lb h3{ font-family:'Oswald',sans-serif; font-size:15px; letter-spacing:0.08em; text-transform:uppercase; margin:0 010px; color:var(--chalk); display:flex; justify-content:space-between; align-items:center; }
+  .mini-lb h3 a{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--pitch); text-decoration:none; letter-spacing:0.05em; display:inline-block; padding:10px 4px; }
+  .mlb-row{ display:grid; grid-template-columns:26px 1fr auto auto; gap:8px; align-items:center; padding:8px 6px; border-top:1px solid var(--line); font-size:13px; }
+  .mlb-row:first-of-type{ border-top:none; }
+  .mlb-rank{ font-family:'JetBrains Mono',monospace; color:var(--grey); font-size:12px; }
+  .mlb-row:nth-of-type(1) .mlb-rank{ color:var(--amber); }
+  .mlb-name{ color:var(--chalk); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mlb-bot{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:0.08em; color:#0a1628; background:var(--amber); border-radius:4px; padding:2px5px; }
+  .mlb-score{ font-family:'JetBrains Mono',monospace; color:var(--pitch); font-weight:700; }
+  .mlb-empty{ color:var(--grey); font-size:12px; text-align:center; padding:8px 010px; }
+
+  footer{ z-index:1; margin-top:26px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); text-align:center; }
+  @media (max-width:420px){
+    .zones{ inset:7%4%5%; gap:6px; }
+    .btn{ padding:12px 18px; font-size:14px; }
+    .topline{ gap:12px; font-size:11px; }
+  }
+</style>
+</head>
+<body>
+<div class="floodlight"></div>
+
+<header>
+  <a class="home-link" href="index.html">← Ana Sayfa</a>
+  <div class="eyebrow">Refleks &amp; Soğukkanlılık</div>
+  <h1>PEN<span>ALTI</span></h1>
+  <div class="sub">5 atış,6 köşe. Kaleci seni okumaya çalışacak — sen okumadan at. Seriyi büyüt, puanı katla.</div>
+</header>
+
+<div class="topline">
+  <span>Tur <b id="roundLbl">0/5</b></span>
+  <span>Gol <b id="goalLbl">0</b></span>
+  <span>Seri <b id="streakLbl">0</b></span>
+  <span>Rekor <b class="highlight" id="bestLbl">0</b></span>
+</div>
+
+<div class="stage" id="stage">
+  <div class="goal-frame" id="goalFrame">
+    <div class="net"></div>
+    <div class="zones" id="zones"></div>
+    <div class="keeper" id="keeper" style="transform: translateX(0);">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#5ad1ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="20" cy="9" r="4.4" fill="rgba(90,209,255,0.18)"/>
+        <path d="M20 13.5 V25 M20 17 L10 21 M20 17 L30 21 M20 25 L13 35 M20 25 L27 35"/>
+      </svg>
+    </div>
+    <div class="ball" id="ball"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+  <div class="pips" id="pips"></div>
+  <div class="hint" id="hint"><b>Bir köşe seç</b> ve atışını yap.</div>
+  <div class="actions" id="actions">
+    <button class="btn primary" id="shootHintBtn" style="display:none;">Başla</button>
+    <button class="btn" id="restartBtn" style="display:none;">Tekrar Oyna</button>
+    <a class="btn amber" href="liderlik.html" id="lbBtn" style="display:none;">Liderliğe Bak</a>
+  </div>
+</div>
+
+<div class="finish" id="finish">
+  <div class="big" id="finScore">0</div>
+  <div class="lbl">puan</div>
+  <div class="fin-stats">
+    <span>Gol: <b id="finGoals">0/5</b></span>
+    <span>En uzun seri: <b id="finStreak">0</b></span>
+    <span>Rekor: <b id="finBest">0</b></span>
+    <span id="finNew" style="color:var(--amber);display:none;">YENİ REKOR</span>
+  </div>
+  <div class="row">
+    <button class="btn primary" id="againBtn">Tekrar Oyna</button>
+    <a class="btn" href="liderlik.html">Liderlik Tablosu</a>
+  </div>
+</div>
+
+<div class="mini-lb">
+  <h3>Penaltı Kralları <a href="liderlik.html">tümü →</a></h3>
+  <div id="mlbList"><div class="mlb-empty">Yükleniyor…</div></div>
+</div>
+
+<footer>SAHA · Penaltı · skorların günlük görevlere ve liderliğe akar</footer>
+
+<script src="js/saha-core.js?v=15"></script>
+<script>
+(function () {
+  'use strict';
+  if (window.SAHA && SAHA.applyTheme) SAHA.applyTheme();
+
+  var ROUNDS = 5;
+  var ZONE_NAMES = ['sol üst', 'sol orta', 'sol alt', 'sağ üst', 'sağ orta', 'sağ alt'];
+  var state = { round: 0, goals: 0, streak: 0, bestStreak: 0, running: false, busy: false, started: false };
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('saha_best_penalti') || '0', 10) || 0; } catch (e) {}
+
+  var zonesEl = document.getElementById('zones');
+  var ball = document.getElementById('ball');
+  var keeper = document.getElementById('keeper');
+  var verdict = document.getElementById('verdict');
+  var hint = document.getElementById('hint');
+  var pipsEl = document.getElementById('pips');
+  var finishEl = document.getElementById('finish');
+  var restartBtn = document.getElementById('restartBtn');
+  var lbBtn = document.getElementById('lbBtn');
+  var shootHintBtn = document.getElementById('shootHintBtn');
+
+  // 6 köşe
+  for (var i = 0; i < 6; i++) {
+    var b = document.createElement('button');
+    b.className = 'zone';
+    b.dataset.z = String(i);
+    b.setAttribute('aria-label', 'Köşe: ' + ZONE_NAMES[i]);
+    b.addEventListener('click', onZone);
+    zonesEl.appendChild(b);
+  }
+
+  // Pips
+  function paintPips() {
+    var html = '';
+    for (var i = 0; i < ROUNDS; i++) {
+      var cls = 'pip';
+      if (i < state.round) cls += (state.marks && state.marks[i] === 1) ? ' g' : ' m';
+      else if (i === state.round && state.running) cls += ' now';
+      html += '<div class="' + cls + '"></div>';
+    }
+    pipsEl.innerHTML = html;
+    document.getElementById('roundLbl').textContent = state.round + '/' + ROUNDS;
+    document.getElementById('goalLbl').textContent = state.goals;
+    document.getElementById('streakLbl').textContent = state.streak;
+    document.getElementById('bestLbl').textContent = best;
+  }
+
+  function resetGame() {
+    state.round = 0; state.goals = 0; state.streak = 0; state.bestStreak = 0;
+    state.running = true; state.busy = false; state.started = true; state.marks = [];
+    finishEl.classList.remove('show');
+    restartBtn.style.display = 'none';
+    lbBtn.style.display = 'none';
+    shootHintBtn.style.display = 'none';
+    verdict.className = 'verdict';
+    hint.innerHTML = '<b>Bir köşe seç</b> ve atışını yap.';
+    var zs = zonesEl.children;
+    for (var i = 0; i < zs.length; i++) { zs[i].className = 'zone'; zs[i].disabled = false; }
+    ball.style.transition = 'none';
+    ball.style.transform = 'translate(0,0) scale(1)';
+    ball.style.opacity = '1';
+    keeper.style.transition = 'none';
+    keeper.style.transform = 'translateX(0)';
+    void ball.offsetWidth;
+    ball.style.transition = '';
+    keeper.style.transition = '';
+    paintPips();
+  }
+
+  function zoneVec(z) {
+    //6 kutu → kale içinde roughly koordinat (x:-1..1, y:0..1)
+    var col = z % 3, row = Math.floor(z / 3);
+    return { x: (col - 1) * 0.62, y: row === 0 ? 0.78 : 0.28 };
+  }
+
+  function onZone(e) {
+    if (!state.running || state.busy) return;
+    var z = parseInt(e.currentTarget.dataset.z, 10);
+    shoot(z);
+  }
+
+  function shoot(z) {
+    state.busy = true;
+    var zs = zonesEl.children;
+    for (var i = 0; i < zs.length; i++) zs[i].disabled = true;
+    zs[z].classList.add('shot');
+
+    // Kaleci: hafif "okuma" eğilimi — ilk atışta rastgele, sonrakilerde
+    // oyuncunun en çok kullandığı köşeye biraz kayar (adaletli: %25 bias)
+    var keeperZone;
+    var used = state.marksUsed || (state.marksUsed = [0,0,0,0,0,0]);
+    var totalUsed = used.reduce(function (a, b) { return a + b; }, 0);
+    if (totalUsed > 0 && Math.random() < 0.25) {
+      var maxV = Math.max.apply(null, used);
+      var cands = [];
+      for (var k = 0; k < 6; k++) if (used[k] === maxV) cands.push(k);
+      keeperZone = cands[Math.floor(Math.random() * cands.length)];
+    } else {
+      keeperZone = Math.floor(Math.random() * 6);
+    }
+
+    var v = zoneVec(z);
+    var frame = document.getElementById('goalFrame');
+    var fw = frame.clientWidth, fh = frame.clientHeight;
+    var tx = v.x * (fw * 0.30);
+    var ty = -(v.y * fh * 0.62);
+
+    ball.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(0.9)';
+    var kv = zoneVec(keeperZone);
+    keeper.style.transform = 'translateX(' + (kv.x * fw * 0.30) + 'px)';
+
+    var saved = (keeperZone === z);
+    used[z]++;
+
+    setTimeout(function () {
+      if (saved) {
+        zs[z].classList.remove('shot');
+        zs[z].classList.add('saved');
+        zs[keeperZone].classList.add('keeper');
+        showVerdict('KURTARIŞ', 'kurtaris');
+        state.streak = 0;
+        state.marks.push(0);
+        hint.innerHTML = 'Kaleci köşeyi okudu! <b>Sıradaki atışa odaklan.</b>';
+        if (window.SAHA && SAHA.sfx) SAHA.sfx.play('lose');
+      } else {
+        zs[z].classList.add('goal-flash');
+        showVerdict('GOL', 'gol');
+        state.goals++;
+        state.streak++;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.marks.push(1);
+        var bonus = state.streak >= 2 ? (state.streak - 1) * 5 : 0;
+        hint.innerHTML = 'Gol! Seri <b>' + state.streak + '</b> — puan katlısı aktif.';
+        if (window.SAHA && SAHA.sfx) SAHA.sfx.play('win');
+      }
+      state.round++;
+      paintPips();
+
+      setTimeout(function () {
+        if (state.round >= ROUNDS) { endGame(); return; }
+        for (var i = 0; i < zs.length; i++) { zs[i].className = 'zone'; zs[i].disabled = false; }
+        ball.style.transition = 'none';
+        ball.style.transform = 'translate(0,0) scale(1)';
+        keeper.style.transition = 'none';
+        keeper.style.transform = 'translateX(0)';
+        void ball.offsetWidth;
+        ball.style.transition = '';
+        keeper.style.transition = '';
+        state.busy = false;
+        verdict.className = 'verdict';
+      }, 950);
+    }, 480);
+  }
+
+  function showVerdict(text, cls) {
+    verdict.textContent = text;
+    verdict.className = 'verdict show ' + cls;
+    if (window.SAHA && SAHA.sfx) SAHA.sfx.play(cls === 'gol' ? 'post' : 'like');
+  }
+
+  function calcScore() {
+    var base = state.goals * 20;
+    var streakBonus = state.bestStreak >= 3 ? (state.bestStreak - 2) * 10 : 0;
+    var perfect = state.goals === ROUNDS ? 30 : 0;
+    return base + streakBonus + perfect;
+  }
+
+  function endGame() {
+    state.running = false;
+    state.busy = false;
+    var score = calcScore();
+    var isRecord = score > best;
+    if (isRecord) {
+      best = score;
+      try { localStorage.setItem('saha_best_penalti', String(best)); } catch (e) {}
+    }
+    document.getElementById('finScore').textContent = score;
+    document.getElementById('finGoals').textContent = state.goals + '/' + ROUNDS;
+    document.getElementById('finStreak').textContent = state.bestStreak;
+    document.getElementById('finBest').textContent = best;
+    document.getElementById('finNew').style.display = isRecord ? 'inline' : 'none';
+    finishEl.classList.add('show');
+    restartBtn.style.display = '';
+    lbBtn.style.display = '';
+    hint.innerHTML = state.goals === ROUNDS
+      ? '<b>Tam isabet!</b> Kalecin hiç şansı olmadı.'
+      : (state.goals >= 3 ? '<b>Fena değil ama rekoru kırabilirsin.</b>' : '<b>Kaleci günündeydi. Tekrar dene.</b>');
+    paintPips();
+    // Skoru gönder → görevler + liderlik + rozet
+    try {
+      if (window.SAHA && SAHA.submitScore) SAHA.submitScore('penalti', score, { goals: state.goals, streak: state.bestStreak });
+    } catch (e) {}
+    setTimeout(loadMiniLb, 900);
+  }
+
+  function loadMiniLb() {
+    var box = document.getElementById('mlbList');
+    fetch('/api/leaderboard/game/penalti', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (list) {
+        if (!Array.isArray(list) || !list.length) {
+          box.innerHTML = '<div class="mlb-empty">İlk skor senin olsun — tahtada henüz kimse yok.</div>';
+          return;
+        }
+        box.innerHTML = list.slice(0, 5).map(function (e, i) {
+          var bot = e.isBot ? '<span class="mlb-bot">BOT</span>' : '';
+          return '<div class="mlb-row"><span class="mlb-rank">' + (i + 1) + '</span>' +
+            '<span class="mlb-name">' + String(e.username || '?').replace(/</g, '&lt;') + '</span>' + bot +
+            '<span class="mlb-score">' + (e.total_score || 0) + '</span></div>';
+        }).join('');
+      })
+      .catch(function () { box.innerHTML = '<div class="mlb-empty">Liderlik yüklenemedi.</div>'; });
+  }
+
+  shootHintBtn.addEventListener('click', resetGame);
+  restartBtn.addEventListener('click', resetGame);
+  document.getElementById('againBtn').addEventListener('click', function () {
+    resetGame();
+    document.getElementById('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  resetGame();
+  loadMiniLb();
+})();
+</script>
+</body>
+</html>

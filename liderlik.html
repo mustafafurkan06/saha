@@ -11,7 +11,7 @@
 <title>LİDERLİK — SAHA Liderlik Tablosu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=15">
+<link rel="stylesheet" href="css/themes.css?v=16">
 <style>
   html{ overflow-x:clip; }
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
@@ -25,10 +25,10 @@
   h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(244,185,66,0.3); }
   h1 span{ color:var(--amber); }
   .sub{ color:var(--grey); font-size:14px; margin-top:6px; }
-  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:9px 14px; border-radius:16px; transition: all .15s; }
   .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
 
-  .tab-bar{ z-index:1; display:flex; gap:0; margin-top:18px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .tab-bar{ z-index:1; display:flex; flex-wrap:wrap; gap:0; margin-top:18px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
   .tab{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; padding:10px 24px; text-transform:uppercase; cursor:pointer; background:var(--navy-2); color:var(--grey); transition: all .15s; border:none; border-right:1px solid var(--line); }
   .tab:last-child{ border-right:none; }
   .tab.active{ background:rgba(244,185,66,0.1); color:var(--amber); }
@@ -55,6 +55,11 @@
 
   @media (max-width: 600px) {
     .lb-row { grid-template-columns: 30px 32px 1fr 70px 26px; gap: 4px; padding: 10px 8px; }
+    .tab{ padding:9px 14px; font-size:10px; letter-spacing:0.03em; }
+  .game-pills{ z-index:1; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:16px; }
+  .g-pill{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.05em; text-transform:uppercase; padding:8px 14px; border:1px solid var(--line); border-radius:16px; background:var(--navy-2); color:var(--grey); cursor:pointer; transition:all .15s; min-height:34px; }
+  .g-pill:hover{ border-color:var(--pitch); color:var(--chalk); }
+  .g-pill.active{ background:rgba(244,185,66,.12); border-color:var(--amber); color:var(--amber); }
     .lb-header { grid-template-columns: 30px 32px 1fr 70px 26px; gap: 4px; padding: 0 8px 8px; }
     .user-stats { gap: 16px; padding: 16px 12px; }
   }
@@ -81,7 +86,10 @@
   <button class="tab" data-tab="alltime">TÜM ZAMANLAR</button>
   <button class="tab" data-tab="season">SEZON</button>
   <button class="tab" data-tab="teams">⚽ TAKIMLAR</button>
+  <button class="tab" data-tab="games">OYUNLAR</button>
 </div>
+
+<div id="gamePills" class="game-pills" style="display:none;"></div>
 
 <div id="leaderboardContainer" class="leaderboard"></div>
 
@@ -94,8 +102,15 @@
 <script src="js/saha-core.js?v=15"></script>
 <script>
   let currentTab = 'daily';
+  let currentGame = 'golcu';
+  const GAME_LIST = [
+    { id: 'golcu', name: 'Golcü' }, { id: 'rota', name: 'Rota' }, { id: 'kayip11', name: 'Kayıp11' },
+    { id: 'izgara9', name: 'İzgara9' }, { id: 'anagram', name: 'Anagram' }, { id: 'draft', name: 'Draft' },
+    { id: 'ortak-futbolcu', name: 'Ortak FC' }, { id: 'kariyer', name: 'Kariyer' }, { id: 'piyasa', name: 'Piyasa' },
+    { id: '38-0', name: '38-0' }, { id: 'tesis', name: 'Tesis' }, { id: 'penalti', name: 'Penaltı' }
+  ];
 
-  function renderLeaderboard(entries) {
+  function renderLeaderboard(entries, col5) {
     const container = document.getElementById('leaderboardContainer');
     if (!entries || entries.length === 0) {
       container.innerHTML = `
@@ -107,7 +122,7 @@
     }
 
     const user = SAHA.getLocalUser();
-    let html = `<div class="lb-header"><div></div><div></div><div>Oyuncu</div><div>Puan</div><div>🎖️</div></div>`;
+    let html = `<div class="lb-header"><div></div><div></div><div>Oyuncu</div><div>Puan</div><div>${col5 || '🎖️'}</div></div>`;
     
     let userRank = '-';
     let userScore = 0;
@@ -233,12 +248,46 @@
     }
   }
 
+  async function renderGameLeaderboard() {
+    const container = document.getElementById('leaderboardContainer');
+    const pills = document.getElementById('gamePills');
+    if (pills && !pills.dataset.built) {
+      pills.innerHTML = GAME_LIST.map(g => `<button class="g-pill${g.id === currentGame ? ' active' : ''}" data-g="${g.id}">${g.name}</button>`).join('');
+      pills.dataset.built = '1';
+      pills.querySelectorAll('.g-pill').forEach(p => p.addEventListener('click', () => {
+        currentGame = p.dataset.g;
+        pills.querySelectorAll('.g-pill').forEach(x => x.classList.toggle('active', x === p));
+        renderGameLeaderboard();
+      }));
+    }
+    container.innerHTML = `<div class="lb-empty">Yükleniyor...</div>`;
+    try {
+      const res = await fetch('/api/leaderboard/game/' + encodeURIComponent(currentGame), { cache: 'no-store' });
+      const entries = await res.json();
+      if (Array.isArray(entries) && entries.length) {
+        entries.forEach(e => { e.badge_count = e.best || 0; });
+        renderLeaderboard(entries, 'Rekor');
+      } else {
+        container.innerHTML = `<div class="lb-empty">Bu oyunda henüz puan yok. İlk sen oyna!</div>`;
+        document.getElementById('userStats').style.display = 'none';
+      }
+    } catch (e) {
+      container.innerHTML = `<div class="lb-empty">Oyun liderliği yüklenemedi.</div>`;
+    }
+  }
+
   function loadTab() {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelector(`.tab[data-tab="${currentTab}"]`).classList.add('active');
     
     document.getElementById('leaderboardContainer').innerHTML = `<div class="lb-empty">Yükleniyor...</div>`;
-    
+    const pillsEl = document.getElementById('gamePills');
+    if (pillsEl) pillsEl.style.display = currentTab === 'games' ? 'flex' : 'none';
+
+    if (currentTab === 'games') {
+      renderGameLeaderboard();
+      return;
+    }
     if (currentTab === 'teams') {
       renderTeamLeaderboard();
       return;
@@ -282,8 +331,8 @@
 <div class="saha-ad-container saha-ad-horizontal"></div>
 <footer>
   <div style="display:flex; gap:16px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
-    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">Hakkında</a>
-    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase;">İletişim</a>
+    <a href="hakkinda.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; display:inline-block; padding:9px 6px;">Hakkında</a>
+    <a href="iletisim.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.05em; text-transform:uppercase; display:inline-block; padding:9px 6px;">İletişim</a>
   </div>
   <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>LİDERLİK</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.1</span></div>
 </footer>

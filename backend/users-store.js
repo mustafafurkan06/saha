@@ -144,6 +144,7 @@ const BADGE_DEFINITIONS = {
   anagram_first: { name: 'Anagram', icon: '🔤', game: 'anagram' },
   t38_first: { name: '38-0', icon: '🛡️', game: '38-0' },
   ortak_first: { name: 'Ortak FC', icon: '🤝', game: 'ortak-futbolcu' },
+  penalti_first: { name: 'Penaltı', icon: '🥅', game: 'penalti' },
   lvl_5: { name: 'Seviye 5', icon: '🥉', threshold: 1400 },
   lvl_10: { name: 'Seviye 10', icon: '🏅', threshold: 8000 },
   lvl_15: { name: 'Seviye 15', icon: '🏆', threshold: 40000 },
@@ -206,6 +207,25 @@ function getLeaderboard(period) {
   }
   list.sort((a, b) => b.total_score - a.total_score);
   return list;
+}
+
+function getGameLeaderboard(game, limit) {
+  const data = ensureLoaded();
+  const g = String(game || '');
+  const map = {};
+  for (const s of data.scores) {
+    if (s.game !== g) continue;
+    const userObj = data.users[s.user_id];
+    const username = userObj ? userObj.username : ('Kullanıcı ' + s.user_id);
+    if (!map[s.user_id]) {
+      map[s.user_id] = { id: s.user_id, username, total_score: 0, best: 0, isBot: !!(userObj && userObj.isBot) };
+    }
+    map[s.user_id].total_score += s.score || 0;
+    if ((s.score || 0) > map[s.user_id].best) map[s.user_id].best = s.score || 0;
+  }
+  const list = Object.values(map);
+  list.sort((a, b) => b.total_score - a.total_score);
+  return list.slice(0, limit || 20);
 }
 
 // Profil kişiselleştirme (avatar takımı + profil görünümü)
@@ -280,4 +300,4 @@ function setPremium(userId, isPremium) {
   return false;
 }
 
-module.exports = { init, findOrCreateUser, findUserByUsername, loginUser, addScore, getLeaderboard, getSeasonTable, getProfile, setProfile, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, markBot, BADGE_DEFINITIONS };
+module.exports = { init, findOrCreateUser, findUserByUsername, loginUser, addScore, getLeaderboard, getGameLeaderboard, getSeasonTable, getProfile, setProfile, getBadgesForUser, resetScores, getUserScores, getUserTotalScore, setPremium, markBot, BADGE_DEFINITIONS };

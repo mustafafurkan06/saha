@@ -1831,6 +1831,47 @@
     });
   }
 
+  // ===== YAYIN KONTROLÜ =====
+  function renderRelease() {
+    var list = $('release-list');
+    if (!list) return;
+    var t = window.getAdminToken ? window.getAdminToken() : null;
+    if (!t) { list.innerHTML = '<div class="empty-msg">Oturum yok — panele tekrar giriş yapın.</div>'; return; }
+    list.innerHTML = '<div class="empty-msg">Kontrol ediliyor...</div>';
+    fetch('/api/admin/release-check', { headers: { 'x-admin-token': t }, cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) { list.innerHTML = '<div class="empty-msg">' + d.error + '</div>'; return; }
+        list.innerHTML = (d.checks || []).map(function (c) {
+          var cls = c.ok ? 'rel-ok' : (c.warn ? 'rel-warn' : 'rel-bad');
+          return '<div class="rel-row ' + cls + '"><span class="rel-ico">' + (c.ok ? '\u2713' : '\u2717') +
+            '</span><div><b>' + c.label + '</b><div class="text-muted" style="font-size:12px; font-weight:400;">' + c.detail + '</div></div></div>';
+        }).join('');
+        var sc = $('release-score');
+        if (sc) sc.innerHTML = '<b>' + d.score + '</b> kontrol geçti' + (d.ok ? ' — yayına hazır.' : ' — eksikler giderilmeli.');
+      })
+      .catch(function () { list.innerHTML = '<div class="empty-msg">Sunucuya ulaşılamadı.</div>'; });
+  }
+
+  function bindRelease() {
+    var rb = $('release-refresh');
+    if (rb) rb.addEventListener('click', renderRelease);
+    var bb = $('release-backup');
+    if (bb) bb.addEventListener('click', function () {
+      var t = window.getAdminToken ? window.getAdminToken() : null;
+      if (!t) { toast('Oturum süresi doldu.', 'error'); return; }
+      bb.disabled = true;
+      fetch('/api/admin/backup-snapshot', { method: 'POST', headers: { 'x-admin-token': t } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          bb.disabled = false;
+          toast(d.ok ? ('Yedek alındı: ' + d.files + ' dosya') : 'Yedek alınamadı.', d.ok ? 'success' : 'error');
+          renderRelease();
+        })
+        .catch(function () { bb.disabled = false; toast('Yedek hatası.', 'error'); });
+    });
+  }
+
   function setupNavigation() {
     var navItems = document.querySelectorAll('.nav-item[data-page]');
     if (!navItems.length) return;
@@ -1842,6 +1883,7 @@
         document.querySelectorAll('.page').forEach(function (sec) {
           sec.classList.toggle('active', sec.id === 'page-' + page);
         });
+        if (page === 'release') { renderRelease(); }
         if (page === 'about') {
           var activeTab = document.querySelector('.game-tab.active');
           if (!activeTab) {
@@ -1884,6 +1926,7 @@
     if (exportBtn) exportBtn.addEventListener('click', function () { download('saha-oyuncular.json', JSON.stringify(players, null, 2), 'application/json'); toast('Oyuncular dışa aktarıldı.', 'success'); });
     var backupBtn = $('backup-download');
     if (backupBtn) backupBtn.addEventListener('click', function () { download('saha-oyuncu-yedek.json', JSON.stringify(players, null, 2), 'application/json'); toast('Yedek indirildi.', 'success'); });
+    bindRelease();
     var importBtn = $('import-btn');
     if (importBtn) importBtn.addEventListener('click', function () {
       var input = document.createElement('input');

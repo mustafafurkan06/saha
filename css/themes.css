@@ -292,6 +292,27 @@ body.theme-buz h1{ text-shadow:0 0 34px rgba(90,209,255,0.40); }
 body.theme-buz .lb-row.me{ border-color:var(--pitch); background:rgba(90,209,255,0.06); }
 body.theme-buz .game-card:hover{ box-shadow:0 16px 40px rgba(90,209,255,0.18); }
 body.theme-buz .game-card::before{ background:linear-gradient(160deg, rgba(90,209,255,0.06), transparent 60%); }
+/* İmza: düşen kar taneleri + altta buz birikintisi */
+body.theme-buz::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    radial-gradient(2.5px 2.5px at 18% 22%, rgba(255,255,255,0.40), transparent 60%),
+    radial-gradient(1.8px 1.8px at 72% 14%, rgba(220,245,255,0.35), transparent 60%),
+    radial-gradient(2.2px 2.2px at 42% 38%, rgba(255,255,255,0.30), transparent 60%),
+    radial-gradient(1.5px 1.5px at 86% 46%, rgba(210,240,255,0.42), transparent 60%),
+    radial-gradient(2.8px 2.8px at 8% 58%, rgba(255,255,255,0.28), transparent 60%),
+    radial-gradient(1.6px 1.6px at 58% 66%, rgba(230,248,255,0.35), transparent 60%),
+    radial-gradient(2.4px 2.4px at 32% 78%, rgba(255,255,255,0.30), transparent 60%),
+    radial-gradient(1.4px 1.4px at 92% 84%, rgba(220,245,255,0.30), transparent 60%);
+  background-size:520px 520px;
+}
+body.theme-buz::after{
+  content:''; position:fixed; left:0; right:0; bottom:0; height:26vh; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(60% 100% at 30% 100%, rgba(180,230,255,0.15), transparent 70%),
+    radial-gradient(50% 100% at 75% 100%, rgba(150,220,255,0.13), transparent 70%),
+    linear-gradient(to top, rgba(120,210,255,0.10), transparent);
+}
 
 /* ---------- GÜN BATIMI — Faz5 ---------- */
 body.theme-gunbatimi{
@@ -308,6 +329,22 @@ body.theme-gunbatimi h1{ text-shadow:0 0 34px rgba(255,157,92,0.40); }
 body.theme-gunbatimi .lb-row.me{ border-color:var(--pitch); background:rgba(255,157,92,0.06); }
 body.theme-gunbatimi .game-card:hover{ box-shadow:0 16px 40px rgba(255,157,92,0.18); }
 body.theme-gunbatimi .game-card::before{ background:linear-gradient(160deg, rgba(255,157,92,0.07), transparent 60%); }
+/* İmna: alçakan güneş diski + sıcak ufuk bantları */
+body.theme-gunbatimi::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(340px 210px at 50% 72%, rgba(255,190,90,0.28), rgba(255,140,70,0.10) 55%, transparent 72%),
+    radial-gradient(130px 130px at 50% 73%, rgba(255,228,155,0.55), rgba(255,180,80,0.16) 60%, transparent 75%),
+    repeating-linear-gradient(180deg, rgba(255,170,110,0.05) 0 2px, transparent 2px 12px);
+}
+body.theme-gunbatimi::after{
+  content:''; position:fixed; left:0; right:0; bottom:0; height:22vh; z-index:0; pointer-events:none;
+  background:
+    linear-gradient(to top, rgba(35,15,45,0.88), rgba(35,15,45,0.0)),
+    repeating-linear-gradient(90deg, rgba(20,8,26,0.55) 0 44px, rgba(20,8,26,0.0) 44px 58px, rgba(20,8,26,0.32) 58px 84px, rgba(20,8,26,0.0) 84px 116px);
+  -webkit-mask-image: linear-gradient(to top, black 30%, transparent);
+  mask-image: linear-gradient(to top, black 30%, transparent);
+}
 
 /* ---------- ORMAN FENERİ — Faz5 ---------- */
 body.theme-orman{
@@ -324,3 +361,24 @@ body.theme-orman h1{ text-shadow:0 0 34px rgba(74,222,128,0.38); }
 body.theme-orman .lb-row.me{ border-color:var(--pitch); background:rgba(74,222,128,0.06); }
 body.theme-orman .game-card:hover{ box-shadow:0 16px 40px rgba(74,222,128,0.18); }
 body.theme-orman .game-card::before{ background:linear-gradient(160deg, rgba(74,222,128,0.06), transparent 60%); }
+/* İmza: ateşböceği noktaları + sis + altta ağaç hattı dokusu */
+body.theme-orman::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    radial-gradient(1.8px 1.8px at 14% 30%, rgba(255,240,140,0.55), transparent 60%),
+    radial-gradient(1.4px 1.4px at 66% 20%, rgba(200,255,180,0.45), transparent 60%),
+    radial-gradient(2.0px 2.0px at 84% 52%, rgba(255,245,150,0.50), transparent 60%),
+    radial-gradient(1.5px 1.5px at 36% 64%, rgba(210,255,190,0.40), transparent 60%),
+    radial-gradient(1.7px 1.7px at 52% 80%, rgba(255,240,150,0.35), transparent 60%),
+    linear-gradient(to bottom, transparent 42%, rgba(220,255,235,0.05) 52%, transparent 62%);
+  background-size:460px 460px, 460px 460px, 460px 460px, 460px 460px, 460px 460px, 100% 100%;
+}
+body.theme-orman::after{
+  content:''; position:fixed; left:-5%; right:-5%; bottom:0; height:30vh; z-index:0; pointer-events:none;
+  background:
+    linear-gradient(to top, rgba(6,17,11,0.9), transparent 90%),
+    repeating-linear-gradient(66deg, rgba(6,17,11,0.55) 0 7px, transparent 7px 16px),
+    repeating-linear-gradient(-66deg, rgba(6,17,11,0.45) 0 7px, transparent 7px 16px);
+  -webkit-mask-image: linear-gradient(to top, black 45%, transparent);
+  mask-image: linear-gradient(to top, black 45%, transparent);
+}

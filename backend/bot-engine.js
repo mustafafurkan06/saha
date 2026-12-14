@@ -16,7 +16,7 @@ const PERSONAS = [
   'Izgara Bilgesi', 'Asist Makinesi', 'Krampon Ustasi', 'Lige Damgasi'
 ];
 
-const GAMES = ['golcu', 'rota', 'kayip11', 'izgara9', 'anagram', 'draft', 'ortak-futbolcu', 'kariyer', 'piyasa', '38-0'];
+const GAMES = ['golcu', 'rota', 'kayip11', 'izgara9', 'anagram', 'draft', 'ortak-futbolcu', 'kariyer', 'piyasa', '38-0', 'penalti'];
 
 const TEXT_POSTS = [
   'Bugun cok iyi oynadim, formdayim.',

@@ -683,6 +683,14 @@ router.get('/leaderboard/alltime', (req, res) => {
   }
 });
 
+router.get('/leaderboard/game/:game', (req, res) => {
+  try {
+    res.json(UsersStore.getGameLeaderboard(String(req.params.game || ''), 20));
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
 router.get('/badges/definitions', (req, res) => {
   try {
     res.json(UsersStore.BADGE_DEFINITIONS);
@@ -735,6 +743,86 @@ router.post('/admin/tesis/reset', AdminAuth.requireAdmin, (req, res) => {
     if (out.error) return res.status(400).json({ error: out.error });
     res.json({ ok: true, username: out.username, resetAt: out.resetAt });
   } catch (err) { handleError(res, err); }
+});
+
+// ---- Yayın öncesi kontrol (Admin) ----
+router.get('/admin/release-check', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const fs2 = require('fs');
+    const path2 = require('path');
+    const dataDir = path2.join(__dirname, 'data');
+    const checks = [];
+
+    const critical = ['tesis-data.json', 'users-data.json', 'feed-data.json', 'quests-data.json', 'seasons-data.json', 'challenges-data.json'];
+    const missing = critical.filter((f) => !fs2.existsSync(path2.join(dataDir, f)));
+    checks.push({ id: 'data', label: 'Kritik veri dosyaları', ok: missing.length === 0,
+      detail: missing.length ? ('Eksik: ' + missing.join(', ')) : (critical.length + ' dosya yerinde') });
+
+    const bDir = path2.join(dataDir, 'backups');
+    let bCount = 0;
+    try { bCount = fs2.readdirSync(bDir).filter((d) => d.indexOf('backup-') === 0).length; } catch (e) { bCount = 0; }
+    checks.push({ id: 'backup', label: 'Yedekleme', ok: bCount > 0, warn: bCount === 0,
+      detail: bCount > 0 ? (bCount + ' yedek klasörü var') : 'Henüz yedek alınmadı — aşağıdaki butonla alın' });
+
+    let lb = [];
+    try { lb = UsersStore.getLeaderboard('all'); } catch (e) { lb = []; }
+    const bots = lb.filter((e) => e.isBot);
+    const botScore = bots.reduce((a, b) => a + (b.total_score || 0), 0);
+    checks.push({ id: 'bot', label: 'Bot motoru', ok: bots.length >= 5 && botScore > 0,
+      detail: bots.length + ' bot, toplam ' + botScore + ' puan (liderlikte)' });
+
+    let qOk = false; let qDetail = '';
+    try {
+      const raw = JSON.parse(fs2.readFileSync(path2.join(dataDir, 'quests-data.json'), 'utf8'));
+      qOk = !!(raw && raw.daily && raw.daily.quests && raw.daily.quests.length > 0);
+      qDetail = qOk ? ('bugün ' + raw.daily.quests.length + ' görev üretilmiş') : 'görev seti henüz üretilmedi';
+    } catch (e) { qDetail = 'görev dosyası okunamadı: ' + e.message; }
+    checks.push({ id: 'quest', label: 'Günlük görev motoru', ok: qOk, detail: qDetail });
+
+    let tOk = false; let tDetail = '';
+    try {
+      const html = fs2.readFileSync(path2.join(__dirname, '..', 'tesis.html'), 'utf8');
+      tOk = html.indexOf('saha: 1400') >= 0 && html.indexOf('xiGrid') >= 0;
+      tDetail = tOk ? 'istemci fiyatları + İLK ON BİR işaretleri güncel' : 'tesis.html güncel değil (fiyat/XI işaretleri eksik)';
+    } catch (e) { tDetail = 'tesis.html okunamadı: ' + e.message; }
+    checks.push({ id: 'tesis', label: 'TESİS sayfası tutarlılığı', ok: tOk, detail: tDetail });
+
+    const envOk = !!process.env.ADMIN_PASSWORD;
+    checks.push({ id: 'admin', label: 'Admin anahtarı', ok: envOk, warn: !envOk,
+      detail: envOk ? '.env üzerinden tanımlı' : 'ADMIN_PASSWORD .env yok — varsayılan şifre aktif (DEĞİŞTİRİN)' });
+
+    checks.push({ id: 'up', label: 'Sunucu', ok: true,
+      detail: 'çalışma süresi ' + Math.max(1, Math.round(process.uptime() / 60)) + ' dk' });
+
+    const okCount = checks.filter((c) => c.ok).length;
+    res.json({ ok: okCount === checks.length, score: okCount + '/' + checks.length, checks });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// ---- Anlik yedek al (Admin) — data/*.json -> data/backups/backup-< zaman > ----
+router.post('/admin/backup-snapshot', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const fs2 = require('fs');
+    const path2 = require('path');
+    const dataDir = path2.join(__dirname, 'data');
+    const bDir = path2.join(dataDir, 'backups');
+    fs2.mkdirSync(bDir, { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+    const dest = path2.join(bDir, 'backup-' + stamp);
+    fs2.mkdirSync(dest, { recursive: true });
+    const files = fs2.readdirSync(dataDir).filter((f) => f.endsWith('.json'));
+    for (const f of files) fs2.copyFileSync(path2.join(dataDir, f), path2.join(dest, f));
+    const all = fs2.readdirSync(bDir).filter((d) => d.indexOf('backup-') === 0).sort();
+    while (all.length > 5) {
+      const old = all.shift();
+      try { fs2.rmSync(path2.join(bDir, old), { recursive: true, force: true }); } catch (e) {}
+    }
+    res.json({ ok: true, dir: 'data/backups/backup-' + stamp, files: files.length, totalBackups: Math.min(all.length + 1, 5) });
+  } catch (err) {
+    handleError(res, err);
+  }
 });
 
 router.get('/admin/feedback', AdminAuth.requireAdmin, (req, res) => {

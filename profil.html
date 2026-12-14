@@ -11,7 +11,7 @@
 <title>PROFİL — SAHA İstatistiklerim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=15">
+<link rel="stylesheet" href="css/themes.css?v=16">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
   /* ===== TEMA SİSTEMİ ===== */
@@ -23,7 +23,7 @@
   .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.28em; color:var(--amber); text-transform:uppercase; margin-bottom:8px; }
   h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:clamp(38px,9vw,60px); letter-spacing:0.03em; margin:0; color:var(--chalk); text-shadow: 0 0 30px rgba(63,163,77,0.35); }
   h1 span{ color:var(--pitch); }
-  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition: all .15s; }
+  .home-link{ display:inline-block; z-index:1; margin-bottom:14px; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--grey); text-decoration:none; text-transform:uppercase; border:1px solid var(--line); padding:9px 14px; border-radius:16px; transition: all .15s; }
   .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
 
   .profile-card{ z-index:1; width:100%; max-width:500px; background:var(--navy-2); border:1px solid var(--line); border-radius:14px; padding:28px; text-align:center; margin-top:10px; }
@@ -182,7 +182,7 @@
         // Rozet kataloğu: kazanılanlar + kilitliler (hangi seviyede/puanda açılır)
     const badgeLvlInfo = (SAHA.getLevelInfo ? SAHA.getLevelInfo(totalScore) : null);
     const level = badgeLvlInfo ? badgeLvlInfo.level : 1;
-    const ALL_GAMES = ['golcu','draft','piyasa','rota','kariyer','kayip11','izgara9','anagram','38-0','ortak-futbolcu','tesis'];
+    const ALL_GAMES = ['golcu','draft','piyasa','rota','kariyer','kayip11','izgara9','anagram','38-0','ortak-futbolcu','tesis','penalti'];
     const BADGE_CATALOG = [
       { key:'score_100',  icon:'⚽', name:'100 Puan',  test: totalScore>=100,   req:'100 puana ulaş' },
       { key:'score_500',  icon:'🥈', name:'500 Puan',  test: totalScore>=500,   req:'500 puana ulaş' },
@@ -201,7 +201,9 @@
       { key:'izgara9_first',  icon:'🧩', name:'Izgara 9',   test: !!gameStats['izgara9'],         req:'İzgara 9 oyununu oyna' },
       { key:'anagram_first',  icon:'🔤', name:'Anagram',    test: !!gameStats['anagram'],         req:'Anagram oyununu oyna' },
       { key:'t38_first',      icon:'🛡️', name:'38-0',       test: !!gameStats['38-0'],            req:'38-0 oyununu oyna' },
-      { key:'ortak_first',    icon:'🤝', name:'Ortak FC',   test: !!gameStats['ortak-futbolcu'],  req:'Ortak Futbolcu oyununu oyna' },
+      { key:'ortak_first',    icon:'🤝', name:'Ortak FC',   test: !!gameStats['ortak-futbolcu'],  req:'Ortak Futbolcu oyununu oyna' },
+
+
       { key:'tesis_first',    icon:'🏗️', name:'Tesis',        test: !!gameStats['tesis'],                 req:'Tesis oyununu oyna' },
       { key:'tesis_usta',     icon:'🧱', name:'Tesis Ustası',  test: !!(gameStats['tesis'] && gameStats['tesis'].max >= 500), req:'Tesis Gücü 500\'e ulaş' },
       { key:'oyun_asci',      icon:'⭐', name:'Oyun Ası',   test: ALL_GAMES.every(g => gameStats[g]), req:'Tüm oyunları oyna' },

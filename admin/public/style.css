@@ -946,3 +946,16 @@ label { font-size: 13px; color: var(--text-muted); display: flex; flex-direction
 .t38-act-btn.edit-btn::before { content: "✎"; font-size: 16px; line-height: 1; }
 .t38-act-btn.del-btn::before { content: "✕"; font-size: 14px; line-height: 1; font-weight: 700; }
 .modal-close::before { content: "✕"; font-size: 16px; line-height: 1; font-weight: 600; }
+
+
+/* ===== Yayın Kontrolü ===== */
+.rel-row{ display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid rgba(255,255,255,0.08); border-radius:8px; margin-bottom:8px; background:rgba(255,255,255,0.02); }
+.rel-ico{ font-weight:700; width:20px; text-align:center; flex:none; font-family:monospace; }
+.rel-row b{ font-size:13.5px; }
+.rel-ok{ border-left:3px solid #3fa34d; }
+.rel-ok .rel-ico{ color:#3fa34d; }
+.rel-warn{ border-left:3px solid #f4b942; }
+.rel-warn .rel-ico{ color:#f4b942; }
+.rel-bad{ border-left:3px solid #e05246; }
+.rel-bad .rel-ico{ color:#e05246; }
+#release-score b{ color:#3fa34d; }

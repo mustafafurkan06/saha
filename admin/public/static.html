@@ -39,6 +39,7 @@
       <button class="nav-item" data-page="about"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span>Oyunlar</span></button>
       <button class="nav-item" data-page="updates"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5V9H15"/><path d="M12 8v4.2l3 1.8"/></svg></span><span>Güncelleme</span></button>
       <button class="nav-item" data-page="backup"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h11l3.5 3.5v13.5H5z"/><path d="M8.5 3.5v5.5h7V3.5"/><rect x="8" y="13.5" width="8" height="5.5" rx="1"/></svg></span><span>Yedekleme</span></button>
+      <button class="nav-item" data-page="release"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h10M4 12h10M4 18.5h7"/><path d="M15.5 17.5l2 2 4-4.5"/></svg></span><span>Yayın Kontrolü</span></button>
       <button class="nav-item" data-page="agent"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5 9.3 11.7 4.5 10l4.8-1.7z"/><path d="M18 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg></span><span>Ajan</span></button>
       <button class="nav-item" data-page="badges"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.2"/><path d="M8.6 13.4 7.4 21l4.6-2.3L16.6 21l-1.2-7.6"/></svg></span><span>Rozetler</span></button>
       <button class="nav-item" data-page="feedback"><span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9.5a6 6 0 1 0-12 0c0 5.5-2.5 7-2.5 7h17S18 15 18 9.5"/><path d="M10 20.5a2.3 2.3 0 0 0 4 0"/></svg></span><span>Bildirimler</span><span class="nav-count hidden" id="fb-count"></span></button>
@@ -246,6 +247,34 @@
     </section>
 
     <!-- ============ OYUN YÖNETİMİ ============ -->
+    <section class="page" id="page-release">
+      <div class="page-head">
+        <div>
+          <h1>Yayın Kontrolü</h1>
+          <span class="page-sub">Yayına almadan önce prosedür — tek tıkla denetim</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="release-refresh" class="btn btn-primary">Kontrolü Yenile</button>
+          <button id="release-backup" class="btn btn-success">Sunucu Yedeği Al</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Kontrol Listesi</h3></div>
+        <div id="release-list"><div class="empty-msg">Kontrol ediliyor...</div></div>
+        <div id="release-score" style="margin-top:10px; font-size:14px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Yayın Öncesi Hatırlatma</h3></div>
+        <ol class="text-muted" style="line-height:2; padding-left:22px; margin:0;">
+          <li>Kontrol listesi tam yeşil olana kadar bekle.</li>
+          <li><b>Sunucu Yedeği Al</b> — son yedek zamanı kontrol listesinde görünür.</li>
+          <li>Değişiklikleri <b>master</b> dalına push et; Render otomatik yayınlar.</li>
+          <li>Yayından sonra ana sayfa, TESİS ve bir oyunu telefondan kontrol et.</li>
+          <li>Sorun olursa yedekler: <code>backend/data/backups/</code></li>
+        </ol>
+      </div>
+    </section>
+
     <section class="page" id="page-about">
       <div class="page-head">
         <div>

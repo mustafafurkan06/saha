@@ -66,7 +66,7 @@ function mulberry32(a) {
 const GAME_NAMES = {
   'golcu': 'Golcü', 'rota': 'Rota', 'kayip11': 'Kayıp11', 'izgara9': 'İzgara9',
   'anagram': 'Anagram', 'draft': 'Draft', 'ortak-futbolcu': 'Ortak Futbolcu',
-  'kariyer': 'Kariyer', 'piyasa': 'Piyasa', '38-0': '38-0', 'tesis': 'Tesis'
+  'kariyer': 'Kariyer', 'piyasa': 'Piyasa', '38-0': '38-0', 'tesis': 'Tesis', 'penalti': 'Penaltı'
 };
 
 const POOL = [
@@ -121,10 +121,21 @@ const POOL = [
   {
     id: 'hard150', title: 'Tek oyunda 150+ puan', xp: 65, target: 150,
     match: (ev) => (ev.type === 'score' && ev.score >= 150 ? ev.score : 0)
-  }
+  },
+  // Gece paketi — görev çeşitliliği
+  { id: 'earn600', title: 'Bugün 600 puan kazan', xp:80, target:600, match: (ev) => (ev.type === 'score' ? Math.max(0, ev.score ||0) :0) },
+  { id: 'earn800', title: 'Bugün 800 puan kazan', xp:95, target:800, match: (ev) => (ev.type === 'score' ? Math.max(0, ev.score ||0) :0) },
+  { id: 'play10', title: '10 oyun oyna', xp:90, target:10, match: (ev) => (ev.type === 'score' ?1:0) },
+  { id: 'distinct4', title: '4 farklı oyun oyna', xp:75, target:4, distinct: true, match: (ev) => (ev.type === 'score' ? ev.game : null) },
+  { id: 'hard250', title: 'Tek oyunda 250+ puan', xp:85, target:250, match: (ev) => (ev.type === 'score' && ev.score >=250 ? ev.score :0) },
+  { id: 'hard500', title: 'Tek oyunda 500+ puan', xp:100, target:500, match: (ev) => (ev.type === 'score' && ev.score >=500 ? ev.score :0) },
+  { id: 'twoBig', title: 'İki oyunda 100+ puan', xp:70, target:2, match: (ev) => (ev.type === 'score' && ev.score >=100 ?1:0) },
+  { id: 'threeBig', title: 'Üç oyunda 100+ puan', xp:85, target:3, match: (ev) => (ev.type === 'score' && ev.score >=100 ?1:0) },
+  { id: 'pen60', title: "Penaltı'da3 gol at", xp:60, target:60, match: (ev) => (ev.type === 'score' && ev.game === 'penalti' ? Math.max(0, ev.score ||0) :0) },
+  { id: 'pen3', title: "Penaltı'da3 maç oyna", xp:45, target:3, match: (ev) => (ev.type === 'score' && ev.game === 'penalti' ?1:0) },
 ];
 // Oyun başına3'lük görevler (havuzu genişletir → tekrarsızlık)
-['golcu', 'kayip11', 'izgara9', 'anagram', 'draft', 'ortak-futbolcu', 'kariyer', 'piyasa', 'tesis'].forEach((g) => {
+['golcu', 'kayip11', 'izgara9', 'anagram', 'draft', 'ortak-futbolcu', 'kariyer', 'piyasa', 'tesis', 'penalti'].forEach((g) => {
   POOL.push({
     id: 'play_' + g, title: (GAME_NAMES[g] || g) + ' oyununu 3 kez oyna', xp: 45, target: 3,
     match: (ev) => (ev.type === 'score' && ev.game === g ? 1 : 0)
