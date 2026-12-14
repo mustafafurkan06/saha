@@ -410,6 +410,27 @@
 .mp-actions{ grid-template-columns:1fr 1fr; }
 .mp-cup{ grid-column:1 / -1; }
 .hidden{ display:none; }
+/* İLK ON BİR */
+.xi-status{ font-family:'JetBrains Mono',monospace; font-size:10px; padding:9px 11px; border-radius:8px; margin-bottom:10px; line-height:1.45; }
+.xi-status.ok{ color:var(--pitch); background:rgba(63,163,77,.1); border:1px solid rgba(63,163,77,.35); }
+.xi-status.err{ color:#ff8a3c; background:rgba(255,138,60,.08); border:1px solid rgba(255,138,60,.3); }
+.xi-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+.xi-slot{ min-height:60px; background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:7px 7px 6px; cursor:pointer; text-align:left; transition:all .15s; color:var(--chalk); }
+.xi-slot:hover{ border-color:var(--pitch); }
+.xi-slot.on{ border-color:var(--amber); background:rgba(244,185,66,.14); box-shadow:0 0 12px rgba(244,185,66,.2); }
+.xi-slot.empty{ border-style:dashed; }
+.xi-slot .xi-pos{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:8.5px; color:var(--amber); background:rgba(244,185,66,.12); border-radius:5px; padding:1px 5px; }
+.xi-slot .xi-name{ display:block; font-size:11.5px; font-weight:600; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.xi-slot .xi-meta{ display:block; font-family:'JetBrains Mono',monospace; font-size:8.5px; color:var(--grey); margin-top:3px; }
+.xi-slot.inj .xi-name{ color:var(--red); }
+.xi-hint{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--grey); margin-top:9px; text-align:center; }
+.xi-pool{ width:100%; text-align:left; cursor:pointer; background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:flex; align-items:center; gap:10px; color:var(--chalk); transition:all .15s; min-height:46px; }
+.xi-pool:hover{ border-color:var(--pitch); }
+.xi-pool.inxi{ opacity:.5; }
+.xi-pool .xp-name{ font-family:'Oswald',sans-serif; font-size:13.5px; font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.xi-pool .xp-pos{ font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--amber); border:1px solid rgba(244,185,66,.4); border-radius:6px; padding:2px 6px; }
+.xi-pool .xp-sk{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--grey); }
+.xi-pool .xp-in{ font-family:'JetBrains Mono',monospace; font-size:8.5px; color:var(--pitch); }
 </style>
 </head>
 <body>
@@ -571,6 +592,14 @@
     </div>
   </div>
 
+    <!-- İLK ON BİR -->
+    <div class="panel">
+      <div class="panel-head"><h3>İlk On Bir</h3><button class="link-btn" id="btnAutoXi">OTO DİZ</button></div>
+      <div class="xi-status" id="xiStatus">—</div>
+      <div class="xi-grid" id="xiGrid"></div>
+      <div class="xi-hint" id="xiHint">Değiştirmek için bir mevki seç, sonra oyuncuya dokun</div>
+      <div class="cand-list" id="xiPool" style="margin-top:10px;"></div>
+    </div>
   </div>
 
   <div class="tp" data-tp="ana">
@@ -935,6 +964,7 @@
     renderCands();
     renderPlayers();
     renderLedger();
+    if (curTab === 'takim') renderXi();
     if (curTab === 'taraftar') renderFans();
     if (curTab === 'profil') renderProfileTab();
   }
@@ -1131,6 +1161,7 @@
     });
     try { localStorage.setItem('saha_tesis_tab', name); } catch (e) {}
     if (name === 'gorev') loadQuests();
+    if (name === 'takim' && S) renderXi();
     if (name === 'taraftar' && S) renderFans();
     if (name === 'profil' && S) renderProfileTab();
   }
@@ -1138,6 +1169,70 @@
     b.onclick = function () { sfx('ready'); showTab(b.getAttribute('data-tab')); };
   });
   try { showTab(localStorage.getItem('saha_tesis_tab') || 'ana'); } catch (e) { showTab('ana'); }
+
+  // ---------- İLK ON BİR editörü ----------
+  var xiSel = -1;
+  function renderXi() {
+    if (!S || !S.xi) return;
+    var h = '';
+    S.xi.forEach(function (sl, i) {
+      var p = sl.player;
+      h += '<button class="xi-slot' + (xiSel === i ? ' on' : '') + (p ? '' : ' empty') + (p && p.injured ? ' inj' : '') + '" data-xi="' + i + '">'
+        + '<span class="xi-pos">' + sl.pos + '</span>'
+        + '<span class="xi-name">' + (p ? esc(p.name) : 'BOŞ') + '</span>'
+        + '<span class="xi-meta">' + (p ? ('G' + p.skill + (p.injured ? ' · SAKAT' : '')) : 'dizilmedi') + '</span>'
+        + '</button>';
+    });
+    $('xiGrid').innerHTML = h;
+    var stt = $('xiStatus');
+    if (S.xiReady) { stt.className = 'xi-status ok'; stt.textContent = 'SAHAYA HAZIR · 11 / 11'; }
+    else { stt.className = 'xi-status err'; stt.textContent = S.xiError || '—'; }
+    var ph = '';
+    if (!S.players.length) ph = '<div class="qg-empty">Önce iş arayanlardan oyuncu al</div>';
+    S.players.forEach(function (p) {
+      var inXi = S.xi.some(function (sl) { return sl.player && sl.player.id === p.id; });
+      ph += '<button class="xi-pool' + (inXi ? ' inxi' : '') + '" data-pid="' + p.id + '">'
+        + '<span class="xp-name">' + esc(p.name) + '</span>'
+        + '<span class="xp-pos">' + p.pos + '</span>'
+        + '<span class="xp-sk">G' + p.skill + '</span>'
+        + (inXi ? '<span class="xp-in">11\'de</span>' : '')
+        + '</button>';
+    });
+    $('xiPool').innerHTML = ph;
+  }
+  $('xiGrid').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('[data-xi]') : null;
+    if (!b || !S || !S.xi) return;
+    var i = Number(b.getAttribute('data-xi'));
+    if (xiSel >= 0 && xiSel !== i) {
+      var other = S.xi[i].player;
+      if (other) {
+        act('setXiSlot', { slot: xiSel, playerId: other.id }, false).then(function () {
+          xiSel = -1; renderXi(); toast('Mevkiler takas edildi', 'good');
+        });
+        return;
+      }
+    }
+    xiSel = (xiSel === i) ? -1 : i;
+    renderXi();
+    $('xiHint').textContent = xiSel >= 0
+      ? 'Şimdi bir oyuncuya dokun — ya da başka mevkiye dokun, takas olsun'
+      : 'Değiştirmek için bir mevki seç, sonra oyuncuya dokun';
+  };
+  $('xiPool').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('[data-pid]') : null;
+    if (!b || !S) return;
+    if (xiSel < 0) { toast('Önce bir mevki seç', 'err'); return; }
+    var pid = b.getAttribute('data-pid');
+    act('setXiSlot', { slot: xiSel, playerId: pid }, false).then(function (d) {
+      if (d) { xiSel = -1; renderXi(); }
+    });
+  };
+  $('btnAutoXi').onclick = function () {
+    act('autoXi', {}, false).then(function (d) {
+      if (d) { xiSel = -1; renderXi(); toast('İlk on bir otomatik dizildi', 'good'); sfx('ready'); }
+    });
+  };
 
   // ---------- görev sekmesi ----------
   var qgLoaded = false;
@@ -1189,9 +1284,9 @@
     if (!S) return;
     $('pfSv').textContent = S.level;
     $('pfName').textContent = (S.team && S.team.name) || 'SENİN TESİS';
-    var pct = S.nextLevelAt ? Math.min(100, Math.round(S.power / S.nextLevelAt * 100)) : 0;
+    var pct = S.nextLevelAt ? Math.min(100, Math.round(S.invested / S.nextLevelAt * 100)) : 0;
     $('pfXpFill').style.width = pct + '%';
-    $('pfXpTxt').textContent = fmt(S.power) + ' / ' + fmt(S.nextLevelAt) + ' güç · %' + pct;
+    $('pfXpTxt').textContent = fmt(S.invested) + ' / ' + fmt(S.nextLevelAt) + ' yatırım · %' + pct;
     var t = S.stats || {};
     $('pfM').textContent = t.matches || 0;
     $('pfW').textContent = t.wins || 0;
@@ -1410,7 +1505,8 @@
       return;
     }
 
-    startClock(1, mm.pens ? 95 : 90, events);
+    if (mm.half === 1) startClock(1, 45, events); // ilk yarı45 dakika
+    else startClock(1, mm.pens ? 95 : 90, events);
   }
 
   function appendFeed(ev) {
@@ -1954,9 +2050,11 @@
     { sel: '.collect-bar', tab: 'ana', t: 'BEKLEYEN GELİRİ TOPLA',
       d: 'Maç geliri, sponsor ve satışlar burada birikir. <b>Toplama gününde +%%10 bonus</b> alırsın — biriktirip doğru günde topla.' },
     { sel: '#matchPanel', tab: 'ana', t: 'MAÇ GÜNÜ: SAHAYA ÇIK',
-      d: 'Maçlar <b>yalnız Maç Günü</b>nde oynanır. <b>MAÇA GİT</b> ile maçı canlı izle, <b>ara süresinde hücum/savunma emri ver</b>; <b>HIZLI SIMÜLE</b> ile anında bitir. Bilet fiyatını <b>TARAFTAR</b> sekmesinden ayarla!' },
+      d: 'Maçlar <b>yalnız Maç Günü</b>nde oynanır ve <b>11 kişilik ilk on bir</b> hazır olmalı. <b>MAÇA GİT</b> ile maçı canlı izle, <b>ara süresinde emir ver</b>; <b>HIZLI SIMÜLE</b> ile anında bitir. Bilet <b>TARAFTAR</b> sekmesinde!' },
     { sel: '#formRow', tab: 'takim', t: 'TAKTİK TAHTASI',
       d: '5 formasyon: <b>4-3-3</b> hücum, <b>5-3-2</b> savunma... Her formasyonun güç bonusu var. Tesis <b>SV2</b>de açılır.' },
+    { sel: '#xiGrid', tab: 'takim', t: 'İLK ON BİR — 11 MEVKİ',
+      d: 'Gerçekçilik: <b>11 oyuncu,11 mevki</b> olmadan maça çıkılmaz. <b>OTO DİZ</b> ile en iyileri kur, <b>mevki + oyuncu dokunuşuyla</b> takas yap. <b>Kaleci mevkisine gerçek kaleci</b> şart!' },
     { sel: '#tblBody', tab: 'ana', t: 'PUAN TABLOSU',
       d: 'Sezon <b>9 maç</b> sürer. İlk3 <b>yükselir</b>, son3 <b>düşer</b>. Sürpriz beraberlikler ligi kızıştırır — sezon sonunda prim yağar!' },
     { sel: '#assetGrid', tab: 'finans', t: 'YATIRIM MAĞAZASI',

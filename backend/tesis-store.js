@@ -29,7 +29,7 @@ let cache = null;
 
 // ---------- denge sabitleri ----------
 const MAX_SEC = 10;              // bölüm seviyesi üst sınırı
-const CAP_BASE = 4;              // kadro kapasitesi: 4 + floor(kamp/2)
+const CAP_BASE = 11;             // kadro kapasitesi: 11 (ilk on bir) + floor(kamp/2) yedek
 const START_MONEY = 1500;
 const INCOME_K = 0.18;           // skill başına dakikalık gelir (0.12 orijinal,0.30 fazla hızlıydı)
 const SAHA_BONUS = 0.15;         // saha seviyesi başına +%15 gelir
@@ -45,7 +45,7 @@ const TRAIN_LVL_K = 8;           // train maliyeti = 60 + tesisSeviyesi * 8
 const TRAIN_CD_MS = 8000;
 const REFRESH_CD_MS = 60000;
 const FEE_K = 8;                 // bonservis = skill * 8
-const LEVEL_STEP = 600;          // ilk basamak (sonrası üstel: ×1.45)
+const LEVEL_STEP = 3000;         // ilk basamak (sonrası ×1.60) — hamle başına seviye atlamayı önler
 const LVL_GROW = 1.60;            // seviye başına maliyet artışı — seviye atlamayı ciddi yavaşlatır
 const MAX_LEVEL = 50;
 const SKILL_MAX = 95;
@@ -72,7 +72,7 @@ const BUS_POWER = 0.015;          // otobüs seviyesi başına +%1,5 güç (depl
 const BUS_FATIGUE = 0.04;         // otobüs seviyesi başına -%4 maç yorgunluğu
 const DAY_NAMES = { mac: 'MAÇ GÜNÜ', antrenman: 'ANTRENMAN GÜNÜ', toplama: 'TOPLAMA GÜNÜ' };
 const SEASON_WEEKS = 9;          //10 takım → tek devre = 9 maç
-const MIN_PLAYERS = 4;           // maç için minimum kadro
+const MIN_PLAYERS = 11;          // maç için ilk on bir (11 oyuncu / 11 mevki)
 const FATIGUE_PLAY = 14;         // maç başına yorgunluk
 const FATIGUE_RECOVER_H = 6;     // saatte yorgunluk düşüşü
 const INJURY_BASE_MS = 150000;   // sakatlık: ~2.5-8 dk (idle hızı)
@@ -114,6 +114,15 @@ const FORMATIONS = {
   '5-3-2':   { atk: 0.88, def: 1.16, desc: 'Savunma duvarı + kontratak' },
   '4-2-3-1': { atk: 1.05, def: 1.06, desc: 'Modern denge düzeni' }
 };
+// Dizilişteki11 mevki (her formasyonda sıra: KL, DF..., OS..., FV...)
+const LINEUP_SLOTS = {
+  '4-4-2':   ['KL','DF','DF','DF','DF','OS','OS','OS','OS','FV','FV'],
+  '4-3-3':   ['KL','DF','DF','DF','DF','OS','OS','OS','FV','FV','FV'],
+  '3-5-2':   ['KL','DF','DF','DF','OS','OS','OS','OS','OS','FV','FV'],
+  '5-3-2':   ['KL','DF','DF','DF','DF','DF','OS','OS','OS','FV','FV'],
+  '4-2-3-1': ['KL','DF','DF','DF','DF','OS','OS','OS','OS','OS','FV']
+};
+
 const FORM_DOTS = {
   '4-4-2':   [[50],[18,38,62,82],[18,38,62,82],[36,64]],
   '4-3-3':   [[50],[18,38,62,82],[30,50,70],[20,50,80]],
@@ -239,6 +248,7 @@ function migrate(st) {
   if (!st.assets) st.assets = { stadium: 1, shop: 0, bus: 1 }; // mağaza kapalı başlar
   if (st.stats.cups == null) st.stats.cups = 0;
   if (st.tactic == null) st.tactic = 'dengeli';
+  if (!Array.isArray(st.xi) || st.xi.length !== 11) autoXi(st);
   if (st.pendingMatch === undefined) st.pendingMatch = null;
   if (st.resetAt == null) st.resetAt = 0;
   if (st.ticketPrice == null) st.ticketPrice = 15;
@@ -563,26 +573,102 @@ function finishSeason(st, now) {
 }
 
 // ---------- maç simülasyonu ----------
+// ---------- İLK ON BİR (11 oyuncu / 11 mevki) ----------
+function lineupSlots(st) { return LINEUP_SLOTS[st.formation] || LINEUP_SLOTS['4-4-2']; }
+
+function autoXi(st) {
+  const slots = lineupSlots(st);
+  st.xi = new Array(11).fill(null);
+  const used = {};
+  slots.forEach((slotPos, i) => {
+    let best = null, bestScore = -1e9;
+    st.players.forEach((p) => {
+      if (used[p.id]) return;
+      let s = p.skill;
+      if (p.pos === slotPos) s += 1000;
+      else if (slotPos === 'KL') s -= 600;   // kaleci olmayanı kaleciye koyma (son çare)
+      else if (p.pos !== 'KL') s += 250;     // saha oyuncusu uyumu
+      if (s > bestScore) { bestScore = s; best = p; }
+    });
+    if (best) { st.xi[i] = best.id; used[best.id] = 1; }
+  });
+}
+
+function fillEmptyXi(st) {
+  const slots = lineupSlots(st);
+  if (!Array.isArray(st.xi) || st.xi.length !== 11) { autoXi(st); return; }
+  const byId = {};
+  st.players.forEach((p) => { byId[p.id] = p; });
+  const used = {};
+  for (let i = 0; i < 11; i++) {
+    if (st.xi[i] && !byId[st.xi[i]]) st.xi[i] = null; // kadrodan çıkmış
+    if (st.xi[i]) used[st.xi[i]] = 1;
+  }
+  for (let i = 0; i < 11; i++) {
+    if (st.xi[i]) continue;
+    let best = null, bestScore = -1e9;
+    st.players.forEach((p) => {
+      if (used[p.id]) return;
+      let s = p.skill;
+      if (p.pos === slots[i]) s += 1000;
+      else if (slots[i] === 'KL') s -= 600;
+      else if (p.pos !== 'KL') s += 250;
+      if (s > bestScore) { bestScore = s; best = p; }
+    });
+    if (best) { st.xi[i] = best.id; used[best.id] = 1; }
+  }
+}
+
+function validateXi(st, now) {
+  const slots = lineupSlots(st);
+  if (!Array.isArray(st.xi) || st.xi.length !== 11) return 'İlk on bir kurulmadı — TAKIMIM sekmesinden diz';
+  const byId = {};
+  st.players.forEach((p) => { byId[p.id] = p; });
+  const used = {};
+  for (let i = 0; i < 11; i++) {
+    const id = st.xi[i];
+    if (!id) return 'İlk on bir eksik (' + slots[i] + ' boş) — TAKIMIM sekmesinden diz';
+    const p = byId[id];
+    if (!p) return 'Kadroda olmayan oyuncu ilk on birde — TAKIMIM sekmesinden düzelt';
+    if (used[id]) return 'Aynı oyuncu iki mevkide — TAKIMIM sekmesinden düzelt';
+    used[id] = 1;
+    if (p.injuryUntil > now) return p.name + ' sakat — TAKIMIM sekmesinden değiştir';
+  }
+  const gk = byId[st.xi[0]];
+  if (!gk || gk.pos !== 'KL') return 'Kaleci mevkisine gerçek bir kaleci koy — TAKIMIM sekmesinden diz';
+  return null;
+}
+
 function squadPower(st, tactic, opts) {
   const tac = TACTICS[tactic] || TACTICS.dengeli;
-  const fit = st.players.filter((p) => !(p.injuryUntil > (opts && opts.now)));
-  let atk = 0, def = 0, hasGK = false;
-  fit.forEach((p) => {
+  // güç SAHADAKİ ilk on birden gelir (11 oyuncu / 11 mevki)
+  const slots = lineupSlots(st);
+  const byId = {};
+  st.players.forEach((p) => { byId[p.id] = p; });
+  const used = {};
+  let atk = 0, def = 0, hasGK = false, onPitch = 0;
+  for (let i = 0; i < 11; i++) {
+    const id = Array.isArray(st.xi) ? st.xi[i] : null;
+    const p = id ? byId[id] : null;
+    if (!p || used[p.id] || p.injuryUntil > (opts && opts.now)) continue;
+    used[p.id] = 1;
+    onPitch++;
+    const mm = p.pos === slots[i] ? 1 : 0.9; // mevki uyumsuzluğu hafif ceza
     const eff = p.skill * (0.55 + 0.45 * p.form / 100)
       * (1 - clamp(p.fatigue, 0, 90) / 250)
-      * (0.90 + 0.10 * clamp(p.morale, 30, 100) / 100);
-    if (p.pos === 'KL') { hasGK = true; def += eff * 1.5; }
-    else if (p.pos === 'DF') def += eff * 1.2;
-    else if (p.pos === 'OS') { atk += eff * 0.9; def += eff * 0.5; }
+      * (0.90 + 0.10 * clamp(p.morale, 30, 100) / 100) * mm;
+    if (slots[i] === 'KL') { hasGK = true; def += eff * 1.5; }
+    else if (slots[i] === 'DF') def += eff * 1.2;
+    else if (slots[i] === 'OS') { atk += eff * 0.9; def += eff * 0.5; }
     else { atk += eff * 1.3; def += eff * 0.25; }
-  });
-  if (!hasGK && fit.length) def *= 0.82; // kalecisiz oyun cezası
+  }
+  if (!hasGK && onPitch) def *= 0.82; // kalecisiz oyun cezası
   const f = FORMATIONS[st.formation] || FORMATIONS['4-4-2'];
   const secBonus = (1 + (st.sections.saha - 1) * 0.02 + (st.sections.salon - 1) * 0.01)
     * (1 + ((st.assets && st.assets.bus) || 1) * BUS_POWER); // otobüs = deplasman formu
   return {
     atk: atk * tac.atk * f.atk * secBonus, def: def * tac.def * f.def * secBonus,
-    hasGK: hasGK, fitCount: fit.length, tac: tac, form: f
+    hasGK: hasGK, fitCount: onPitch, tac: tac, form: f
   };
 }
 
@@ -709,6 +795,7 @@ function genCandidates(st, seedKey) {
 // ---------- public: durum ----------
 function getState(st, now) {
   advanceDays(st, now); // gün döngüsü her zaman güncel
+  fillEmptyXi(st);      // ilk on biri boşlukları kadar tamamla
   const lvl = levelOf(st);
   const season = ensureSeason(st, now);
   ensureCup(st, now);
@@ -757,6 +844,20 @@ function getState(st, now) {
     },
     matchReadyAt: st.matchReadyAt || 0,
     matchCdSec: Math.ceil(MATCH_CD_MS / 1000),
+    xi: lineupSlots(st).map((pos, i) => {
+      const id = Array.isArray(st.xi) ? st.xi[i] : null;
+      const p = id ? st.players.find((x) => x.id === id) : null;
+      return {
+        pos: pos,
+        player: p ? {
+          id: p.id, name: p.name, pos: p.pos, skill: p.skill,
+          form: Math.round(p.form), fatigue: Math.round(p.fatigue), morale: Math.round(p.morale),
+          injured: p.injuryUntil > now
+        } : null
+      };
+    }),
+    xiReady: validateXi(st, now) === null,
+    xiError: validateXi(st, now),
     pendingMatch: st.pendingMatch ? {
       opp: st.pendingMatch.rivalName, hg: st.pendingMatch.hg, ag: st.pendingMatch.ag,
       week: st.pendingMatch.week + 1, events: st.pendingMatch.events,
@@ -878,6 +979,7 @@ function act(username, action, body) {
       fatigue: 0, morale: 70, injuryUntil: 0, youth: !!c.youth
     });
     st.candidates.splice(slot, 1);
+    fillEmptyXi(st);
     if (st.candidates.length < 3) genCandidates(st, username + '-' + st.hired);
     save();
     return { ok: true, result: { hired: c.name, fee: fee, contract: contract, youth: !!c.youth } };
@@ -996,8 +1098,9 @@ function act(username, action, body) {
         if (now < (st.matchReadyAt || 0)) {
           return 'Maç için daha ' + Math.ceil(((st.matchReadyAt - now) / 1000)) + ' saniye var';
         }
+        const xiErr = validateXi(st, now);
+        if (xiErr) return xiErr;
       }
-      if (st.players.length < MIN_PLAYERS) return 'Maç için en az ' + MIN_PLAYERS + ' oyuncu gerekli';
       return null;
     }
 
@@ -1218,8 +1321,30 @@ function act(username, action, body) {
     if (!FORMATIONS[f]) return { error: 'Geçersiz formasyon' };
     if (levelOf(st) < UNLOCK_FORM_LVL) return { error: 'Taktik Tahtası Tesis seviye ' + UNLOCK_FORM_LVL + 'de açılır' };
     st.formation = f;
+    autoXi(st); // yeni dizilişe göre ilk on biri kur
     save();
-    return { ok: true, result: { formation: f, bonus: FORMATIONS[f] } };
+    return { ok: true, result: { formation: f, bonus: FORMATIONS[f], xi: st.xi } };
+  }
+
+  if (action === 'setXiSlot') {
+    const idx = Number(body.slot);
+    if (!(idx >= 0 && idx < 11)) return { error: 'Geçersiz mevki' };
+    const pid = String(body.playerId || '');
+    const p = st.players.find((x) => x.id === pid);
+    if (!p) return { error: 'Oyuncu bulunamadı' };
+    fillEmptyXi(st);
+    const cur = st.xi.indexOf(pid);
+    const prev = st.xi[idx];
+    st.xi[idx] = pid;
+    if (cur >= 0 && cur !== idx) st.xi[cur] = prev; // iki mevki arası takas
+    save();
+    return { ok: true, result: { slot: idx, player: p.name } };
+  }
+
+  if (action === 'autoXi') {
+    autoXi(st);
+    save();
+    return { ok: true, result: { xi: st.xi } };
   }
 
   if (action === 'playCupMatch') {
@@ -1232,7 +1357,8 @@ function act(username, action, body) {
     const dayErrC = requireMatchDay(st, now);
     if (dayErrC) return { error: dayErrC };
     if (now < (st.matchReadyAt || 0)) return { error: 'Maç için daha ' + Math.ceil((st.matchReadyAt - now) / 1000) + ' saniye var' };
-    if (st.players.length < MIN_PLAYERS) return { error: 'Maç için en az ' + MIN_PLAYERS + ' oyuncu gerekli' };
+    const xiErrC = validateXi(st, now);
+    if (xiErrC) return { error: xiErrC };
 
     const oppId = pair.a === 'me' ? pair.b : pair.a;
     const opp = cupEntry(cup, oppId);
