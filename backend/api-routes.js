@@ -493,7 +493,8 @@ router.get('/tesis', (req, res) => {
       candidates: st.candidates,
       offline: offline.seconds >= 60 ? {
         seconds: Math.round(offline.seconds),
-        gross: r1(offline.gross), salary: r1(offline.salary),
+        gross: r1(offline.gross), merch: r1(offline.merch || 0),
+        salary: r1(offline.salary),
         share: r1(offline.share), net: r1(offline.net)
       } : null,
       now: now

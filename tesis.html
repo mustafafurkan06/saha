@@ -258,6 +258,21 @@
   .toast.err{ border-color:rgba(193,75,58,.5); color:#f0a89e; }
   .toast.good{ border-color:rgba(63,163,77,.5); color:#9fe8ab; }
 
+  /* ---- YATIRIM MAĞAZASI ---- */
+  .asset-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .asset-card{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:12px; padding:12px 10px; display:flex; flex-direction:column; gap:8px; }
+  .asset-card.open{ border-color:rgba(63,163,77,.4); }
+  .asset-top{ display:flex; align-items:center; gap:8px; }
+  .asset-ico{ width:34px; height:34px; border-radius:9px; background:linear-gradient(140deg, rgba(244,185,66,.22), rgba(244,185,66,.05)); border:1px solid rgba(244,185,66,.35); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .asset-ico svg{ width:18px; height:18px; stroke:var(--amber); fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .asset-name{ font-family:'Oswald',sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.04em; }
+  .asset-lvl{ font-family:'JetBrains Mono',monospace; font-size:8.5px; color:var(--grey); }
+  .asset-eff{ font-size:10px; color:var(--grey); line-height:1.45; min-height:42px; }
+  .asset-btn{ width:100%; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; padding:8px 4px; border-radius:7px; border:1px solid rgba(244,185,66,.45); background:rgba(244,185,66,.1); color:var(--amber); cursor:pointer; transition:all .15s; }
+  .asset-btn:hover:not(:disabled){ background:rgba(244,185,66,.2); transform:translateY(-1px); }
+  .asset-btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .asset-btn.max{ border-color:rgba(63,163,77,.4); color:var(--pitch); background:rgba(63,163,77,.1); }
+
   /* ---- GÜN ŞERİDİ ---- */
   .day-strip{ display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.28); border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:12px; flex-wrap:wrap; }
   .day-strip.mac{ border-color:rgba(244,185,66,.55); box-shadow:0 0 14px rgba(244,185,66,.12); }
@@ -325,6 +340,7 @@
   @media (max-width:520px){
     .hud{ grid-template-columns:repeat(2,1fr); }
     .secs{ grid-template-columns:1fr; }
+    .asset-grid{ grid-template-columns:1fr; }
     .deal-row{ grid-template-columns:repeat(3,1fr); }
     .fin-grid{ grid-template-columns:repeat(3,1fr); }
     .tac-row{ grid-template-columns:repeat(3,1fr); }
@@ -504,6 +520,12 @@
       <div class="academy-bar"><div class="academy-fill" id="academyFill" style="width:0%"></div></div>
       <span class="a-val" id="academyVal">—</span>
     </div>
+  </div>
+
+  <!-- YATIRIM MAĞAZASI -->
+  <div class="panel">
+    <div class="panel-head"><h3>Yatırım Mağazası</h3><span class="sub" id="assetSub">—</span></div>
+    <div class="asset-grid" id="assetGrid"></div>
   </div>
 
   <!-- İŞ ARAYANLAR -->
@@ -717,6 +739,7 @@
     renderTable();
     renderSponsor();
     renderSecs();
+    renderAssets();
     renderCands();
     renderPlayers();
     renderLedger();
@@ -963,7 +986,8 @@
     var el = Math.max(0.25, Math.min(1.15, 1 - (price - 10) / 80));
     var dem = Math.round(base * powerF * formF * el);
     var fans = Math.min(S.seats, dem);
-    $('tkPrev').innerHTML = '≈ <b>' + fmt(fans * price) + ' ₺</b> gişe<br>' + fmt(fans) + ' taraftar × ' + price + ' ₺';
+    var stBonus = 1 + ((S.assets && S.assets.stadium ? S.assets.stadium.lvl : 1) * 0.03);
+    $('tkPrev').innerHTML = '≈ <b>' + fmt(fans * price * stBonus) + ' ₺</b> gişe<br>' + fmt(fans) + ' taraftar × ' + price + ' ₺ × stadyum';
   }
 
   function matchDaySecs() {
@@ -1301,6 +1325,47 @@
     }
   }
 
+  // ---------- yatırım mağazası ----------
+  function renderAssets() {
+    if (!S || !S.assets) return;
+    var ICONS = {
+      stadium: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="4.5" ry="2.2"/><path d="M12 6v12"/></svg>',
+      shop: '<svg viewBox="0 0 24 24"><path d="M6 8h12l-1.2 12H7.2z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>',
+      bus: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M4 10h16"/><circle cx="8.5" cy="18.5" r="1.6"/><circle cx="15.5" cy="18.5" r="1.6"/></svg>'
+    };
+    var META = {
+      stadium: { name: 'STADYUM', desc: function (a) { return fmt(a.seats) + ' koltuk · ' + a.bonus + ' · maç günü taraftar akını'; } },
+      shop: { name: 'MAĞAZA', desc: function (a) { return a.bonus + (a.lvl > 0 && S.day && S.day.matchDay ? ' (MAÇ GÜNÜ ×2!)' : ''); } },
+      bus: { name: 'OTOBÜS', desc: function (a) { return a.bonus + ' — deplasmanda fark yaratır'; } }
+    };
+    var html = '';
+    ['stadium', 'shop', 'bus'].forEach(function (key) {
+      var a = S.assets[key];
+      var m = META[key];
+      var max = a.lvl >= a.max;
+      var poor = S.money < a.cost;
+      var pips = '';
+      for (var i = 1; i <= a.max; i++) pips += '<span class="pip' + (i <= a.lvl ? ' on' : '') + '"></span>';
+      html += '<div class="asset-card' + (a.lvl > 0 ? ' open' : '') + '">'
+        + '<div class="asset-top"><span class="asset-ico">' + ICONS[key] + '</span>'
+        + '<div><div class="asset-name">' + m.name + '</div><div class="asset-lvl">SEVİYE ' + a.lvl + '/' + a.max + '</div></div></div>'
+        + '<div class="pips">' + pips + '</div>'
+        + '<div class="asset-eff">' + m.desc(a) + '</div>'
+        + '<button class="asset-btn' + (max ? ' max' : '') + '" data-asset="' + key + '"' + (max || poor ? ' disabled' : '') + '>'
+        + (max ? 'MAKSİMUM' : (a.lvl === 0 && key === 'shop' ? 'MAĞAZA AÇ · ' : 'Geliştir · ') + fmt(a.cost) + ' ₺') + '</button>'
+        + '</div>';
+    });
+    $('assetGrid').innerHTML = html;
+    Array.prototype.forEach.call($('assetGrid').querySelectorAll('[data-asset]'), function (b) {
+      b.onclick = function () {
+        act('upgradeAsset', { asset: b.getAttribute('data-asset') }).then(function (d) {
+          if (d) { toast(META[d.result.asset].name + ' SV' + d.result.level + ' — ' + d.result.effect, 'good'); sfx('level'); }
+        });
+      };
+    });
+    $('assetSub').textContent = 'merch ' + (S.merchPerMin || 0) + ' ₺/dk · stadyum & otobüs maçlara yansır';
+  }
+
   // ---------- adaylar ----------
   function renderCands() {
     if (!cands.length) { $('candList').innerHTML = '<div class="empty-note">Liste boş — yenile.</div>'; return; }
@@ -1398,7 +1463,7 @@
   // ---------- finans defteri ----------
   function renderLedger() {
     if (!S.ledger || !S.ledger.length) { $('ledgerRows').innerHTML = '<div class="empty-note" style="padding:4px 0;">Hareket yok</div>'; return; }
-    var KIND = { match: 'Maç günü', sponsor: 'Sponsor', prize: 'Sezon primi', collect: 'Toplama', hire: 'Bonservis', train: 'Antrenman', upgrade: 'Geliştirme', fire: 'Ayrılık', youth: 'Altyapı' };
+    var KIND = { match: 'Maç günü', sponsor: 'Sponsor', prize: 'Sezon primi', collect: 'Toplama', hire: 'Bonservis', train: 'Antrenman', upgrade: 'Geliştirme', fire: 'Ayrılık', youth: 'Altyapı', asset: 'Yatırım', cup: 'Kupa' };
     var html = '';
     S.ledger.slice(0, 10).forEach(function (l) {
       var d = new Date(l.t);
@@ -1458,6 +1523,7 @@
     $('opNet').textContent = '+' + fmt(o.net) + ' ₺';
     $('opRows').innerHTML =
       '<div class="op-row"><span>Brüt gelir</span><b>+' + fmt(o.gross) + ' ₺</b></div>'
+      + (o.merch > 0 ? '<div class="op-row"><span>Mağaza satışı</span><b>+' + fmt(o.merch) + ' ₺</b></div>' : '')
       + '<div class="op-row neg"><span>Oyuncu maaşları</span><b>-' + fmt(o.salary) + ' ₺</b></div>'
       + '<div class="op-row neg"><span>Sözleşme payları</span><b>-' + fmt(o.share) + ' ₺</b></div>';
     $('offlinePop').classList.remove('hidden');

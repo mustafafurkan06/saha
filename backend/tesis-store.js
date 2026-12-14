@@ -58,6 +58,17 @@ const TRAIN_DAY_DISCOUNT = 0.5;  // antrenman günü: ücret %50
 const TRAIN_DAY_SKILL = 2;       // antrenman günü: +2 güç
 const COLLECT_DAY_BONUS = 0.10;  // toplama günü: kasaya +%10
 const DAY_TYPES = ['mac', 'antrenman', 'toplama'];
+// ---------- yatırım mağazası (stadyum / mağaza / otobüs) ----------
+const ASSETS = {
+  stadium: { name: 'STADYUM', base: 900, growth: 1.75, max: 10 },
+  shop:    { name: 'MAĞAZA',  base: 550, growth: 1.70, max: 10 },
+  bus:     { name: 'OTOBÜS',  base: 750, growth: 1.72, max: 10 }
+};
+const SEATS_STADIUM = 2200;       // stadyum seviyesi başına koltuk
+const STADIUM_GATE_BONUS = 0.03;  // stadyum seviyesi başına +%3 gişe geliri
+const SHOP_PER_LVL = 7;           // mağaza seviyesi başına ₺/dk merch geliri
+const BUS_POWER = 0.015;          // otobüs seviyesi başına +%1,5 güç (deplasman formu)
+const BUS_FATIGUE = 0.04;         // otobüs seviyesi başına -%4 maç yorgunluğu
 const DAY_NAMES = { mac: 'MAÇ GÜNÜ', antrenman: 'ANTRENMAN GÜNÜ', toplama: 'TOPLAMA GÜNÜ' };
 const SEASON_WEEKS = 9;          //10 takım → tek devre = 9 maç
 const MIN_PLAYERS = 4;           // maç için minimum kadro
@@ -212,6 +223,7 @@ function migrate(st) {
   if (st.cup === undefined) st.cup = null;
   if (!st.day) st.day = 1;
   if (!st.dayStartedAt) st.dayStartedAt = Date.now();
+  if (!st.assets) st.assets = { stadium: 1, shop: 0, bus: 1 }; // mağaza kapalı başlar
   if (st.stats.cups == null) st.stats.cups = 0;
   if (st.tactic == null) st.tactic = 'dengeli';
   if (st.ticketPrice == null) st.ticketPrice = 15;
@@ -234,7 +246,23 @@ function migrate(st) {
 // ---------- türetilmiş değerler ----------
 function offlineCapSec(st) { return Math.min(12, 3 + st.sections.kamp) * 3600; }
 function capacity(st) { return CAP_BASE + Math.floor(st.sections.kamp / 2); }
-function seats(st) { return SEATS_BASE + st.sections.saha * SEATS_SAHA; }
+function seats(st) {
+  return SEATS_BASE + st.sections.saha * SEATS_SAHA + (st.assets.stadium || 1) * SEATS_STADIUM;
+}
+function assetCost(st, key) {
+  const a = ASSETS[key];
+  const lvl = (st.assets && st.assets[key]) || 0;
+  return Math.round(a.base * Math.pow(a.growth, lvl));
+}
+function merchPerMin(st) {
+  const lvl = (st.assets && st.assets.shop) || 0;
+  if (lvl <= 0) return 0;
+  const base = lvl * SHOP_PER_LVL * (1 + (st.sections.saha - 1) * 0.05);
+  return isMatchDay(st) ? base * 2 : base; // maç günü kalabalık forma alır
+}
+function busFatigueFactor(st) {
+  return 1 - Math.min(0.6, ((st.assets && st.assets.bus) || 1) * BUS_FATIGUE);
+}
 function secCost(section, lvl) {
   const base = { saha: 350, salon: 300, kamp: 450 }[section];
   return Math.round(base * Math.pow(1.7, lvl - 1));
@@ -249,9 +277,10 @@ function levelInfo(st) {
 function levelOf(st) { return levelInfo(st).lvl; }
 function trainCost(st) { return TRAIN_BASE + levelOf(st) * TRAIN_LVL_K; }
 function powerOf(st) {
-  return levelOf(st) * 50
+  return Math.round((levelOf(st) * 50
     + st.players.reduce((s, p) => s + p.skill, 0)
-    + (st.sections.saha + st.sections.salon + st.sections.kamp) * 10;
+    + (st.sections.saha + st.sections.salon + st.sections.kamp) * 10)
+    * (1 + ((st.assets && st.assets.bus) || 1) * BUS_POWER)); // deplasman formu: otobüs
 }
 function incomePerMin(st) {
   const raw = st.players.reduce((s, p) => s + p.skill * (0.5 + 0.5 * p.form / 100), 0);
@@ -298,16 +327,17 @@ function settle(st, now) {
   });
   const ipm = incomePerMin(st);
   const gross = ipm * (T / 60);
+  const merch = merchPerMin(st) * (T / 60); // mağaza satışı (ayrı kalem)
   const salary = fixedSalPerH(st) * (T / 3600);
   const share = (ipm * 60) * shareWeight(st) * (T / 3600);
-  const net = Math.max(0, gross - salary - share);
+  const net = Math.max(0, gross + merch - salary - share);
   st.pending += net;
   st.lastTick = now;
   // altyapı: kamp yeterliyse genç yetenek yetişir
   youthCheck(st, now);
   // sponsor teklif tazeleme
   sponsorCheck(st, now);
-  return { seconds: T, gross, salary, share, net };
+  return { seconds: T, gross, merch, salary, share, net };
 }
 
 // ---------- altyapı (altyapıdan yetişen genç) ----------
@@ -529,7 +559,8 @@ function squadPower(st, tactic, opts) {
   });
   if (!hasGK && fit.length) def *= 0.82; // kalecisiz oyun cezası
   const f = FORMATIONS[st.formation] || FORMATIONS['4-4-2'];
-  const secBonus = 1 + (st.sections.saha - 1) * 0.02 + (st.sections.salon - 1) * 0.01;
+  const secBonus = (1 + (st.sections.saha - 1) * 0.02 + (st.sections.salon - 1) * 0.01)
+    * (1 + ((st.assets && st.assets.bus) || 1) * BUS_POWER); // otobüs = deplasman formu
   return {
     atk: atk * tac.atk * f.atk * secBonus, def: def * tac.def * f.def * secBonus,
     hasGK: hasGK, fitCount: fit.length, tac: tac, form: f
@@ -552,7 +583,8 @@ function ticketIncome(st, price) {
   const cap = seats(st);
   const dem = demandAt(st, price);
   const fans = Math.min(cap, dem);
-  return { fans: fans, gross: fans * price, cap: cap, demand: dem };
+  const stadiumBonus = 1 + ((st.assets && st.assets.stadium) || 1) * STADIUM_GATE_BONUS;
+  return { fans: fans, gross: Math.round(fans * price * stadiumBonus), cap: cap, demand: dem };
 }
 
 // dakika bazlı olay üretimi (sunucu anlatımı)
@@ -730,6 +762,23 @@ function getState(st, now) {
       trainDiscount: TRAIN_DAY_DISCOUNT, trainSkill: TRAIN_DAY_SKILL,
       collectBonus: COLLECT_DAY_BONUS, matchDemand: MATCH_DAY_MULT
     },
+    assets: {
+      stadium: {
+        lvl: (st.assets && st.assets.stadium) || 1, cost: assetCost(st, 'stadium'), max: ASSETS.stadium.max,
+        seats: seats(st), bonus: '+' + Math.round(((st.assets && st.assets.stadium) || 1) * STADIUM_GATE_BONUS * 100) + '% gişe'
+      },
+      shop: {
+        lvl: (st.assets && st.assets.shop) || 0, cost: assetCost(st, 'shop'), max: ASSETS.shop.max,
+        perMin: Math.round(merchPerMin(st) * 10) / 10,
+        bonus: merchPerMin(st) > 0 ? Math.round(merchPerMin(st) * 10) / 10 + ' ₺/dk satış' : 'Kapalı — ilk seviyeyi aç'
+      },
+      bus: {
+        lvl: (st.assets && st.assets.bus) || 1, cost: assetCost(st, 'bus'), max: ASSETS.bus.max,
+        bonus: '+' + (Math.round(((st.assets && st.assets.bus) || 1) * BUS_POWER * 1000) / 10) + '% güç · -%'
+          + Math.round(Math.min(60, ((st.assets && st.assets.bus) || 1) * BUS_FATIGUE * 100)) + '% yorgunluk'
+      }
+    },
+    merchPerMin: Math.round(merchPerMin(st) * 10) / 10,
     formation: st.formation,
     formations: FORMATIONS,
     formDots: FORM_DOTS,
@@ -917,8 +966,9 @@ function act(username, action, body) {
 
     // oyuncu etkileri: oynayanlar (sakat olmayanlar) yorgunluk + moral
     const fit = st.players.filter((p) => !(p.injuryUntil > now));
+    const busF = busFatigueFactor(st);
     fit.forEach((p) => {
-      p.fatigue = Math.min(100, Math.round((p.fatigue + FATIGUE_PLAY + rng() * 8) * 10) / 10);
+      p.fatigue = Math.min(100, Math.round((p.fatigue + (FATIGUE_PLAY + rng() * 8) * busF) * 10) / 10);
       // sakatlık riski: yorgunluk yüksekse
       if (p.fatigue > 75 && rng() < 0.14) {
         p.injuryUntil = now + INJURY_BASE_MS + Math.floor(rng() * 5) * 60000;
@@ -1017,6 +1067,27 @@ function act(username, action, body) {
 
   // ================= takım özelleştirme / taktik tahtası / kupa =================
 
+  if (action === 'upgradeAsset') {
+    const key = String(body.asset || '');
+    if (!ASSETS[key]) return { error: 'Böyle bir yatırım yok' };
+    if (!st.assets) st.assets = { stadium: 1, shop: 0, bus: 1 };
+    const lvl = st.assets[key] || 0;
+    if (lvl >= ASSETS[key].max) return { error: ASSETS[key].name + ' zaten maksimum seviyede' };
+    const cost = assetCost(st, key);
+    if (st.money < cost) return { error: 'Kasa yetersiz (' + ASSETS[key].name + ': ' + cost + ' ₺)' };
+    st.money -= cost;
+    st.invested += cost;
+    st.assets[key] = lvl + 1;
+    ledger(st, 'asset', -cost, ASSETS[key].name + ' → seviye ' + (lvl + 1));
+    save();
+    const effects = {
+      stadium: 'Kapasite +' + SEATS_STADIUM + ' koltuk · gişe +%3',
+      shop: (lvl + 1 === 1 ? 'MAĞAZA AÇILDI! ' : '') + 'Satış geliri +' + SHOP_PER_LVL + ' ₺/dk',
+      bus: 'Güç +1,5% · yorgunluk -4%'
+    };
+    return { ok: true, result: { asset: key, level: lvl + 1, cost: cost, effect: effects[key] } };
+  }
+
   if (action === 'setTeam') {
     const name = String(body.name || '').replace(/[<>]/g, '').trim().slice(0, 24);
     if (name.length < 2) return { error: 'Takım adı en az2 karakter olsun' };
@@ -1076,8 +1147,9 @@ function act(username, action, body) {
 
     // oyuncu etkileri (lig maçındaki gibi)
     const fit = st.players.filter((p) => !(p.injuryUntil > now));
+    const busFC = busFatigueFactor(st);
     fit.forEach((p) => {
-      p.fatigue = Math.min(100, Math.round((p.fatigue + FATIGUE_PLAY + rng() * 8) * 10) / 10);
+      p.fatigue = Math.min(100, Math.round((p.fatigue + (FATIGUE_PLAY + rng() * 8) * busFC) * 10) / 10);
       if (p.fatigue > 75 && rng() < 0.14) p.injuryUntil = now + INJURY_BASE_MS + Math.floor(rng() * 5) * 60000;
     });
     const won = winner === 'me';
