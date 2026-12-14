@@ -258,6 +258,30 @@
   .toast.err{ border-color:rgba(193,75,58,.5); color:#f0a89e; }
   .toast.good{ border-color:rgba(63,163,77,.5); color:#9fe8ab; }
 
+  /* ---- GÜN ŞERİDİ ---- */
+  .day-strip{ display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.28); border:1px solid var(--line); border-radius:11px; padding:10px 12px; margin-bottom:12px; flex-wrap:wrap; }
+  .day-strip.mac{ border-color:rgba(244,185,66,.55); box-shadow:0 0 14px rgba(244,185,66,.12); }
+  .day-strip.antrenman{ border-color:rgba(63,163,77,.5); }
+  .day-strip.toplama{ border-color:rgba(0,229,255,.4); }
+  .ds-no{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.14em; color:var(--grey); }
+  .ds-type{ font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; letter-spacing:.05em; }
+  .day-strip.mac .ds-type{ color:var(--amber); }
+  .day-strip.antrenman .ds-type{ color:var(--pitch); }
+  .day-strip.toplama .ds-type{ color:#5ad1ff; }
+  .ds-pips{ display:flex; gap:4px; }
+  .ds-pip{ font-family:'JetBrains Mono',monospace; font-size:7.5px; padding:3px 7px; border-radius:6px; border:1px solid var(--line); color:var(--grey); }
+  .ds-pip.on{ border-color:currentColor; font-weight:700; }
+  .day-strip.mac .ds-pip.on{ color:var(--amber); background:rgba(244,185,66,.12); }
+  .day-strip.antrenman .ds-pip.on{ color:var(--pitch); background:rgba(63,163,77,.12); }
+  .day-strip.toplama .ds-pip.on{ color:#5ad1ff; background:rgba(90,209,255,.1); }
+  .ds-bar{ flex:1; min-width:80px; height:6px; background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+  .ds-fill{ height:100%; background:linear-gradient(90deg, var(--pitch), var(--amber)); border-radius:4px; width:0%; transition:width .4s linear; }
+  .ds-left{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--chalk); white-space:nowrap; }
+  .ds-sub{ font-family:'JetBrains Mono',monospace; font-size:8.5px; color:var(--grey); text-align:center; margin:-6px 0 10px; letter-spacing:.04em; }
+  .day-chip{ font-family:'JetBrains Mono',monospace; font-size:8px; font-weight:700; padding:2px 7px; border-radius:8px; margin-left:6px; }
+  .day-chip.train{ background:rgba(63,163,77,.18); color:var(--pitch); border:1px solid rgba(63,163,77,.45); }
+  .day-chip.coll{ background:rgba(90,209,255,.14); color:#5ad1ff; border:1px solid rgba(90,209,255,.4); }
+
   /* ---- TAKIMIM ---- */
   .team-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .team-row input{ flex:1; min-width:140px; background:rgba(0,0,0,.25); border:1px solid var(--line); border-radius:8px; padding:11px 12px; color:var(--chalk); font-family:'Oswald',sans-serif; font-size:14px; letter-spacing:.03em; outline:none; transition:border-color .15s; }
@@ -398,7 +422,7 @@
   <!-- TOPLA -->
   <div class="collect-bar">
     <div>
-      <div class="pending-lbl">Bekleyen Gelir</div>
+      <div class="pending-lbl">Bekleyen Gelir<span id="collChip"></span></div>
       <div class="pending-val"><span id="cPending">0</span> ₺</div>
     </div>
     <button class="btn btn-primary" id="btnCollect" disabled>Topla</button>
@@ -410,6 +434,14 @@
       <h3>Maç Günü</h3>
       <span class="mp-cd" id="mpCd">—</span>
     </div>
+    <div class="day-strip" id="dayStrip">
+      <span class="ds-no" id="dsNo">GÜN 1</span>
+      <span class="ds-type" id="dsType">—</span>
+      <div class="ds-pips" id="dsPips"></div>
+      <div class="ds-bar"><div class="ds-fill" id="dsFill"></div></div>
+      <span class="ds-left" id="dsLeft">—</span>
+    </div>
+    <div class="ds-sub" id="dsSub"></div>
     <div class="fixture">
       <div class="fx-team fx-home">
         <div class="fx-name" id="fxHome">SENİN TESİS</div>
@@ -435,7 +467,7 @@
       <button class="btn btn-primary mp-play" id="btnPlay">LİG MAÇI</button>
       <button class="btn btn-cup mp-play" id="btnCup">KUPA MAÇI</button>
     </div>
-    <div class="mp-note" id="mpNote">Taktik + formasyon + moral maçı belirler · gelir: gişe + sponsor</div>
+    <div class="mp-note" id="mpNote">Gün döngüsü: MAÇ → ANTRENMAN → TOPLAMA · maçlar yalnız Maç Günü'nde</div>
   </div>
 
   <!-- TAKTİK TAHTASI -->
@@ -519,7 +551,8 @@
   <div class="hoca" id="hoca" style="display:none;">
     <h3>HOCA'NIN NOTLARI</h3>
     <ol>
-      <li><b>Maç Günü</b>: rakibi seç, taktik kur, bileti fiyatla — gişe geliri kasaya akar.</li>
+      <li><b>Gün döngüsü</b>: Maç → Antrenman → Toplama. Maç gününde sahaya çık, antrenman günü eğitimler <b>%50 indirimli +2 güç</b>, toplama gününde kasaya <b>+%10</b>.</li>
+      <li><b>Maç Günü</b>: rakibi seç, taktik + formasyon kur, bileti fiyatla — gişe geliri kasaya akar.</li>
       <li><b>Form + moral + yorgunluk</b> maç sonucunu belirler; yorgun oyuncu sakatlanır, <b>Dinlendir</b> ile toparlanır.</li>
       <li><b>Puan tablosunda</b> ilk3 yükselir, son3 düşer. Sezon sonunda <b>prim</b> yağıyor.</li>
       <li><b>Sponsor teklifini</b> kabul et: her maçta ekstra ödeme. <b>Kamp3</b> → altyapıdan genç yetişir.</li>
@@ -555,6 +588,7 @@
   var matchState = null;          // oynatılan maç verisi
   var matchTimer = null, feedIdx = 0, matchMin = 0;
   var lastSeasonEnd = null;
+  var dayEndsAt = 0, lastDayNo = 0;
 
   var SECS = {
     saha: { name: 'SAHA', eff: function (l) { return 'Gelir +%' + (15 * (l - 1)) + ' → +%' + (15 * l) + ' · stadyum ' + (3000 + l * 3000).toLocaleString('tr-TR') + ' koltuk'; },
@@ -595,6 +629,11 @@
     S = d.state;
     if (d.candidates) cands = d.candidates;
     if (d.now) clockOff = d.now - Date.now();
+    if (S.day) {
+      dayEndsAt = (d.now || Date.now()) + S.day.leftMs;
+      if (lastDayNo && S.day.no !== lastDayNo) onDayChange(S.day);
+      lastDayNo = S.day.no;
+    }
     viewPending = S.pending;
     if (lastLevel && S.level > lastLevel) {
       toast('Tesis seviye ' + S.level + ' oldu!', 'good'); sfx('level');
@@ -671,6 +710,7 @@
     $('finSub').textContent = 'TESİS SEVİYESİ ' + S.level + ' → SV ' + (S.level + 1) + ' için ' + fmt(S.nextLevelAt - S.invested) + ' ₺ yatırım';
 
     renderPending();
+    renderDay();
     renderTeam();
     renderMatchPanel();
     renderBoard();
@@ -687,6 +727,45 @@
     var b = $('btnCollect');
     b.disabled = viewPending < 1;
     b.classList.toggle('btn-glow', viewPending >= 1);
+  }
+
+  // ---------- gün şeridi ----------
+  function renderDay() {
+    if (!S || !S.day) return;
+    var d = S.day;
+    var strip = $('dayStrip');
+    strip.className = 'day-strip ' + d.type;
+    $('dsNo').textContent = 'GÜN ' + d.no;
+    $('dsType').textContent = d.name;
+    var types = [['mac', 'MAÇ'], ['antrenman', 'ANT'], ['toplama', 'TOPLA']];
+    var html = '';
+    types.forEach(function (t) {
+      html += '<span class="ds-pip' + (t[0] === d.type ? ' on' : '') + '">' + t[1] + '</span>';
+    });
+    $('dsPips').innerHTML = html;
+    paintDay();
+    var sub = '';
+    if (d.type === 'antrenman') sub = 'BUGÜN: antrenmanlar %50 indirimli · +2 güç';
+    else if (d.type === 'toplama') sub = 'BUGÜN: toplamada kasaya +%10 bonus';
+    else sub = 'BUGÜN: stadyum doluyor — talep ×' + ((S.dayEffects && S.dayEffects.matchDemand) || 1.8) + ' · maçına çık';
+    $('dsSub').textContent = sub;
+    // toplama çipi
+    $('collChip').innerHTML = d.type === 'toplama' ? '<span class="day-chip coll">+%10 GÜN BONUSU</span>' : '';
+  }
+
+  function paintDay() {
+    if (!S || !S.day || !dayEndsAt) return;
+    var left = Math.max(0, dayEndsAt - nowSrv());
+    var prog = Math.min(1, Math.max(0, 1 - left / S.day.dayLen));
+    $('dsFill').style.width = (prog * 100).toFixed(1) + '%';
+    $('dsLeft').textContent = Math.ceil(left / 1000) + ' sn';
+  }
+
+  function onDayChange(d) {
+    sfx('ready');
+    if (d.type === 'mac') toast('MAÇ GÜNÜ! Stadyum doluyor — sahaya çık.', 'good');
+    else if (d.type === 'antrenman') toast('Antrenman günü: eğitimler %50 indirimli, +2 güç!', 'good');
+    else toast('Toplama günü: kasaya geçireceğin her tutara +%10!', 'good');
   }
 
   // ---------- takımım ----------
@@ -878,6 +957,7 @@
     var pts = S.season.rows.filter(function (r) { return r.me; })[0];
     var ptsV = pts ? pts.t.pts : 0;
     var base = TIER_DEMAND[tier] || 220;
+    if (S.day && S.day.matchDay) base = Math.round(base * ((S.dayEffects && S.dayEffects.matchDemand) || 1.8));
     var powerF = 1 + S.power / 4000;
     var formF = 1 + ptsV / 180;
     var el = Math.max(0.25, Math.min(1.15, 1 - (price - 10) / 80));
@@ -886,19 +966,38 @@
     $('tkPrev').innerHTML = '≈ <b>' + fmt(fans * price) + ' ₺</b> gişe<br>' + fmt(fans) + ' taraftar × ' + price + ' ₺';
   }
 
+  function matchDaySecs() {
+    if (!S || !S.day) return 0;
+    var left = Math.max(0, dayEndsAt - nowSrv());
+    var t = S.day.type;
+    var ahead = t === 'antrenman' ? 2 : (t === 'toplama' ? 1 : 0);
+    return Math.ceil((left + ahead * S.day.dayLen) / 1000);
+  }
+
   function paintCd() {
     if (!S) return;
+    paintDay();
     var left = Math.ceil(((S.matchReadyAt || 0) - nowSrv()) / 1000);
     var cd = $('mpCd'), btn = $('btnPlay'), btnC = $('btnCup');
+    var isDay = S.day && S.day.matchDay;
     var cupOk = S.cup && S.cup.alive && !S.cup.champion && !S.cup.out && S.cup.opp && !S.cup.played;
     if (btnC) {
-      btnC.disabled = left > 0 || !cupOk;
-      if (S.cup && !S.cup.out && !S.cup.champion && left > 0) btnC.textContent = 'KUPA (' + left + ' sn)';
-      else if (cupOk) btnC.textContent = 'KUPA MAÇI';
+      btnC.disabled = !isDay || left > 0 || !cupOk;
+      if (!isDay) btnC.textContent = 'MAÇ GÜNÜNE ' + matchDaySecs() + ' sn';
+      else if (left > 0) btnC.textContent = 'KUPA (' + left + ' sn)';
+      else btnC.textContent = 'KUPA MAÇI';
     }
     if (S.season.finished || !S.season.next) return;
+    if (!isDay) {
+      cd.textContent = 'MAÇ GÜNÜNE ' + matchDaySecs() + ' SN';
+      cd.classList.remove('ready');
+      btn.disabled = true;
+      btn.textContent = 'GÜN DÖNGÜSÜ BEKLENİYOR';
+      $('matchPanel').classList.remove('ready');
+      return;
+    }
     if (left <= 0) {
-      cd.textContent = 'HAZIR';
+      cd.textContent = 'MAÇ GÜNÜ · HAZIR';
       cd.classList.add('ready');
       btn.disabled = false;
       btn.textContent = 'LİG MAÇI';
@@ -1251,7 +1350,8 @@
       var formColor = p.form >= 70 ? 'var(--pitch)' : p.form >= 40 ? 'var(--amber)' : 'var(--red)';
       var fatColor = p.fatigue < 40 ? 'var(--pitch)' : p.fatigue < 75 ? 'var(--amber)' : 'var(--red)';
       var morColor = p.morale >= 65 ? 'var(--pitch)' : p.morale >= 45 ? 'var(--amber)' : 'var(--red)';
-      var cost = S.trainCost;
+      var trainDay = S.day && S.day.type === 'antrenman';
+      var cost = trainDay ? Math.round(S.trainCost * ((S.dayEffects && S.dayEffects.trainDiscount) || 0.5)) : S.trainCost;
       var inj = p.injurySec > 0;
       html += '<div class="player' + (inj ? ' injured' : '') + '">'
         + '<span class="ovr">' + p.skill + '</span>'
@@ -1270,7 +1370,7 @@
         + '<span class="form-bar mor-bar"><span class="form-fill" style="width:' + p.morale + '%;background:' + morColor + '"></span></span></span>'
         + '</div></div>'
         + '<div class="pl-actions">'
-        + '<button class="mini-btn" data-train="' + p.id + '"' + (S.money < cost || p.skill >= 95 ? ' disabled' : '') + ' title="Antrenman: güç +1, form +12, yorgunluk +5">ANT ' + fmt(cost) + '₺</button>'
+        + '<button class="mini-btn" data-train="' + p.id + '"' + (S.money < cost || p.skill >= 95 ? ' disabled' : '') + ' title="Antrenman' + (trainDay ? ' (gün bonusu: %50 indirim +2 güç)' : ': güç +1, form +12') + '">ANT ' + fmt(cost) + '₺' + (trainDay ? ' <span style="color:var(--amber)">+2</span>' : '') + '</button>'
         + '<button class="mini-btn danger" data-fire="' + p.id + '" title="Gönder">Gönder</button>'
         + '</div></div>';
     });
@@ -1278,7 +1378,9 @@
     Array.prototype.forEach.call($('playerList').querySelectorAll('[data-train]'), function (b) {
       b.onclick = function () {
         act('train', { playerId: b.getAttribute('data-train') })
-          .then(function (d) { if (d) toast(d.result.trained + ' → güç ' + d.result.skill, 'good'); });
+          .then(function (d) {
+            if (d) toast(d.result.trained + ' → güç ' + d.result.skill + (d.result.gain === 2 ? ' (GÜN BONUSU +2!)' : ''), 'good');
+          });
       };
     });
     Array.prototype.forEach.call($('playerList').querySelectorAll('[data-fire]'), function (b) {
@@ -1370,7 +1472,7 @@
   // ---------- butonlar ----------
   $('btnCollect').onclick = function () {
     act('collect').then(function (d) {
-      if (d) toast('+' + fmt(d.result.collected) + ' ₺ kasaya geçti', 'good');
+      if (d) toast('+' + fmt(d.result.collected + (d.result.bonus || 0)) + ' ₺ kasaya geçti' + (d.result.bonus ? ' (GÜN BONUSU +' + fmt(d.result.bonus) + ' ₺)' : ''), 'good');
     });
   };
   $('btnRefresh').onclick = function () {

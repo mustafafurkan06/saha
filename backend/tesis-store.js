@@ -51,7 +51,14 @@ const MAX_LEVEL = 50;
 const SKILL_MAX = 95;
 
 // ---------- maç / lig sabitleri ----------
-const MATCH_CD_MS = 45000;       // maçlar arası bekleme (idle ritmi)
+const MATCH_CD_MS = 45000;       // maçlar arası bekleme (yedek emniyet)
+const DAY_LEN_MS = 45000;        //1 oyun günü =45 sn (maç/antrenman/toplama döngüsü)
+const MATCH_DAY_MULT = 1.8;      // maç günü talep çarpanı (stadyum dolu)
+const TRAIN_DAY_DISCOUNT = 0.5;  // antrenman günü: ücret %50
+const TRAIN_DAY_SKILL = 2;       // antrenman günü: +2 güç
+const COLLECT_DAY_BONUS = 0.10;  // toplama günü: kasaya +%10
+const DAY_TYPES = ['mac', 'antrenman', 'toplama'];
+const DAY_NAMES = { mac: 'MAÇ GÜNÜ', antrenman: 'ANTRENMAN GÜNÜ', toplama: 'TOPLAMA GÜNÜ' };
 const SEASON_WEEKS = 9;          //10 takım → tek devre = 9 maç
 const MIN_PLAYERS = 4;           // maç için minimum kadro
 const FATIGUE_PLAY = 14;         // maç başına yorgunluk
@@ -126,6 +133,29 @@ function mulberry32(a) {
   };
 }
 function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function dayType(st) { return DAY_TYPES[((st.day || 1) - 1) % 3]; }
+function isMatchDay(st) { return dayType(st) === 'mac'; }
+function advanceDays(st, now) {
+  if (!st.dayStartedAt) { st.dayStartedAt = now; st.day = st.day || 1; return 0; }
+  let n = 0;
+  while (now - st.dayStartedAt >= DAY_LEN_MS && n < 10000) {
+    st.dayStartedAt += DAY_LEN_MS;
+    st.day = (st.day || 1) + 1;
+    n++;
+  }
+  return n;
+}
+function nextMatchDaySec(st, now) {
+  const t = dayType(st);
+  const left = Math.max(0, st.dayStartedAt + DAY_LEN_MS - now) / 1000;
+  if (t === 'mac') return left;
+  const daysAhead = t === 'antrenman' ? 2 : 1;
+  return left + daysAhead * (DAY_LEN_MS / 1000);
+}
+function requireMatchDay(st, now) {
+  if (isMatchDay(st)) return null;
+  return 'Bugün ' + DAY_NAMES[dayType(st)] + ' — maç gününe ' + Math.ceil(nextMatchDaySec(st, now)) + ' sn var';
+}
 
 const FIRST = ['Emre', 'Kerem', 'Arda', 'Berk', 'Can', 'Deniz', 'Efe', 'Furkan', 'Görkem', 'Hakan', 'Kaan', 'Levent', 'Mert', 'Murat', 'Oğuz', 'Ozan', 'Serkan', 'Tolga', 'Umut', 'Volkan', 'Yusuf', 'Zeki', 'Barış', 'Cem', 'Doruk', 'Eren', 'Fatih', 'Güneş', 'İsmail', 'Onur'];
 const LAST = ['Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Yıldız', 'Aydın', 'Öztürk', 'Arslan', 'Doğan', 'Kılıç', 'Aslan', 'Çetin', 'Kara', 'Koç', 'Kurt', 'Özdemir', 'Polat', 'Sönmez', 'Ateş', 'Bulut', 'Erdem', 'Tekin', 'Uçar'];
@@ -180,6 +210,8 @@ function migrate(st) {
   if (!st.team) st.team = { name: 'SENİN TESİS', color: '#3fa34d' };
   if (!st.formation) st.formation = '4-4-2';
   if (st.cup === undefined) st.cup = null;
+  if (!st.day) st.day = 1;
+  if (!st.dayStartedAt) st.dayStartedAt = Date.now();
   if (st.stats.cups == null) st.stats.cups = 0;
   if (st.tactic == null) st.tactic = 'dengeli';
   if (st.ticketPrice == null) st.ticketPrice = 15;
@@ -248,6 +280,7 @@ function ledger(st, kind, amount, note) {
 
 // ---------- aradaki süreyi işle ----------
 function settle(st, now) {
+  advanceDays(st, now); // gün döngüsü her zaman ilerler
   const elapsed = Math.max(0, (now - (st.lastTick || now)) / 1000);
   if (elapsed < 1) return { seconds: 0, gross: 0, salary: 0, share: 0, net: 0 };
   const T = Math.min(elapsed, offlineCapSec(st));
@@ -507,7 +540,8 @@ function demandAt(st, price) {
   const season = st.season;
   const tier = season ? season.tier : st.tier;
   const pts = season ? season.table.me.pts : 0;
-  const base = TIER_DEMAND[tier];
+  let base = TIER_DEMAND[tier];
+  if (isMatchDay(st)) base = Math.round(base * MATCH_DAY_MULT); // maç günü taraftar akını
   const powerF = 1 + powerOf(st) / 4000;
   const formF = 1 + pts / 180;
   const elasticity = clamp(1 - (price - 10) / 80, 0.25, 1.15); //10₺ tam talep, artan fiyat düşürür
@@ -604,6 +638,7 @@ function genCandidates(st, seedKey) {
 
 // ---------- public: durum ----------
 function getState(st, now) {
+  advanceDays(st, now); // gün döngüsü her zaman güncel
   const lvl = levelOf(st);
   const season = ensureSeason(st, now);
   ensureCup(st, now);
@@ -678,6 +713,23 @@ function getState(st, now) {
     },
     ledger: st.ledger.slice(0, 12),
     team: st.team,
+    day: (function () {
+      const dt = dayType(st);
+      const leftMs = Math.max(0, st.dayStartedAt + DAY_LEN_MS - now);
+      const nextT = DAY_TYPES[(DAY_TYPES.indexOf(dt) + 1) % 3];
+      return {
+        no: st.day || 1, type: dt, name: DAY_NAMES[dt],
+        nextName: DAY_NAMES[nextT],
+        leftMs: leftMs, dayLen: DAY_LEN_MS,
+        progress: Math.round((1 - leftMs / DAY_LEN_MS) * 1000) / 1000,
+        matchDay: dt === 'mac',
+        nextMatchInSec: Math.ceil(nextMatchDaySec(st, now))
+      };
+    })(),
+    dayEffects: {
+      trainDiscount: TRAIN_DAY_DISCOUNT, trainSkill: TRAIN_DAY_SKILL,
+      collectBonus: COLLECT_DAY_BONUS, matchDemand: MATCH_DAY_MULT
+    },
     formation: st.formation,
     formations: FORMATIONS,
     formDots: FORM_DOTS,
@@ -755,19 +807,21 @@ function act(username, action, body) {
     if (!p) return { error: 'Oyuncu bulunamadı' };
     if (now - (st.lastTrain || 0) < TRAIN_CD_MS) return { error: 'Antrenman ara veriyor, biraz bekle' };
     if (p.skill >= SKILL_MAX) return { error: 'Bu oyuncu artık zirvede (95)' };
-    const cost = trainCost(st);
+    const trainDay = dayType(st) === 'antrenman';
+    const cost = trainDay ? Math.round(trainCost(st) * TRAIN_DAY_DISCOUNT) : trainCost(st);
     if (st.money < cost) return { error: 'Kasa yetersiz (antrenman: ' + cost + ' ₺)' };
     st.money -= cost;
     st.invested += cost;
     st.trains += 1;
     st.lastTrain = now;
-    p.skill += 1;
-    p.form = Math.min(100, Math.round((p.form + 12) * 10) / 10);
+    const gain = (trainDay && p.skill + TRAIN_DAY_SKILL <= SKILL_MAX) ? TRAIN_DAY_SKILL : 1;
+    p.skill = Math.min(SKILL_MAX, p.skill + gain);
+    p.form = Math.min(100, Math.round((p.form + (trainDay ? 18 : 12)) * 10) / 10);
     p.fatigue = Math.min(100, Math.round((p.fatigue + 5) * 10) / 10);
     p.morale = clamp(p.morale + 3, 30, 100);
-    ledger(st, 'train', -cost, p.name + ' antrenmanı');
+    ledger(st, 'train', -cost, p.name + ' antrenmanı' + (trainDay ? ' (gün bonusu)' : ''));
     save();
-    return { ok: true, result: { trained: p.name, cost: cost, skill: p.skill } };
+    return { ok: true, result: { trained: p.name, cost: cost, skill: p.skill, gain: gain, trainDay: trainDay } };
   }
 
   if (action === 'upgrade') {
@@ -788,13 +842,15 @@ function act(username, action, body) {
   if (action === 'collect') {
     const collected = Math.round(st.pending);
     if (collected <= 0) return { error: 'Toplanacak gelir yok' };
-    st.money += collected;
-    st.totalEarned += collected;
+    const collectDay = dayType(st) === 'toplama';
+    const bonus = collectDay ? Math.round(collected * COLLECT_DAY_BONUS) : 0;
+    st.money += collected + bonus;
+    st.totalEarned += collected + bonus;
     st.pending = 0;
     st.collects += 1;
-    ledger(st, 'collect', collected, 'Bekleyen gelir toplandı');
+    ledger(st, 'collect', collected + bonus, 'Bekleyen gelir toplandı' + (collectDay ? ' (gün bonusu +%10)' : ''));
     save();
-    return { ok: true, result: { collected: collected } };
+    return { ok: true, result: { collected: collected, bonus: bonus, collectDay: collectDay } };
   }
 
   if (action === 'refresh') {
@@ -833,6 +889,8 @@ function act(username, action, body) {
       save();
       return { ok: true, result: { newSeason: true, fin: fin }, state: getState(st, now) };
     }
+    const dayErr = requireMatchDay(st, now);
+    if (dayErr) return { error: dayErr };
     if (now < (st.matchReadyAt || 0)) {
       return { error: 'Maç için daha ' + Math.ceil(((st.matchReadyAt - now) / 1000)) + ' saniye var' };
     }
@@ -986,6 +1044,8 @@ function act(username, action, body) {
     const pair = myCupPair(cup);
     if (!pair) return { error: 'Kupa eşleşmesi bulunamadı' };
     if (pair.winner != null) return { error: 'Bu turu zaten oynadın' };
+    const dayErrC = requireMatchDay(st, now);
+    if (dayErrC) return { error: dayErrC };
     if (now < (st.matchReadyAt || 0)) return { error: 'Maç için daha ' + Math.ceil((st.matchReadyAt - now) / 1000) + ' saniye var' };
     if (st.players.length < MIN_PLAYERS) return { error: 'Maç için en az ' + MIN_PLAYERS + ' oyuncu gerekli' };
 
