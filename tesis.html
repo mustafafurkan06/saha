@@ -1262,7 +1262,7 @@
       html = '<div class="sp-card">'
         + '<div class="sp-logo">' + esc(sp.offer.brand.charAt(0)) + '</div>'
         + '<div class="sp-mid"><div class="sp-name">' + esc(sp.offer.brand) + '</div>'
-        + '<div class="sp-terms"><b>' + fmt(sp.offer.weekly) + ' ₺/hafta</b> · ' + sp.offer.weeks + ' hafta · ' + esc(sp.offer.req) + '</div></div>'
+        + '<div class="sp-terms"><b>' + fmt(sp.offer.weekly) + ' ₺/maç</b> · ' + sp.offer.weeks + ' maçlık anlaşma · ' + esc(sp.offer.req) + '</div></div>'
         + '<div class="sp-actions">'
         + '<button class="mini-btn" id="spOk">Kabul</button>'
         + '<button class="mini-btn danger" id="spNo">Reddet</button>'
@@ -1283,7 +1283,7 @@
       $('spBody').innerHTML = '<div class="sp-card">'
         + '<div class="sp-logo">' + esc(sp.active.brand.charAt(0)) + '</div>'
         + '<div class="sp-mid"><div class="sp-name">' + esc(sp.active.brand) + '</div>'
-        + '<div class="sp-terms"><b>' + fmt(sp.active.weekly) + ' ₺/hafta</b> · ' + Math.max(0, sp.active.weeksLeft || 0) + ' hafta kaldı · her maçta ödenir</div></div>'
+        + '<div class="sp-terms"><b>' + fmt(sp.active.weekly) + ' ₺/maç</b> · <b>' + Math.max(0, sp.active.weeksLeft || 0) + '</b> maç kaldı · lig maçında ödenir</div></div>'
         + '</div>';
     }
   }

@@ -57,6 +57,7 @@ const MATCH_DAY_MULT = 1.8;      // maç günü talep çarpanı (stadyum dolu)
 const TRAIN_DAY_DISCOUNT = 0.5;  // antrenman günü: ücret %50
 const TRAIN_DAY_SKILL = 2;       // antrenman günü: +2 güç
 const COLLECT_DAY_BONUS = 0.10;  // toplama günü: kasaya +%10
+const SPONSOR_OFFER_CD_MS = 600000; // teklifler arası bekleme:10 dk (spam önleme)
 const DAY_TYPES = ['mac', 'antrenman', 'toplama'];
 // ---------- yatırım mağazası (stadyum / mağaza / otobüs) ----------
 const ASSETS = {
@@ -369,10 +370,13 @@ function youthCheck(st, now) {
 
 // ---------- sponsor ----------
 function sponsorCheck(st, now) {
+  // eski kayıtlarda zaman aşımı vardı; yenilerde süre maç sayısına bağlı
   if (st.sponsor.active && st.sponsor.active.endsAt && now >= st.sponsor.active.endsAt) {
     st.sponsor.active = null;
   }
-  if (!st.sponsor.active && !st.sponsor.offer && now - (st.sponsor.offerAt || 0) > 60000) {
+  // teklif sıklığı: ilk teklif hemen, sonrakiler10 dakika arayla
+  const offerCd = st.sponsor.offerAt ? SPONSOR_OFFER_CD_MS : 90000;
+  if (!st.sponsor.active && !st.sponsor.offer && now - (st.sponsor.offerAt || 0) > offerCd) {
     const rng = mulberry32(hashStr('sp-' + st.created + '-' + Math.floor(now / 300000)));
     const power = powerOf(st);
     const weekly = Math.round((140 + power * 0.30) * (1 + st.tier * 0.45) * (0.85 + rng() * 0.5) / 10) * 10;
@@ -1036,8 +1040,7 @@ function act(username, action, body) {
       brand: st.sponsor.offer.brand,
       weekly: st.sponsor.offer.weekly,
       weeks: st.sponsor.offer.weeks,
-      weeksLeft: st.sponsor.offer.weeks,
-      endsAt: now + st.sponsor.offer.weeks * MATCH_CD_MS * 2
+      weeksLeft: st.sponsor.offer.weeks //4 lig maçında biter — zamana bağlı değil
     };
     st.sponsor.offer = null;
     ledger(st, 'sponsor', 0, st.sponsor.active.brand + ' sponsorluğu başladı (' + st.sponsor.active.weekly + ' ₺/hafta)');
