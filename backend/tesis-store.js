@@ -30,8 +30,8 @@ let cache = null;
 // ---------- denge sabitleri ----------
 const MAX_SEC = 10;              // bölüm seviyesi üst sınırı
 const CAP_BASE = 4;              // kadro kapasitesi: 4 + floor(kamp/2)
-const START_MONEY = 2500;
-const INCOME_K = 0.30;           // skill başına dakikalık gelir katsayısı (2.5× buff)
+const START_MONEY = 1500;
+const INCOME_K = 0.18;           // skill başına dakikalık gelir (0.12 orijinal,0.30 fazla hızlıydı)
 const SAHA_BONUS = 0.15;         // saha seviyesi başına +%15 gelir
 const SALARY_MAAS = 3;           // saatlik maaş = skill * 3
 const SALARY_KIRACI = 2.2;       // saatlik maaş = skill * 2.2
@@ -46,14 +46,14 @@ const TRAIN_CD_MS = 8000;
 const REFRESH_CD_MS = 60000;
 const FEE_K = 8;                 // bonservis = skill * 8
 const LEVEL_STEP = 600;          // ilk basamak (sonrası üstel: ×1.45)
-const LVL_GROW = 1.45;            // seviye başına maliyet artışı — hızlı seviye atlamayı yavaşlatır
+const LVL_GROW = 1.60;            // seviye başına maliyet artışı — seviye atlamayı ciddi yavaşlatır
 const MAX_LEVEL = 50;
 const SKILL_MAX = 95;
 
 // ---------- maç / lig sabitleri ----------
 const MATCH_CD_MS = 45000;       // maçlar arası bekleme (yedek emniyet)
 const DAY_LEN_MS = 45000;        //1 oyun günü =45 sn (maç/antrenman/toplama döngüsü)
-const MATCH_DAY_MULT = 1.8;      // maç günü talep çarpanı (stadyum dolu)
+const MATCH_DAY_MULT = 1.5;      // maç günü talep çarpanı
 const TRAIN_DAY_DISCOUNT = 0.5;  // antrenman günü: ücret %50
 const TRAIN_DAY_SKILL = 2;       // antrenman günü: +2 güç
 const COLLECT_DAY_BONUS = 0.10;  // toplama günü: kasaya +%10
@@ -67,7 +67,7 @@ const ASSETS = {
 };
 const SEATS_STADIUM = 2200;       // stadyum seviyesi başına koltuk
 const STADIUM_GATE_BONUS = 0.03;  // stadyum seviyesi başına +%3 gişe geliri
-const SHOP_PER_LVL = 7;           // mağaza seviyesi başına ₺/dk merch geliri
+const SHOP_PER_LVL = 5;           // mağaza seviyesi başına ₺/dk merch geliri
 const BUS_POWER = 0.015;          // otobüs seviyesi başına +%1,5 güç (deplasman formu)
 const BUS_FATIGUE = 0.04;         // otobüs seviyesi başına -%4 maç yorgunluğu
 const DAY_NAMES = { mac: 'MAÇ GÜNÜ', antrenman: 'ANTRENMAN GÜNÜ', toplama: 'TOPLAMA GÜNÜ' };
@@ -79,7 +79,7 @@ const INJURY_BASE_MS = 150000;   // sakatlık: ~2.5-8 dk (idle hızı)
 const MORALE_WIN = 8, MORALE_LOSS = -7, MORALE_DRAW = 1;
 const SEATS_BASE = 3000, SEATS_SAHA = 3000; // stadyum = 3000 + saha*3000
 const TIER_NAMES = ['Bölgesel Amatör', '3. Lig', '2. Lig', '1. Lig', 'Süper Lig'];
-const TIER_DEMAND = [300, 520, 850, 1300, 1900]; // temel taraftar talebi (maç aktif geliri)
+const TIER_DEMAND = [240, 420, 700, 1050, 1550]; // temel taraftar talebi
 const TIER_PRIZE = [2500, 4500, 8000, 14000, 24000]; // şampiyon primi
 const RIVAL_BASE = [420, 680, 1000, 1450, 2100];      // tier başına bot gücü
 const RIVAL_GROWTH_WK = 0.015;   // haftalık bot güç artışı
