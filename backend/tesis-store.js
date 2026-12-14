@@ -30,8 +30,8 @@ let cache = null;
 // ---------- denge sabitleri ----------
 const MAX_SEC = 10;              // bölüm seviyesi üst sınırı
 const CAP_BASE = 4;              // kadro kapasitesi: 4 + floor(kamp/2)
-const START_MONEY = 1200;
-const INCOME_K = 0.12;           // skill başına dakikalık gelir katsayısı
+const START_MONEY = 2500;
+const INCOME_K = 0.30;           // skill başına dakikalık gelir katsayısı (2.5× buff)
 const SAHA_BONUS = 0.15;         // saha seviyesi başına +%15 gelir
 const SALARY_MAAS = 3;           // saatlik maaş = skill * 3
 const SALARY_KIRACI = 2.2;       // saatlik maaş = skill * 2.2
@@ -44,8 +44,10 @@ const TRAIN_BASE = 60;
 const TRAIN_LVL_K = 8;           // train maliyeti = 60 + tesisSeviyesi * 8
 const TRAIN_CD_MS = 8000;
 const REFRESH_CD_MS = 60000;
-const FEE_K = 10;                // bonservis = skill * 10
-const LEVEL_STEP = 600;          // her 600 yatırımda +1 tesis seviyesi
+const FEE_K = 8;                 // bonservis = skill * 8
+const LEVEL_STEP = 600;          // ilk basamak (sonrası üstel: ×1.45)
+const LVL_GROW = 1.45;            // seviye başına maliyet artışı — hızlı seviye atlamayı yavaşlatır
+const MAX_LEVEL = 50;
 const SKILL_MAX = 95;
 
 // ---------- maç / lig sabitleri ----------
@@ -58,7 +60,7 @@ const INJURY_BASE_MS = 150000;   // sakatlık: ~2.5-8 dk (idle hızı)
 const MORALE_WIN = 8, MORALE_LOSS = -7, MORALE_DRAW = 1;
 const SEATS_BASE = 3000, SEATS_SAHA = 3000; // stadyum = 3000 + saha*3000
 const TIER_NAMES = ['Bölgesel Amatör', '3. Lig', '2. Lig', '1. Lig', 'Süper Lig'];
-const TIER_DEMAND = [220, 400, 700, 1100, 1700]; // temel taraftar talebi (maç aktif geliri)
+const TIER_DEMAND = [300, 520, 850, 1300, 1900]; // temel taraftar talebi (maç aktif geliri)
 const TIER_PRIZE = [2500, 4500, 8000, 14000, 24000]; // şampiyon primi
 const RIVAL_BASE = [420, 680, 1000, 1450, 2100];      // tier başına bot gücü
 const RIVAL_GROWTH_WK = 0.015;   // haftalık bot güç artışı
@@ -83,6 +85,25 @@ const SPONSOR_BRANDS = [
   'Kuzey Gıda', 'Ege Yapı', 'Demir Lojistik', 'Atlas Spor Giyim',
   'Pratik Market', 'Güneş Bankası', 'Trakya Makine', 'Ufuk Havayolları'
 ];
+
+// ---------- taktik tahtası (formasyon) ----------
+const UNLOCK_FORM_LVL = 2;        // taktik tahtası seviye2'de açılır
+const FORMATIONS = {
+  '4-4-2':   { atk: 1.00, def: 1.00, desc: 'Klasik dengeli düzen' },
+  '4-3-3':   { atk: 1.14, def: 0.90, desc: 'Hücum ağırlıklı kanat oyunu' },
+  '3-5-2':   { atk: 1.07, def: 1.02, desc: 'Orta saha hakimiyeti' },
+  '5-3-2':   { atk: 0.88, def: 1.16, desc: 'Savunma duvarı + kontratak' },
+  '4-2-3-1': { atk: 1.05, def: 1.06, desc: 'Modern denge düzeni' }
+};
+const FORM_DOTS = {
+  '4-4-2':   [[50],[18,38,62,82],[18,38,62,82],[36,64]],
+  '4-3-3':   [[50],[18,38,62,82],[30,50,70],[20,50,80]],
+  '3-5-2':   [[50],[28,50,72],[14,32,50,68,86],[38,62]],
+  '5-3-2':   [[50],[10,30,50,70,90],[30,50,70],[38,62]],
+  '4-2-3-1': [[50],[18,38,62,82],[36,64],[22,50,78],[50]]
+};
+const ROUND_NAMES = ['ÇEYREK FİNAL', 'YARI FİNAL', 'FİNAL'];
+const TEAM_COLORS = ['#3fa34d', '#f4b942', '#00e5ff', '#ff2fd6', '#f5f5f0', '#c14b3a'];
 
 const CONTRACTS = {
   maas: { label: 'Maaşlı', desc: 'Sabit saatlik maaş, gelirin tamamı tesisin' },
@@ -156,6 +177,10 @@ function migrate(st) {
   if (!st.academy) st.academy = { lastYouth: Date.now() };
   if (!st.sponsor) st.sponsor = { active: null, offer: null, offerAt: 0 };
   if (!st.season) st.season = null;          // ilk erişimde kurulur
+  if (!st.team) st.team = { name: 'SENİN TESİS', color: '#3fa34d' };
+  if (!st.formation) st.formation = '4-4-2';
+  if (st.cup === undefined) st.cup = null;
+  if (st.stats.cups == null) st.stats.cups = 0;
   if (st.tactic == null) st.tactic = 'dengeli';
   if (st.ticketPrice == null) st.ticketPrice = 15;
   if (st.matchReadyAt == null) st.matchReadyAt = 0;
@@ -182,7 +207,14 @@ function secCost(section, lvl) {
   const base = { saha: 350, salon: 300, kamp: 450 }[section];
   return Math.round(base * Math.pow(1.7, lvl - 1));
 }
-function levelOf(st) { return 1 + Math.floor(st.invested / LEVEL_STEP); }
+function levelInfo(st) {
+  let lvl = 1, spent = 0, need = LEVEL_STEP;
+  while (lvl < MAX_LEVEL && st.invested >= spent + need) {
+    spent += need; lvl++; need = Math.round(need * LVL_GROW);
+  }
+  return { lvl: lvl, nextAt: spent + need };
+}
+function levelOf(st) { return levelInfo(st).lvl; }
 function trainCost(st) { return TRAIN_BASE + levelOf(st) * TRAIN_LVL_K; }
 function powerOf(st) {
   return levelOf(st) * 50
@@ -324,12 +356,13 @@ function ensureSeason(st, now) {
     rivals: rivals, table: table, results: [],
     finished: false, powerAtStart: myPower
   };
+  st.cup = null; // yeni sezon → yeni kupa
   return st.season;
 }
 
-function sortTable(season) {
+function sortTable(season, myName) {
   const rows = [];
-  rows.push({ id: 'me', name: 'SENİN TESİS', t: season.table.me });
+  rows.push({ id: 'me', name: myName || 'SENİN TESİS', t: season.table.me });
   season.rivals.forEach((r) => rows.push({ id: r.id, name: r.name, t: season.table[r.id] }));
   rows.sort((a, b) => (b.t.pts - a.t.pts) || ((b.t.gf - b.t.ga) - (a.t.gf - a.t.ga)) || (b.t.gf - a.t.gf));
   return rows;
@@ -378,10 +411,53 @@ function poisson(lambda, rng) {
   return k - 1;
 }
 
+// ---------- Şampiyonlar Kupası (8'li eleme) ----------
+function ensureCup(st, now) {
+  if (st.cup) return st.cup;
+  const season = ensureSeason(st, now);
+  const entries = [{ id: 'me', name: st.team.name, power: powerOf(st) }];
+  season.rivals.slice().sort((a, b) => b.power - a.power).slice(0, 7)
+    .forEach((r) => entries.push({ id: r.id, name: r.name, power: r.power }));
+  entries.sort((a, b) => b.power - a.power);
+  const pairs = [];
+  for (let i = 0; i < 4; i++) {
+    pairs.push({ a: entries[i].id, b: entries[7 - i].id, hg: null, ag: null, winner: null, pens: null });
+  }
+  st.cup = { round: 0, rounds: [pairs], entries: entries, alive: true, champion: false, created: now };
+  return st.cup;
+}
+function cupEntry(cup, id) {
+  if (id === 'me') return cup.entries.find((e) => e.id === 'me') || { id: 'me', name: 'SENİN TESİS', power: 0 };
+  return cup.entries.find((e) => e.id === id) || { id: id, name: id, power: 500 };
+}
+function myCupPair(cup) {
+  if (cup.round >= cup.rounds.length) return null;
+  return cup.rounds[cup.round].find((p) => p.a === 'me' || p.b === 'me') || null;
+}
+function cupView(st) {
+  const cup = st.cup;
+  if (!cup) return null;
+  const pair = myCupPair(cup);
+  const oppId = pair ? (pair.a === 'me' ? pair.b : pair.a) : null;
+  return {
+    alive: cup.alive, champion: cup.champion,
+    out: !cup.alive && !cup.champion,
+    round: cup.round, roundName: cup.round < 3 ? ROUND_NAMES[cup.round] : 'ŞAMPİYON',
+    opp: oppId ? { id: oppId, name: cupEntry(cup, oppId).name, power: cupEntry(cup, oppId).power } : null,
+    played: pair ? pair.winner != null : false,
+    myResult: pair && pair.winner != null ? { hg: pair.hg, ag: pair.ag, winner: pair.winner, pens: pair.pens } : null,
+    brackets: cup.rounds.map((r) => r.map((pr) => ({
+      a: cupEntry(cup, pr.a).name, b: cupEntry(cup, pr.b).name,
+      hg: pr.hg, ag: pr.ag, winner: pr.winner, pens: pr.pens
+    }))),
+    trophies: st.stats.cups
+  };
+}
+
 function finishSeason(st, now) {
   const season = st.season;
   season.finished = true;
-  const rows = sortTable(season);
+  const rows = sortTable(season, st.team && st.team.name);
   const myIdx = rows.findIndex((r) => r.id === 'me');
   const pos = myIdx + 1;
   const tierIdx = season.tier;
@@ -419,8 +495,12 @@ function squadPower(st, tactic, opts) {
     else { atk += eff * 1.3; def += eff * 0.25; }
   });
   if (!hasGK && fit.length) def *= 0.82; // kalecisiz oyun cezası
+  const f = FORMATIONS[st.formation] || FORMATIONS['4-4-2'];
   const secBonus = 1 + (st.sections.saha - 1) * 0.02 + (st.sections.salon - 1) * 0.01;
-  return { atk: atk * tac.atk * secBonus, def: def * tac.def * secBonus, hasGK: hasGK, fitCount: fit.length, tac: tac };
+  return {
+    atk: atk * tac.atk * f.atk * secBonus, def: def * tac.def * f.def * secBonus,
+    hasGK: hasGK, fitCount: fit.length, tac: tac, form: f
+  };
 }
 
 function demandAt(st, price) {
@@ -526,7 +606,8 @@ function genCandidates(st, seedKey) {
 function getState(st, now) {
   const lvl = levelOf(st);
   const season = ensureSeason(st, now);
-  const rows = sortTable(season);
+  ensureCup(st, now);
+  const rows = sortTable(season, st.team && st.team.name);
   const myIdx = rows.findIndex((r) => r.id === 'me');
   const nextRival = season.week < SEASON_WEEKS
     ? season.rivals[season.week % season.rivals.length] : null;
@@ -553,7 +634,7 @@ function getState(st, now) {
     shareRate: Math.round(shareWeight(st) * 1000) / 1000,
     trainCost: trainCost(st),
     offlineCapH: offlineCapSec(st) / 3600,
-    nextLevelAt: lvl * LEVEL_STEP,
+    nextLevelAt: levelInfo(st).nextAt,
     invested: Math.round(st.invested),
     totalEarned: Math.round(st.totalEarned),
     hired: st.hired, trains: st.trains, collects: st.collects,
@@ -576,7 +657,10 @@ function getState(st, now) {
       week: season.week, weeks: SEASON_WEEKS,
       finished: !!season.finished, finalPos: season.finalPos || null,
       prize: season.prize || 0, tierChange: season.tierChange || 0,
-      rows: rows.map((r, i) => ({ pos: i + 1, id: r.id, name: r.name, me: r.id === 'me', t: r.t })),
+      rows: rows.map((r, i) => ({
+        pos: i + 1, id: r.id, name: r.name, me: r.id === 'me', t: r.t,
+        power: r.id === 'me' ? powerOf(st) : (season.rivals.find((x) => x.id === r.id) || {}).power || 0
+      })),
       myPos: myIdx + 1,
       next: nextRival ? { id: nextRival.id, name: nextRival.name, power: nextRival.power } : null,
       results: season.results.slice(-5)
@@ -593,6 +677,12 @@ function getState(st, now) {
       progress: academyProgress(st, now)
     },
     ledger: st.ledger.slice(0, 12),
+    team: st.team,
+    formation: st.formation,
+    formations: FORMATIONS,
+    formDots: FORM_DOTS,
+    formationUnlockLvl: UNLOCK_FORM_LVL,
+    cup: cupView(st),
     injuryCount: injuryCount,
     now: now
   };
@@ -757,6 +847,9 @@ function act(username, action, body) {
     applyResult(season.table.me, sim.hg, sim.ag);
     // botların maçı
     const botResults = simBotWeek(season, weekNo, rng);
+    botResults.forEach((b) => {
+      season.results.push({ week: weekNo + 1, home: b.home, away: b.away, hg: b.hg, ag: b.ag });
+    });
     season.week += 1;
     season.results.push({
       week: weekNo + 1, home: 'me', away: rival.id,
@@ -807,7 +900,7 @@ function act(username, action, body) {
     st.matchReadyAt = now + MATCH_CD_MS;
     save();
 
-    const rows = sortTable(season);
+    const rows = sortTable(season, st.team && st.team.name);
     const myIdx = rows.findIndex((r) => r.id === 'me');
     return {
       ok: true,
@@ -862,6 +955,132 @@ function act(username, action, body) {
     tired.forEach((p) => { p.fatigue = Math.max(0, Math.round(p.fatigue * 0.5)); });
     save();
     return { ok: true, result: { rested: tired.length } };
+  }
+
+  // ================= takım özelleştirme / taktik tahtası / kupa =================
+
+  if (action === 'setTeam') {
+    const name = String(body.name || '').replace(/[<>]/g, '').trim().slice(0, 24);
+    if (name.length < 2) return { error: 'Takım adı en az2 karakter olsun' };
+    if (!st.team) st.team = { name: 'SENİN TESİS', color: '#3fa34d' };
+    st.team.name = name;
+    const color = String(body.color || '');
+    if (TEAM_COLORS.indexOf(color) >= 0) st.team.color = color;
+    save();
+    return { ok: true, result: { team: st.team } };
+  }
+
+  if (action === 'setFormation') {
+    const f = String(body.formation || '');
+    if (!FORMATIONS[f]) return { error: 'Geçersiz formasyon' };
+    if (levelOf(st) < UNLOCK_FORM_LVL) return { error: 'Taktik Tahtası Tesis seviye ' + UNLOCK_FORM_LVL + 'de açılır' };
+    st.formation = f;
+    save();
+    return { ok: true, result: { formation: f, bonus: FORMATIONS[f] } };
+  }
+
+  if (action === 'playCupMatch') {
+    const cup = ensureCup(st, now);
+    if (!cup.alive) return { error: cup.champion ? 'Bu sezon kupayı zaten kazandın!' : 'Kupada elendin' };
+    if (cup.round >= ROUND_NAMES.length) return { error: 'Kupa tamamlandı' };
+    const pair = myCupPair(cup);
+    if (!pair) return { error: 'Kupa eşleşmesi bulunamadı' };
+    if (pair.winner != null) return { error: 'Bu turu zaten oynadın' };
+    if (now < (st.matchReadyAt || 0)) return { error: 'Maç için daha ' + Math.ceil((st.matchReadyAt - now) / 1000) + ' saniye var' };
+    if (st.players.length < MIN_PLAYERS) return { error: 'Maç için en az ' + MIN_PLAYERS + ' oyuncu gerekli' };
+
+    const oppId = pair.a === 'me' ? pair.b : pair.a;
+    const opp = cupEntry(cup, oppId);
+    const rng = mulberry32(hashStr(username + '-cup' + cup.created + '-' + cup.round) ^ (now & 0xffff));
+    const sim = simMatch(st, { week: 0 }, { name: opp.name, power: opp.power }, rng, now);
+    let hg = sim.hg, ag = sim.ag, pens = null;
+
+    const myPow = powerOf(st);
+    const share = myPow / (myPow + opp.power);
+    let winner;
+    if (hg === ag) {
+      // penaltılar
+      winner = rng() < share ? 'me' : oppId;
+      const w = 3 + Math.floor(rng() * 3);
+      const l = Math.min(w - 1, Math.floor(rng() * 3));
+      pens = winner === 'me' ? { me: w, opp: l } : { me: l, opp: w };
+      sim.events.push({ min: 91, type: 'chance', side: 'me', text: 'Uzatmalar da0-0 — penaltı serisine geçildi!' });
+      sim.events.push({
+        min: 95, type: 'goal', side: winner === 'me' ? 'me' : 'opp',
+        text: 'Penaltılarda ' + (winner === 'me' ? st.team.name : opp.name) + ' üstünlük! (' + pens.me + '-' + pens.opp + ')'
+      });
+    } else {
+      winner = hg > ag ? 'me' : oppId;
+    }
+    pair.hg = hg; pair.ag = ag; pair.winner = winner; pair.pens = pens;
+
+    // oyuncu etkileri (lig maçındaki gibi)
+    const fit = st.players.filter((p) => !(p.injuryUntil > now));
+    fit.forEach((p) => {
+      p.fatigue = Math.min(100, Math.round((p.fatigue + FATIGUE_PLAY + rng() * 8) * 10) / 10);
+      if (p.fatigue > 75 && rng() < 0.14) p.injuryUntil = now + INJURY_BASE_MS + Math.floor(rng() * 5) * 60000;
+    });
+    const won = winner === 'me';
+    const dm = won ? (pens ? MORALE_WIN - 2 : MORALE_WIN) : MORALE_LOSS - 3;
+    st.players.forEach((p) => { p.morale = clamp(p.morale + dm, 30, 100); });
+
+    // bu turdaki diğer eşleşmeleri de simüle et + turları ilerlet
+    const round = cup.rounds[cup.round];
+    round.forEach((pr) => {
+      if (pr.winner == null) {
+        const A = cupEntry(cup, pr.a), B = cupEntry(cup, pr.b);
+        const sh = A.power / (A.power + B.power);
+        const gA = poisson(1.4 * sh, rng), gB = poisson(1.4 * (1 - sh), rng);
+        pr.hg = gA; pr.ag = gB;
+        pr.winner = gA > gB ? pr.a : gB > gA ? pr.b : (rng() < sh ? pr.a : pr.b);
+      }
+    });
+
+    const wasFinal = cup.round === ROUND_NAMES.length - 1;
+    let prize = 0, champion = false;
+    if (!won) {
+      cup.alive = false;
+      ledger(st, 'cup', 0, ROUND_NAMES[cup.round] + ' elenme');
+    } else if (wasFinal) {
+      cup.champion = true;
+      st.stats.cups += 1;
+      champion = true;
+      prize = Math.round(TIER_PRIZE[st.tier] * 0.8);
+      st.money += prize;
+      st.totalEarned += prize;
+      ledger(st, 'cup', prize, 'ŞAMPİYONLAR KUPASI şampiyonluğu!');
+    } else {
+      prize = (cup.round + 1) * 700 * (st.tier + 1);
+      st.pending += prize;
+      ledger(st, 'cup', prize, ROUND_NAMES[cup.round] + ' galibiyeti');
+      // sonraki turu kur
+      const winners = round.map((pr) => pr.winner);
+      const next = [];
+      for (let i = 0; i < winners.length; i += 2) {
+        next.push({ a: winners[i], b: winners[i + 1], hg: null, ag: null, winner: null, pens: null });
+      }
+      cup.rounds.push(next);
+      cup.round += 1;
+    }
+
+    st.matchReadyAt = now + MATCH_CD_MS;
+    save();
+
+    return {
+      ok: true,
+      result: {
+        cupMatch: {
+          roundName: ROUND_NAMES[wasFinal ? cup.round : (won ? cup.round - (won && !wasFinal ? 1 : 0) : cup.round)],
+          opp: opp.name, hg: hg, ag: ag, pens: pens, won: won,
+          events: sim.events, prize: prize, champion: champion,
+          fans: 0, gate: 0, sponsorPay: 0, income: prize,
+          ticketPrice: st.ticketPrice, streak: st.streak, week: 0
+        },
+        cup: cupView(st),
+        champion: champion
+      },
+      state: getState(st, now)
+    };
   }
 
   return { error: 'Bilinmeyen işlem' };

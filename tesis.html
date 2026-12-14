@@ -258,6 +258,46 @@
   .toast.err{ border-color:rgba(193,75,58,.5); color:#f0a89e; }
   .toast.good{ border-color:rgba(63,163,77,.5); color:#9fe8ab; }
 
+  /* ---- TAKIMIM ---- */
+  .team-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .team-row input{ flex:1; min-width:140px; background:rgba(0,0,0,.25); border:1px solid var(--line); border-radius:8px; padding:11px 12px; color:var(--chalk); font-family:'Oswald',sans-serif; font-size:14px; letter-spacing:.03em; outline:none; transition:border-color .15s; }
+  .team-row input:focus{ border-color:var(--pitch); }
+  .color-chips{ display:flex; gap:6px; }
+  .color-chip{ width:24px; height:24px; border-radius:50%; border:2px solid transparent; cursor:pointer; transition:transform .15s; padding:0; }
+  .color-chip:hover{ transform:scale(1.15); }
+  .color-chip.on{ border-color:#fff; box-shadow:0 0 8px rgba(255,255,255,.4); }
+
+  /* ---- TAKTİK TAHTASI ---- */
+  .board{ display:grid; grid-template-columns:1fr; gap:10px; }
+  .board-pitch{ position:relative; background:linear-gradient(180deg, #17402c, #123522); border:1px solid rgba(63,163,77,.4); border-radius:12px; overflow:hidden; }
+  .board-pitch svg{ display:block; width:100%; height:auto; }
+  .form-row{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .form-btn{ background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:8px; padding:9px 2px; cursor:pointer; text-align:center; transition:all .15s; }
+  .form-btn:hover:not(:disabled){ border-color:var(--pitch); }
+  .form-btn.on{ border-color:var(--amber); background:rgba(244,185,66,.12); }
+  .form-btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .form-btn .f-key{ font-family:'Oswald',sans-serif; font-size:12px; font-weight:700; }
+  .form-btn .f-bon{ font-family:'JetBrains Mono',monospace; font-size:7px; color:var(--grey); margin-top:2px; }
+  .board-locked{ position:absolute; inset:0; background:rgba(6,14,20,.72); display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber); text-align:center; padding:10px; backdrop-filter:blur(2px); }
+
+  /* ---- KUPA / RAKİP ---- */
+  .cup-line{ display:flex; align-items:center; gap:8px; background:rgba(142,205,240,.07); border:1px solid rgba(142,205,240,.3); border-radius:9px; padding:9px 12px; margin-bottom:10px; font-family:'JetBrains Mono',monospace; font-size:10px; color:#9fcbe8; flex-wrap:wrap; }
+  .cup-tag{ background:rgba(142,205,240,.2); border:1px solid rgba(142,205,240,.5); color:#8ecdf0; border-radius:6px; padding:2px 7px; font-size:8.5px; font-weight:700; letter-spacing:.1em; }
+  .cup-line b{ color:var(--chalk); }
+  .rival-info{ display:none; background:rgba(0,0,0,.25); border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; }
+  .rival-info.open{ display:block; animation:riseIn .25s ease; }
+  .ri-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .ri-name{ font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; }
+  .ri-close{ font-family:'JetBrains Mono',monospace; font-size:9px; background:none; border:1px solid var(--line); color:var(--grey); border-radius:10px; padding:3px 10px; cursor:pointer; }
+  .ri-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px; }
+  .ri-cell{ background:rgba(255,255,255,.04); border-radius:8px; padding:7px 4px; text-align:center; }
+  .ri-cell .l{ font-family:'JetBrains Mono',monospace; font-size:7px; letter-spacing:.08em; color:var(--grey); text-transform:uppercase; }
+  .ri-cell .v{ font-family:'Oswald',sans-serif; font-size:14px; font-weight:700; margin-top:2px; }
+  .ri-last{ font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--grey); line-height:1.7; }
+  .mp-actions{ display:grid; grid-template-columns:1.4fr 1fr; gap:8px; }
+  .btn-cup{ background:linear-gradient(160deg,#2a6f97,#1d4e6e); color:#dff3ff; animation:matchPulse 2s infinite; }
+  .btn-cup:disabled{ animation:none; opacity:.35; }
+
   @media (max-width:520px){
     .hud{ grid-template-columns:repeat(2,1fr); }
     .secs{ grid-template-columns:1fr; }
@@ -345,6 +385,16 @@
     <div class="hud-cell"><div class="lbl">Seri</div><div class="val green" id="hStreak">—</div></div>
   </div>
 
+  <!-- TAKIMIM -->
+  <div class="panel">
+    <div class="panel-head"><h3>Takımım</h3><span class="sub" id="teamSub">ad + renk</span></div>
+    <div class="team-row">
+      <input type="text" id="teamName" maxlength="24" placeholder="Takım adın (örn. Ankara FK)" autocomplete="off">
+      <div class="color-chips" id="colorChips"></div>
+      <button class="mini-btn" id="teamSave">KAYDET</button>
+    </div>
+  </div>
+
   <!-- TOPLA -->
   <div class="collect-bar">
     <div>
@@ -362,15 +412,17 @@
     </div>
     <div class="fixture">
       <div class="fx-team fx-home">
-        <div class="fx-name">SENİN TESİS</div>
+        <div class="fx-name" id="fxHome">SENİN TESİS</div>
         <div class="fx-sub" id="fxMyPow">GÜÇ —</div>
       </div>
       <div class="fx-vs">VS</div>
-      <div class="fx-team">
+      <div class="fx-team" id="fxOppBtn" style="cursor:pointer;" title="Rakip bilgisi">
         <div class="fx-name" id="fxOpp">—</div>
-        <div class="fx-sub" id="fxOppPow">—</div>
+        <div class="fx-sub" id="fxOppPow">— ▸</div>
       </div>
     </div>
+    <div class="rival-info" id="rivalInfo"></div>
+    <div class="cup-line" id="cupLine"></div>
     <div class="tac-row" id="tacRow"></div>
     <div class="ticket-row">
       <span class="ticket-lbl">Bilet</span>
@@ -379,8 +431,20 @@
       <button class="opt-chip" id="tkOpt" title="Geliri maksimize eden fiyat">Önerilen —</button>
       <div class="ticket-prev" id="tkPrev">—</div>
     </div>
-    <button class="btn btn-primary mp-play" id="btnPlay">MAÇA ÇIK</button>
-    <div class="mp-note" id="mpNote">Maçlar haftalık ritimle oynanır · kadro güç, taktik ve moral belirler</div>
+    <div class="mp-actions">
+      <button class="btn btn-primary mp-play" id="btnPlay">LİG MAÇI</button>
+      <button class="btn btn-cup mp-play" id="btnCup">KUPA MAÇI</button>
+    </div>
+    <div class="mp-note" id="mpNote">Taktik + formasyon + moral maçı belirler · gelir: gişe + sponsor</div>
+  </div>
+
+  <!-- TAKTİK TAHTASI -->
+  <div class="panel">
+    <div class="panel-head"><h3>Taktik Tahtası</h3><span class="sub" id="boardSub">—</span></div>
+    <div class="board">
+      <div class="board-pitch" id="boardPitch"></div>
+      <div class="form-row" id="formRow"></div>
+    </div>
   </div>
 
   <!-- PUAN TABLOSU -->
@@ -501,7 +565,10 @@
       ico: '<svg viewBox="0 0 24 24"><path d="M12 4 3.5 19.5h17z"/><path d="M12 4v15.5"/><path d="M8.5 19.5 12 13l3.5 6.5"/></svg>' }
   };
 
-  var TIER_DEMAND = [220, 400, 700, 1100, 1700]; // sunucuyla senkron tut
+  var TIER_DEMAND = [300, 520, 850, 1300, 1900]; // sunucuyla senkron tut
+  var TEAM_COLORS = ['#3fa34d', '#f4b942', '#00e5ff', '#ff2fd6', '#f5f5f0', '#c14b3a'];
+  var selColor = '#3fa34d';
+  var teamDirty = false;
 
   function fmt(n) { return Math.round(n).toLocaleString('tr-TR'); }
   function toast(msg, kind) {
@@ -529,7 +596,12 @@
     if (d.candidates) cands = d.candidates;
     if (d.now) clockOff = d.now - Date.now();
     viewPending = S.pending;
-    if (lastLevel && S.level > lastLevel) { toast('Tesis seviye ' + S.level + ' oldu!', 'good'); sfx('level'); }
+    if (lastLevel && S.level > lastLevel) {
+      toast('Tesis seviye ' + S.level + ' oldu!', 'good'); sfx('level');
+      if (lastLevel < (S.formationUnlockLvl || 2) && S.level >= (S.formationUnlockLvl || 2)) {
+        setTimeout(function () { toast('Taktik Tahtası açıldı! (yeni panel)', 'good'); }, 1400);
+      }
+    }
     lastLevel = S.level;
     render();
     if (d.offline) showOffline(d.offline);
@@ -599,7 +671,9 @@
     $('finSub').textContent = 'TESİS SEVİYESİ ' + S.level + ' → SV ' + (S.level + 1) + ' için ' + fmt(S.nextLevelAt - S.invested) + ' ₺ yatırım';
 
     renderPending();
+    renderTeam();
     renderMatchPanel();
+    renderBoard();
     renderTable();
     renderSponsor();
     renderSecs();
@@ -615,6 +689,139 @@
     b.classList.toggle('btn-glow', viewPending >= 1);
   }
 
+  // ---------- takımım ----------
+  function renderTeam() {
+    if (!S || !S.team) return;
+    if (!teamDirty && document.activeElement !== $('teamName')) $('teamName').value = S.team.name;
+    selColor = S.team.color || '#3fa34d';
+    var html = '';
+    TEAM_COLORS.forEach(function (c) {
+      html += '<button class="color-chip' + (c === selColor ? ' on' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>';
+    });
+    $('colorChips').innerHTML = html;
+    Array.prototype.forEach.call($('colorChips').querySelectorAll('[data-color]'), function (b) {
+      b.onclick = function () { selColor = b.getAttribute('data-color'); renderTeam(); };
+    });
+  }
+  $('teamName').addEventListener('input', function () { teamDirty = true; });
+  $('teamSave').onclick = function () {
+    act('setTeam', { name: $('teamName').value, color: selColor }, false).then(function (d) {
+      if (d) {
+        teamDirty = false;
+        toast('Takım güncellendi: ' + d.result.team.name, 'good'); sfx('post');
+      }
+    });
+  };
+
+  // ---------- taktik tahtası ----------
+  function renderBoard() {
+    if (!S || !S.formations) return;
+    var unlocked = S.level >= (S.formationUnlockLvl || 2);
+    // saha çizimi
+    var dots = S.formDots[S.formation] || S.formDots['4-4-2'];
+    var n = dots.length;
+    var svg = '<svg viewBox="0 0 100 64" preserveAspectRatio="xMidYMid meet">';
+    svg += '<rect x="2" y="2" width="96" height="60" rx="2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="0.7"/>';
+    svg += '<line x1="2" y1="32" x2="98" y2="32" stroke="rgba(255,255,255,.35)" stroke-width="0.7"/>';
+    svg += '<circle cx="50" cy="32" r="7" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="0.7"/>';
+    svg += '<rect x="35" y="2" width="30" height="8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="0.6"/>';
+    svg += '<rect x="35" y="54" width="30" height="8" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="0.6"/>';
+    var col = (S.team && S.team.color) || '#3fa34d';
+    dots.forEach(function (line, li) {
+      var y = n === 1 ? 54 : 54 - li * (46 / (n - 1));
+      line.forEach(function (x) {
+        svg += '<circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="3.4" fill="' + col + '" stroke="#08141d" stroke-width="0.8"/>';
+      });
+    });
+    svg += '</svg>';
+    if (!unlocked) svg += '<div class="board-locked">Taktik Tahtası<br>Tesis SV' + (S.formationUnlockLvl || 2) + 'de açılır</div>';
+    $('boardPitch').innerHTML = svg;
+
+    var f = S.formations[S.formation] || { desc: '' };
+    $('boardSub').textContent = S.formation + ' · ' + f.desc;
+
+    var html = '';
+    Object.keys(S.formations).forEach(function (k) {
+      var fo = S.formations[k];
+      html += '<button class="form-btn' + (S.formation === k ? ' on' : '') + '" data-form="' + k + '"' + (unlocked ? '' : ' disabled') + '>'
+        + '<div class="f-key">' + k + '</div>'
+        + '<div class="f-bon">S' + fo.atk.toFixed(2) + ' B' + fo.def.toFixed(2) + '</div></button>';
+    });
+    $('formRow').innerHTML = html;
+    Array.prototype.forEach.call($('formRow').querySelectorAll('[data-form]'), function (b) {
+      b.onclick = function () {
+        act('setFormation', { formation: b.getAttribute('data-form') }, false).then(function (d) {
+          if (d) { toast(S.formation + ' → ' + d.result.formation + ' (' + d.result.bonus.desc + ')', 'good'); sfx('ready'); }
+        });
+      };
+    });
+  }
+
+  // ---------- kupa satırı ----------
+  function renderCupLine() {
+    var cup = S.cup;
+    var el = $('cupLine');
+    var btn = $('btnCup');
+    if (!cup) { el.style.display = 'none'; btn.style.display = 'none'; return; }
+    el.style.display = '';
+    btn.style.display = '';
+    var trophy = '<b>' + (cup.trophies || 0) + '</b> kupa';
+    if (cup.champion) {
+      el.innerHTML = '<span class="cup-tag">ŞAMPİYONLAR KUPASI</span> Bu sezonu <b>kazandın!</b> · Trofeler: ' + trophy;
+      btn.disabled = true; btn.textContent = 'ŞAMPİYON';
+      return;
+    }
+    if (cup.out) {
+      el.innerHTML = '<span class="cup-tag">ŞAMPİYONLAR KUPASI</span> Bu sezon <b>elendin</b> · Trofeler: ' + trophy;
+      btn.disabled = true; btn.textContent = 'ELENDİ';
+      return;
+    }
+    var opp = cup.opp ? cup.opp.name : '—';
+    el.innerHTML = '<span class="cup-tag">KUPA</span><b>' + cup.roundName + '</b> · Rakip: <b>' + esc(opp) + '</b>'
+      + (cup.opp && cup.opp.power ? ' (GÜÇ ' + cup.opp.power + ')' : '') + ' · Trofeler: ' + trophy;
+    btn.onclick = playCup;
+    btn.disabled = !cup.opp || cup.played;
+    btn.textContent = 'KUPA MAÇI';
+    paintCd();
+  }
+
+  // ---------- rakip bilgisi ----------
+  function bindRivalInfo() {
+    $('fxOppBtn').onclick = function () {
+      var box = $('rivalInfo');
+      if (box.classList.contains('open')) { box.classList.remove('open'); return; }
+      var sea = S.season;
+      if (!sea || !sea.next) return;
+      var row = sea.rows.filter(function (r) { return r.id === sea.next.id; })[0] || { t: {} };
+      var t = row.t;
+      var av = (t.gf || 0) - (t.ga || 0);
+      // son5
+      var last = (sea.results || []).filter(function (r) { return r.home === sea.next.id || r.away === sea.next.id; }).slice(-5);
+      var lastHtml = '';
+      last.forEach(function (r) {
+        var isH = r.home === sea.next.id;
+        var gf = isH ? r.hg : r.ag, ga = isH ? r.ag : r.hg;
+        var oppId = isH ? r.away : r.home;
+        var oppRow = sea.rows.filter(function (x) { return x.id === oppId; })[0];
+        var oppName = oppRow ? oppRow.name : '?';
+        var tag = gf > ga ? 'G' : gf === ga ? 'B' : 'M';
+        lastHtml += tag + ' ' + gf + '-' + ga + ' vs ' + esc(oppName) + (r.hg == null ? '' : '') + '<br>';
+      });
+      box.innerHTML = '<div class="ri-head"><span class="ri-name">' + esc(sea.next.name) + '</span>'
+        + '<button class="ri-close" id="riClose">KAPAT</button></div>'
+        + '<div class="ri-grid">'
+        + '<div class="ri-cell"><div class="l">Güç</div><div class="v">' + sea.next.power + '</div></div>'
+        + '<div class="ri-cell"><div class="l">O / G-B-M</div><div class="v">' + (t.p || 0) + ' / ' + (t.w || 0) + '-' + (t.d || 0) + '-' + (t.l || 0) + '</div></div>'
+        + '<div class="ri-cell"><div class="l">A / Y</div><div class="v">' + (t.gf || 0) + '/' + (t.ga || 0) + '</div></div>'
+        + '<div class="ri-cell"><div class="l">Puan</div><div class="v">' + (t.pts || 0) + '</div></div>'
+        + '</div>'
+        + '<div class="ri-last">' + (av > 0 ? 'Averaj +' + av : 'Averaj ' + av) + '<br>'
+        + (lastHtml ? 'Son maçlar:<br>' + lastHtml : 'Henüz maç oynamadı') + '</div>';
+      box.classList.add('open');
+      $('riClose').onclick = function () { box.classList.remove('open'); };
+    };
+  }
+
   // ---------- maç paneli ----------
   function renderMatchPanel() {
     var sea = S.season;
@@ -623,6 +830,7 @@
       $('fxOppPow').textContent = 'yeni sezon bekleniyor';
       $('btnPlay').disabled = true;
       $('btnPlay').textContent = 'YENİ SEZONU BAŞLAT';
+      $('btnCup').style.display = 'none';
       $('btnPlay').onclick = function () {
         act('playMatch', {}).then(function (d) {
           if (d) toast('Yeni sezon başladı!', 'good');
@@ -632,9 +840,14 @@
       return;
     }
     $('btnPlay').onclick = playMatch;
+    $('btnPlay').textContent = 'LİG MAÇI';
     $('fxOpp').textContent = sea.next.name;
-    $('fxOppPow').textContent = 'RAKİP GÜÇ ' + sea.next.power;
+    $('fxOppPow').textContent = 'RAKİP GÜÇ ' + sea.next.power + ' ▸';
+    $('fxHome').textContent = S.team ? S.team.name : 'SENİN TESİS';
+    $('fxHome').style.color = (S.team && S.team.color && S.team.color !== '#f5f5f0') ? S.team.color : '';
     $('fxMyPow').textContent = 'GÜÇ ' + S.power + ' · ' + S.players.length + ' oyuncu';
+    renderCupLine();
+    bindRivalInfo();
 
     // taktik seçimi
     var tacHtml = '';
@@ -676,19 +889,25 @@
   function paintCd() {
     if (!S) return;
     var left = Math.ceil(((S.matchReadyAt || 0) - nowSrv()) / 1000);
-    var cd = $('mpCd'), btn = $('btnPlay');
+    var cd = $('mpCd'), btn = $('btnPlay'), btnC = $('btnCup');
+    var cupOk = S.cup && S.cup.alive && !S.cup.champion && !S.cup.out && S.cup.opp && !S.cup.played;
+    if (btnC) {
+      btnC.disabled = left > 0 || !cupOk;
+      if (S.cup && !S.cup.out && !S.cup.champion && left > 0) btnC.textContent = 'KUPA (' + left + ' sn)';
+      else if (cupOk) btnC.textContent = 'KUPA MAÇI';
+    }
     if (S.season.finished || !S.season.next) return;
     if (left <= 0) {
       cd.textContent = 'HAZIR';
       cd.classList.add('ready');
       btn.disabled = false;
-      btn.textContent = 'MAÇA ÇIK';
+      btn.textContent = 'LİG MAÇI';
       $('matchPanel').classList.add('ready');
     } else {
       cd.textContent = 'MAÇA ' + left + ' sn';
       cd.classList.remove('ready');
       btn.disabled = true;
-      btn.textContent = 'MAÇA ÇIK (' + left + ' sn)';
+      btn.textContent = 'LİG MAÇI (' + left + ' sn)';
       $('matchPanel').classList.remove('ready');
     }
   }
@@ -704,13 +923,28 @@
     });
   }
 
+  function playCup() {
+    if (busy) return;
+    sfx('ready');
+    act('playCupMatch', {}, true).then(function (d) {
+      if (!d || !d.result || !d.result.cupMatch) return;
+      lastSeasonEnd = null;
+      openMatch(d.result);
+    });
+  }
+
   // ---------- maç overlay animasyonu ----------
   function openMatch(res) {
-    matchState = res;
+    var isCup = !!res.cupMatch;
+    var mm = isCup ? res.cupMatch : res.match;
+    matchState = { res: res, mm: mm, isCup: isCup };
     feedIdx = 0; matchMin = 0;
-    $('mHome').textContent = 'SENİN TESİS';
-    $('mAway').textContent = res.match.opp;
-    $('mLeague').textContent = (S ? S.season.tierName : '') + ' · HAFTA ' + res.match.week;
+    $('mHome').textContent = (S && S.team) ? S.team.name : 'SENİN TESİS';
+    $('mHome').style.color = (S && S.team && S.team.color) ? S.team.color : '';
+    $('mAway').textContent = mm.opp;
+    $('mLeague').textContent = isCup
+      ? 'ŞAMPİYONLAR KUPASI · ' + mm.roundName
+      : (S ? S.season.tierName : '') + ' · HAFTA ' + mm.week;
     $('mNums').textContent = '0 - 0';
     $('mNums').classList.remove('pop');
     $('mMin').textContent = "DÜDÜK!";
@@ -722,8 +956,8 @@
     sfx('ready');
     note(520, 0.12, 'square', 0.12); // düdük
 
-    var events = res.match.events.slice().sort(function (a, b) { return a.min - b.min; });
-    var total = 90;
+    var events = mm.events.slice().sort(function (a, b) { return a.min - b.min; });
+    var total = mm.pens ? 95 : 90; // penaltılar95. dakikada biter
     var perTick = 95; // ms / dakika → ~8.5 sn
     var hg = 0, ag = 0;
 
@@ -757,9 +991,9 @@
     // olayları anında tüket + bitir
     if (!matchState) return;
     clearInterval(matchTimer);
-    var events = matchState.match.events.slice().sort(function (a, b) { return a.min - b.min; });
+    var events = matchState.mm.events.slice().sort(function (a, b) { return a.min - b.min; });
     $('mFeed').innerHTML = '';
-    var hg = matchState.match.hg, ag = matchState.match.ag;
+    var hg = matchState.mm.hg, ag = matchState.mm.ag;
     events.forEach(function (ev) {
       var line = document.createElement('div');
       line.className = 'm-line' + (ev.type === 'goal' ? ' goal' + (ev.side === 'opp' ? ' opp' : '') : '');
@@ -773,30 +1007,77 @@
   };
 
   function finishMatch() {
-    var res = matchState;
-    if (!res) return;
-    $('mMin').textContent = "90'+ MAÇ SONU";
-    $('mNums').textContent = res.match.hg + ' - ' + res.match.ag;
+    var st2 = matchState;
+    if (!st2) return;
+    var mm = st2.mm, isCup = st2.isCup;
+    $('mMin').textContent = (isCup && mm.pens ? 'PENALTILAR' : "90'+ MAÇ SONU");
+    $('mNums').textContent = mm.hg + ' - ' + mm.ag;
     $('mStats').style.display = '';
-    $('msFans').textContent = fmt(res.match.fans);
-    $('msGate').textContent = fmt(res.match.gate) + '₺';
-    $('msSpon').textContent = res.match.sponsorPay ? fmt(res.match.sponsorPay) + '₺' : '—';
-    $('msStreak').textContent = res.match.win ? res.match.week && (S ? S.streak : 1) + 'G' : '—';
-    $('msStreak').textContent = S ? (S.streak > 0 ? S.streak + 'G' : '—') : '—';
+    if (isCup) {
+      var labels = $('mStats').querySelectorAll('.ms-l');
+      labels[0].textContent = 'TUR'; labels[1].textContent = 'ÖDÜL'; labels[2].textContent = 'KUPA'; labels[3].textContent = 'SERİ';
+      $('msFans').textContent = mm.roundName;
+      $('msGate').textContent = mm.prize > 0 ? '+' + fmt(mm.prize) + '₺' : '—';
+      $('msSpon').textContent = (S && S.cup ? (S.cup.trophies || 0) : 0);
+      $('msStreak').textContent = mm.pens ? mm.pens.me + '-' + mm.pens.opp : (mm.hg + '-' + mm.ag);
+    } else {
+      var labels2 = $('mStats').querySelectorAll('.ms-l');
+      labels2[0].textContent = 'TARAFTAR'; labels2[1].textContent = 'BİLET'; labels2[2].textContent = 'SPONSOR'; labels2[3].textContent = 'SERİ';
+      $('msFans').textContent = fmt(mm.fans);
+      $('msGate').textContent = fmt(mm.gate) + '₺';
+      $('msSpon').textContent = mm.sponsorPay ? fmt(mm.sponsorPay) + '₺' : '—';
+      $('msStreak').textContent = S ? (S.streak > 0 ? S.streak + 'G' : '—') : '—';
+    }
     $('mSkip').style.display = 'none';
     $('mClose').style.display = '';
-    if (res.match.win) { sfx('win'); burstConfetti(60); }
-    else if (res.match.draw) sfx('draw');
+    var won = isCup ? mm.won : mm.win;
+    var draw = isCup ? false : mm.draw;
+    if (won) { sfx('win'); burstConfetti(isCup && mm.champion ? 90 : 50); }
+    else if (draw) sfx('draw');
     else sfx('lose');
   }
 
   $('mClose').onclick = function () {
     $('matchPop').classList.add('hidden');
     var se = lastSeasonEnd;
+    var st2 = matchState;
     matchState = null; lastSeasonEnd = null;
-    if (se) showSeasonEnd(se);
-    else if (matchState === null) load();
+    if (se) { showSeasonEnd(se); return; }
+    if (st2 && st2.isCup) {
+      if (st2.res.champion) { showChampion(st2.res); return; }
+      if (st2.res.cup && st2.res.cup.out) toast('Kupada elendin — ligde devam!', 'err');
+      else if (st2.res.cupMatch && st2.res.cupMatch.prize > 0) toast('Kupa turu geçildi! +' + fmt(st2.res.cupMatch.prize) + ' ₺', 'good');
+    }
+    load();
   };
+
+  function showChampion(res) {
+    $('ssTag').textContent = 'ŞAMPİYONLAR KUPASI';
+    $('ssPos').textContent = 'ŞAMPİYON';
+    $('ssPos').style.fontSize = '34px';
+    $('ssSub').textContent = (S && S.team ? S.team.name : '') + ' kupayı kaldırdı!';
+    $('ssRows').innerHTML =
+      '<div class="ss-row"><span>Şampiyonluk primi</span><b class="pos">+' + fmt(res.cupMatch.prize) + ' ₺</b></div>'
+      + '<div class="ss-row"><span>Toplam kupa</span><b>' + (res.cup.trophies || 0) + '</b></div>'
+      + '<div class="ss-row"><span>Kadro gücü</span><b>' + S.power + '</b></div>';
+    $('ssClose').textContent = 'TEŞEKKÜRLER, HOCA';
+    $('seasonPop').classList.remove('hidden');
+    sfx('level');
+    burstConfetti(100);
+    $('ssClose').onclick = function () {
+      $('seasonPop').classList.add('hidden');
+      $('ssPos').style.fontSize = '';
+      $('ssClose').textContent = 'YENİ SEZONA BAŞLA';
+      bindSsClose();
+      load();
+    };
+  }
+  function bindSsClose() {
+    $('ssClose').onclick = function () {
+      $('seasonPop').classList.add('hidden');
+      load();
+    };
+  }
 
   // ---------- sezon sonu ----------
   function showSeasonEnd(se) {
@@ -836,7 +1117,7 @@
     $('tblBody').innerHTML = html;
     // son sonuçlar
     var chips = '';
-    (sea.results || []).forEach(function (r) {
+    (sea.results || []).filter(function (r) { return r.home === 'me'; }).forEach(function (r) {
       var isHome = r.home === 'me';
       var gf = isHome ? r.hg : r.ag, ga = isHome ? r.ag : r.hg;
       var cls = gf > ga ? 'w' : gf === ga ? 'd' : 'l';
