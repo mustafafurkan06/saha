@@ -753,16 +753,28 @@ router.get('/admin/release-check', AdminAuth.requireAdmin, (req, res) => {
     const dataDir = path2.join(__dirname, 'data');
     const checks = [];
 
-    const critical = ['tesis-data.json', 'users-data.json', 'feed-data.json', 'quests-data.json', 'seasons-data.json', 'challenges-data.json'];
-    const missing = critical.filter((f) => !fs2.existsSync(path2.join(dataDir, f)));
-    checks.push({ id: 'data', label: 'Kritik veri dosyaları', ok: missing.length === 0,
-      detail: missing.length ? ('Eksik: ' + missing.join(', ')) : (critical.length + ' dosya yerinde') });
+    const dbMode = Db.isConfigured();
+    if (dbMode) {
+      checks.push({ id: 'data', label: 'Veri kaynağı', ok: true,
+        detail: 'DATABASE_URL bağlı — veri Neon Postgres içinde kalıcı (deploy\'a dayanıklı)' });
+    } else {
+      const critical = ['tesis-data.json', 'users-data.json', 'feed-data.json', 'quests-data.json', 'seasons-data.json', 'challenges-data.json'];
+      const missing = critical.filter((f) => !fs2.existsSync(path2.join(dataDir, f)));
+      checks.push({ id: 'data', label: 'Veri kaynağı', ok: missing.length === 0, warn: missing.length > 0,
+        detail: missing.length === 0 ? (critical.length + ' dosya yerinde (yerel mod)')
+          : ('Dosyalar yok — Render her deploy\'da veriyi sıfırlar! Render Environment\'a DATABASE_URL (Neon) ekle veya kalıcı disk bağla. Eksik: ' + missing.join(', ')) });
+    }
 
     const bDir = path2.join(dataDir, 'backups');
     let bCount = 0;
     try { bCount = fs2.readdirSync(bDir).filter((d) => d.indexOf('backup-') === 0).length; } catch (e) { bCount = 0; }
-    checks.push({ id: 'backup', label: 'Yedekleme', ok: bCount > 0, warn: bCount === 0,
-      detail: bCount > 0 ? (bCount + ' yedek klasörü var') : 'Henüz yedek alınmadı — aşağıdaki butonla alın' });
+    if (dbMode) {
+      checks.push({ id: 'backup', label: 'Yedekleme', ok: true,
+        detail: 'DB modu — kalıcılık Neon üzerinde; anlık dosya yedeği isteğe bağlı (' + bCount + ' tane var)' });
+    } else {
+      checks.push({ id: 'backup', label: 'Yedekleme', ok: bCount > 0, warn: bCount === 0,
+        detail: bCount > 0 ? (bCount + ' yedek klasörü var') : 'Henüz yedek alınmadı — aşağıdaki butonla alın' });
+    }
 
     let lb = [];
     try { lb = UsersStore.getLeaderboard('all'); } catch (e) { lb = []; }
@@ -773,10 +785,10 @@ router.get('/admin/release-check', AdminAuth.requireAdmin, (req, res) => {
 
     let qOk = false; let qDetail = '';
     try {
-      const raw = JSON.parse(fs2.readFileSync(path2.join(dataDir, 'quests-data.json'), 'utf8'));
-      qOk = !!(raw && raw.daily && raw.daily.quests && raw.daily.quests.length > 0);
-      qDetail = qOk ? ('bugün ' + raw.daily.quests.length + ' görev üretilmiş') : 'görev seti henüz üretilmedi';
-    } catch (e) { qDetail = 'görev dosyası okunamadı: ' + e.message; }
+      const ids = QuestStore.activeQuestIds('__release_probe__');
+      qOk = Array.isArray(ids) && ids.length > 0;
+      qDetail = qOk ? ('bugün ' + ids.length + ' görev aktif') : 'görev seti üretilemedi';
+    } catch (e) { qDetail = 'görev motoru hatası: ' + e.message; }
     checks.push({ id: 'quest', label: 'Günlük görev motoru', ok: qOk, detail: qDetail });
 
     let tOk = false; let tDetail = '';
@@ -814,6 +826,9 @@ router.post('/admin/backup-snapshot', AdminAuth.requireAdmin, (req, res) => {
     fs2.mkdirSync(dest, { recursive: true });
     const files = fs2.readdirSync(dataDir).filter((f) => f.endsWith('.json'));
     for (const f of files) fs2.copyFileSync(path2.join(dataDir, f), path2.join(dest, f));
+    if (!files.length && Db.isConfigured()) {
+      return res.json({ ok: true, dir: null, files: 0, note: 'DB modu — veri Neon Postgres içinde; yerel dosya kopyası yok.' });
+    }
     const all = fs2.readdirSync(bDir).filter((d) => d.indexOf('backup-') === 0).sort();
     while (all.length > 5) {
       const old = all.shift();
