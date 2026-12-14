@@ -209,6 +209,18 @@ function getUser(username) {
   return st.users[k];
 }
 
+// ---------- admin: kullanıcının tesis ilerlemesini sıfırla ----------
+function resetUser(username) {
+  const k = String(username || '').trim().toLowerCase();
+  if (!k) return { error: 'Kullanıcı adı gerekli' };
+  const st = ensureLoaded();
+  delete st.users[k];
+  const fresh = getUser(k); // tertemiz yeni kayıt
+  fresh.resetAt = Date.now();
+  save();
+  return { ok: true, username: k, resetAt: fresh.resetAt };
+}
+
 // ---------- göç (eski kayıtları yeni alanlarla tamamla) ----------
 function migrate(st) {
   if (!st.sections) st.sections = { saha: 1, salon: 1, kamp: 1 };
@@ -227,6 +239,8 @@ function migrate(st) {
   if (!st.assets) st.assets = { stadium: 1, shop: 0, bus: 1 }; // mağaza kapalı başlar
   if (st.stats.cups == null) st.stats.cups = 0;
   if (st.tactic == null) st.tactic = 'dengeli';
+  if (st.pendingMatch === undefined) st.pendingMatch = null;
+  if (st.resetAt == null) st.resetAt = 0;
   if (st.ticketPrice == null) st.ticketPrice = 15;
   if (st.matchReadyAt == null) st.matchReadyAt = 0;
   if (st.streak == null) st.streak = 0;
@@ -451,7 +465,8 @@ function simBotWeek(season, weekNo, rng) {
   pairs.forEach(([a, b]) => {
     const pa = season.rivals.find((r) => r.id === a).power * (1 + RIVAL_GROWTH_WK * weekNo);
     const pb = season.rivals.find((r) => r.id === b).power * (1 + RIVAL_GROWTH_WK * weekNo);
-    const share = pa / (pa + pb);
+    // lig kızışsın: güç farkı %62'ye sıkıştırılır → beraberlik + sürpriz artar
+    const share = 0.5 + (pa / (pa + pb) - 0.5) * 0.62;
     const ga = poisson(1.35 * share * 2 * 0.75, rng);
     const gb = poisson(1.35 * (1 - share) * 2 * 0.75, rng);
     applyResult(season.table[a], ga, gb);
@@ -592,21 +607,40 @@ function ticketIncome(st, price) {
 }
 
 // dakika bazlı olay üretimi (sunucu anlatımı)
-function simMatch(st, season, rival, rng, now) {
+function simMatch(st, season, rival, rng, now, opts) {
+  opts = opts || {};
+  const half = opts.half || 0; // 0 = tam maç, 1 = ilk yarı, 2 = ikinci yarı
+  const carry = opts.carry || { hg: 0, ag: 0, events: [] };
+  const shout = opts.shout || null; // maç içi emir: attack | press | lock
+
   const my = squadPower(st, st.tactic, { now: now });
   const oppBase = rival.power * (1 + RIVAL_GROWTH_WK * season.week) * (0.92 + rng() * 0.16);
-  const myScore = my.atk + my.def;
-  const oppScore = oppBase * 1.9;
+  // --- SÜRPRİZ KAOSU: her maç iki taraf da ~±%25 oynar; zayıf takım yenebilir ---
+  const chaosMe = 0.78 + rng() * 0.46;
+  const chaosOpp = 0.78 + rng() * 0.46;
+  const myScore = (my.atk + my.def) * chaosMe;
+  const oppScore = oppBase * 1.9 * chaosOpp;
   const myShare = myScore / (myScore + oppScore);
-  const xgMe = clamp(1.55 * myShare * (my.atk / Math.max(1, my.atk + my.def) * 1.6 + 0.55), 0.25, 3.6);
-  const xgOpp = clamp(1.55 * (1 - myShare) * 1.1, 0.15, 3.2);
+  let xgMe = clamp(1.55 * myShare * (my.atk / Math.max(1, my.atk + my.def) * 1.6 + 0.55), 0.25, 3.6);
+  let xgOpp = clamp(1.55 * (1 - myShare) * 1.1, 0.15, 3.2);
+  // --- BERABERLİK BANDI: beklenen golleri birbirine yaklaştır (lig kızışır) ---
+  const xm = xgMe, xo = xgOpp;
+  xgMe = xm * 0.62 + xo * 0.38;
+  xgOpp = xo * 0.62 + xm * 0.38;
+  // --- MAÇ İÇİ EMİR (2. yarı) ---
+  if (shout === 'attack') { xgMe *= 1.30; xgOpp *= 1.15; }
+  else if (shout === 'press') { xgMe *= 1.08; xgOpp *= 0.90; }
+  else if (shout === 'lock') { xgMe *= 0.85; xgOpp *= 0.75; }
 
-  const events = [];
-  let hg = 0, ag = 0;
+  const mFrom = half === 2 ? 46 : 1;
+  const mTo = half === 1 ? 45 : 90;
+
+  let hg = carry.hg, ag = carry.ag;
+  const events = (carry.events || []).slice();
   const fit = st.players.filter((p) => !(p.injuryUntil > now));
   const scorerPool = fit.filter((p) => p.pos !== 'KL');
   const goalMinutes = [];
-  for (let m = 1; m <= 90; m++) {
+  for (let m = mFrom; m <= mTo; m++) {
     if (rng() < xgMe / 90) goalMinutes.push({ min: m, side: 'me' });
     if (rng() < xgOpp / 90) goalMinutes.push({ min: m, side: 'opp' });
   }
@@ -634,13 +668,13 @@ function simMatch(st, season, rival, rng, now) {
     { type: 'corner', text: 'korner kazandı' },
     { type: 'foul', text: 'sert müdahale, faul' }
   ];
-  const nFlavor = 6 + Math.floor(rng() * 4);
+  const nFlavor = (half === 0 ? 6 : 3) + Math.floor(rng() * (half === 0 ? 4 : 3));
   for (let i = 0; i < nFlavor; i++) {
     const f = flavor[Math.floor(rng() * flavor.length)];
     const mine = rng() < 0.5;
     const who = mine && scorerPool.length ? scorerPool[Math.floor(rng() * scorerPool.length)].name : (mine ? 'Takım' : rival.name);
     events.push({
-      min: 1 + Math.floor(rng() * 90), type: f.type, side: mine ? 'me' : 'opp',
+      min: mFrom + Math.floor(rng() * (mTo - mFrom + 1)), type: f.type, side: mine ? 'me' : 'opp',
       text: who + ' ' + f.text
     });
   }
@@ -723,6 +757,12 @@ function getState(st, now) {
     },
     matchReadyAt: st.matchReadyAt || 0,
     matchCdSec: Math.ceil(MATCH_CD_MS / 1000),
+    pendingMatch: st.pendingMatch ? {
+      opp: st.pendingMatch.rivalName, hg: st.pendingMatch.hg, ag: st.pendingMatch.ag,
+      week: st.pendingMatch.week + 1, events: st.pendingMatch.events,
+      oppPower: st.pendingMatch.oppPower, tactic: st.pendingMatch.tactic
+    } : null,
+    resetAt: st.resetAt || 0,
     season: {
       no: season.no, tier: season.tier, tierName: TIER_NAMES[season.tier],
       week: season.week, weeks: SEASON_WEEKS,
@@ -938,21 +978,91 @@ function act(username, action, body) {
       // yeni sezon başlat
       const fin = season.finished ? { pos: season.finalPos, prize: season.prize, tierChange: season.tierChange } : null;
       st.season = null;
+      st.pendingMatch = null;
       ensureSeason(st, now);
       save();
       return { ok: true, result: { newSeason: true, fin: fin }, state: getState(st, now) };
     }
-    const dayErr = requireMatchDay(st, now);
-    if (dayErr) return { error: dayErr };
-    if (now < (st.matchReadyAt || 0)) {
-      return { error: 'Maç için daha ' + Math.ceil(((st.matchReadyAt - now) / 1000)) + ' saniye var' };
-    }
-    if (st.players.length < MIN_PLAYERS) return { error: 'Maç için en az ' + MIN_PLAYERS + ' oyuncu gerekli' };
 
-    const weekNo = season.week;
-    const rival = season.rivals[weekNo % season.rivals.length];
-    const rng = mulberry32(hashStr(username + '-m' + season.no + '-' + weekNo) ^ (now & 0xffff));
-    const sim = simMatch(st, season, rival, rng, now);
+    const fast = !!body.fast;
+    const shout = (body.shout === 'attack' || body.shout === 'press' || body.shout === 'lock') ? body.shout : null;
+    let pending = st.pendingMatch || null;
+    if (pending && pending.no !== season.no) { st.pendingMatch = null; pending = null; }
+
+    function matchChecks() {
+      if (!pending) {
+        const dayErr = requireMatchDay(st, now);
+        if (dayErr) return dayErr;
+        if (now < (st.matchReadyAt || 0)) {
+          return 'Maç için daha ' + Math.ceil(((st.matchReadyAt - now) / 1000)) + ' saniye var';
+        }
+      }
+      if (st.players.length < MIN_PLAYERS) return 'Maç için en az ' + MIN_PLAYERS + ' oyuncu gerekli';
+      return null;
+    }
+
+    // ---- FAZ1: ilk yarı (hızlı değil ve bekleyen maç yok) ----
+    if (!pending && !fast) {
+      const err = matchChecks();
+      if (err) return { error: err };
+      const weekNo = season.week;
+      const rival = season.rivals[weekNo % season.rivals.length];
+      const rng = mulberry32(hashStr(username + '-m' + season.no + '-' + weekNo) ^ (now & 0xffff));
+      const sim = simMatch(st, season, rival, rng, now, { half: 1 });
+      st.pendingMatch = {
+        no: season.no, week: weekNo, rivalId: rival.id, rivalName: rival.name,
+        oppPower: sim.oppPower, hg: sim.hg, ag: sim.ag, events: sim.events,
+        tactic: st.tactic, at: now
+      };
+      save();
+      return {
+        ok: true,
+        result: {
+          half: 1,
+          match: {
+            week: weekNo + 1, opp: rival.name, oppPower: sim.oppPower,
+            hg: sim.hg, ag: sim.ag, events: sim.events, tactic: st.tactic, half: 1
+          }
+        },
+        state: getState(st, now)
+      };
+    }
+
+    // ---- RESUME: bekleyen maç var ama emir verilmedi (sayfa yenilendi vs.) ----
+    if (pending && !shout && !fast) {
+      return {
+        ok: true,
+        result: {
+          half: 1, resume: true,
+          match: {
+            week: pending.week + 1, opp: pending.rivalName, oppPower: pending.oppPower,
+            hg: pending.hg, ag: pending.ag, events: pending.events, tactic: pending.tactic, half: 1
+          }
+        },
+        state: getState(st, now)
+      };
+    }
+
+    // ---- FAZ2 (emir geldi) veya HIZLI SIMÜLE: maçı bitir ----
+    const err = matchChecks();
+    if (err) return { error: err };
+
+    let weekNo, rival, rng, sim;
+    if (pending) {
+      weekNo = pending.week;
+      rival = season.rivals.find((r) => r.id === pending.rivalId) || season.rivals[weekNo % season.rivals.length];
+      rng = mulberry32(hashStr(username + '-m' + season.no + '-' + weekNo) ^ ((pending.at || now) & 0xffff));
+      sim = simMatch(st, season, rival, rng, now, {
+        half: 2, shout: shout,
+        carry: { hg: pending.hg, ag: pending.ag, events: pending.events }
+      });
+    } else {
+      weekNo = season.week;
+      rival = season.rivals[weekNo % season.rivals.length];
+      rng = mulberry32(hashStr(username + '-m' + season.no + '-' + weekNo) ^ (now & 0xffff));
+      sim = simMatch(st, season, rival, rng, now, { half: 0 });
+    }
+    st.pendingMatch = null;
 
     // tablo: benim maçım
     applyResult(season.table.me, sim.hg, sim.ag);
@@ -1017,6 +1127,7 @@ function act(username, action, body) {
     return {
       ok: true,
       result: {
+        half: 2,
         match: {
           week: weekNo + 1, opp: rival.name, oppPower: sim.oppPower,
           hg: sim.hg, ag: sim.ag, win: win, draw: draw,
@@ -1226,7 +1337,7 @@ module.exports = {
     cache = await Persist.load(KEY, FILENAME, JSON.parse(JSON.stringify(DEFAULT)));
     return cache;
   },
-  getUser, getState, settle, act, save,
+  getUser, getState, settle, act, save, resetUser,
   genCandidates,
   _helpers: {
     levelOf, powerOf, incomePerMin, capacity, secCost, trainCost, offlineCapSec,

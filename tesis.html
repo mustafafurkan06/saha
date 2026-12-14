@@ -20,7 +20,7 @@
   .top-bar{ display:flex; align-items:center; justify-content:space-between; width:100%; max-width:560px; z-index:1; margin-bottom:16px; }
   .logo-area{ font-family:'Oswald',sans-serif; font-size:26px; font-weight:900; color:#fff; display:flex; align-items:center; gap:10px; }
   .logo-area span{ color:var(--amber); }
-  .home-link{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); text-decoration:none; border:1px solid var(--line); padding:6px 14px; border-radius:16px; transition:all .15s; }
+  .home-link{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--grey); text-decoration:none; border:1px solid var(--line); padding:9px 14px; border-radius:16px; transition:all .15s; }
   .home-link:hover{ border-color:var(--pitch); color:var(--pitch); }
   .screen{ display:flex; flex-direction:column; gap:14px; width:100%; max-width:560px; z-index:1; animation:fadeIn .4s ease; }
   @keyframes fadeIn{ from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
@@ -202,7 +202,7 @@
   .hoca ol b{ color:var(--pitch); }
   .hoca-close{ margin-top:12px; }
 
-  .offline-pop, .match-pop, .season-pop{ position:fixed; inset:0; background:rgba(4,10,16,.82); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; animation:fadeIn .25s ease; }
+  .offline-pop, .match-pop, .season-pop{ position:fixed; inset:0; background:rgba(4,10,16,.82); display:flex; align-items:center; justify-content:center; z-index:90; padding:20px; animation:fadeIn .25s ease; }
   .offline-pop.hidden, .match-pop.hidden, .season-pop.hidden{ display:none; }
   .offline-card{ background:linear-gradient(160deg, #123044, #0c1c2b); border:1px solid rgba(63,163,77,.5); border-radius:16px; padding:26px 24px; width:100%; max-width:380px; text-align:center; box-shadow:0 30px 80px rgba(0,0,0,.6); }
   .offline-card .op-title{ font-family:'Oswald',sans-serif; font-size:17px; letter-spacing:.05em; color:var(--amber); text-transform:uppercase; }
@@ -251,18 +251,18 @@
   .ss-row b.pos{ color:var(--pitch); }
   .ss-row b.neg{ color:#f0a89e; }
 
-  #confetti{ position:fixed; inset:0; pointer-events:none; z-index:55; }
+  #confetti{ position:fixed; inset:0; pointer-events:none; z-index:92; }
 
-  .toast{ position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); background:#132536; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; padding:12px 20px; border-radius:10px; opacity:0; pointer-events:none; transition:all .25s; z-index:60; max-width:90vw; text-align:center; }
+  .toast{ position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); background:#132536; border:1px solid var(--line); color:var(--chalk); font-family:'JetBrains Mono',monospace; font-size:12px; padding:12px 20px; border-radius:10px; opacity:0; pointer-events:none; transition:all .25s; z-index:99; max-width:90vw; text-align:center; }
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
   .toast.err{ border-color:rgba(193,75,58,.5); color:#f0a89e; }
   .toast.good{ border-color:rgba(63,163,77,.5); color:#9fe8ab; }
 
   /* ---- NASIL OYNANIR (HOCA TURU) ---- */
-  .tour-scrim{ position:fixed; inset:0; background:rgba(4,10,16,.62); z-index:51; animation:fadeIn .2s ease; }
+  .tour-scrim{ position:fixed; inset:0; background:rgba(4,10,16,.62); z-index:95; animation:fadeIn .2s ease; }
   .tour-scrim.hidden, .tour-card.hidden{ display:none; }
-  .tour-hl{ position:relative !important; z-index:52 !important; outline:3px solid var(--amber) !important; outline-offset:5px !important; box-shadow:0 0 34px rgba(244,185,66,.55) !important; border-radius:14px; }
-  .tour-card{ position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(480px, calc(100vw - 20px)); background:linear-gradient(160deg, #16334a, #0c1c2b); border:1px solid rgba(244,185,66,.55); border-radius:16px; padding:16px 18px; z-index:53; box-shadow:0 24px 70px rgba(0,0,0,.65); animation:riseIn .3s ease; }
+  .tour-hl{ position:relative !important; z-index:96 !important; outline:3px solid var(--amber) !important; outline-offset:5px !important; box-shadow:0 0 34px rgba(244,185,66,.55) !important; border-radius:14px; }
+  .tour-card{ position:fixed; left:50%; bottom:76px; transform:translateX(-50%); width:min(480px, calc(100vw - 20px)); background:linear-gradient(160deg, #16334a, #0c1c2b); border:1px solid rgba(244,185,66,.55); border-radius:16px; padding:16px 18px; z-index:97; box-shadow:0 24px 70px rgba(0,0,0,.65); animation:riseIn .3s ease; }
   .tour-step{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.16em; color:var(--amber); text-transform:uppercase; }
   .tour-title{ font-family:'Oswald',sans-serif; font-size:17px; font-weight:700; letter-spacing:.04em; margin:5px 0 7px; }
   .tour-desc{ font-size:13px; line-height:1.65; color:#cdd6dd; }
@@ -365,6 +365,51 @@
     .ticket-prev{ text-align:left; width:100%; }
     .m-nums{ font-size:32px; min-width:80px; }
   }
+
+/* ===== ALT SEKME BARI ===== */
+.tabbar{ position:fixed; left:0; right:0; bottom:0; z-index:80; display:grid; grid-template-columns:repeat(7,1fr); gap:2px; background:rgba(7,13,19,.97); border-top:1px solid var(--line); padding:4px 3px calc(5px + env(safe-area-inset-bottom)); backdrop-filter:blur(10px); }
+.tb{ position:relative; background:none; border:0; cursor:pointer; padding:8px 1px 7px; font-family:'Oswald',sans-serif; font-size:8.5px; font-weight:700; letter-spacing:.02em; color:var(--grey); text-transform:uppercase; line-height:1.2; border-radius:8px; transition:color .15s, background .15s; min-height:44px; }
+.tb.on{ color:var(--amber); background:rgba(244,185,66,.09); box-shadow:inset 0 2px 0 var(--amber); }
+.tp{ display:none; width:100%; }
+.screen{ padding-bottom:72px; }
+/* maç: ara süresi emirleri */
+.m-ht{ border-top:1px dashed rgba(244,185,66,.4); margin-top:10px; padding-top:12px; text-align:center; }
+.m-ht-head{ font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.14em; color:var(--amber); text-transform:uppercase; }
+.m-ht-score{ font-family:'Oswald',sans-serif; font-size:30px; font-weight:900; margin:6px 0 10px; }
+.m-ht-btns{ display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+.shout-btn{ background:rgba(255,255,255,.04); border:1px solid rgba(244,185,66,.4); border-radius:10px; padding:11px 5px; cursor:pointer; color:var(--chalk); min-height:58px; transition:all .15s; }
+.shout-btn:hover{ background:rgba(244,185,66,.14); border-color:var(--amber); transform:translateY(-1px); }
+.shout-btn b{ display:block; font-family:'Oswald',sans-serif; font-size:11.5px; letter-spacing:.03em; color:var(--amber); }
+.shout-btn small{ display:block; font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--grey); margin-top:4px; line-height:1.3; }
+/* bilet kısayolu (maç paneli) */
+.tk-quick{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber); background:rgba(244,185,66,.08); border:1px dashed rgba(244,185,66,.4); border-radius:8px; padding:12px; cursor:pointer; text-align:center; margin-top:10px; }
+.tk-quick:hover{ background:rgba(244,185,66,.16); }
+/* taraftar sekmesi */
+.fan-hero{ text-align:center; padding:6px 0 12px; }
+.fan-num{ font-family:'Oswald',sans-serif; font-size:40px; font-weight:900; color:var(--pitch); line-height:1; }
+.fan-lbl{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.16em; color:var(--grey); margin-top:6px; text-transform:uppercase; }
+/* görev sekmesi */
+.qg-item{ background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+.qg-item.done{ border-color:rgba(63,163,77,.5); background:rgba(63,163,77,.07); }
+.qg-top{ display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.qg-t{ font-size:12.5px; font-weight:600; }
+.qg-xp{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--amber); flex-shrink:0; }
+.qg-bar{ height:6px; background:rgba(255,255,255,.07); border-radius:4px; margin-top:8px; overflow:hidden; }
+.qg-bar>div{ height:100%; background:linear-gradient(90deg,var(--pitch),var(--amber)); border-radius:4px; }
+.qg-prog{ font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--grey); margin-top:5px; text-align:right; }
+.qg-empty{ color:var(--grey); font-size:12px; text-align:center; padding:14px 0; }
+.qg-xpwrap{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+.qg-xpbar{ flex:1; height:8px; background:rgba(255,255,255,.07); border-radius:5px; overflow:hidden; }
+.qg-xpbar>div{ height:100%; background:linear-gradient(90deg,var(--amber),#ff8a3c); }
+/* profil sekmesi */
+.pf-hero{ display:flex; align-items:center; gap:14px; padding:4px 0 12px; }
+.pf-sv{ width:58px; height:58px; border-radius:14px; background:linear-gradient(140deg, rgba(244,185,66,.25), rgba(244,185,66,.06)); border:1px solid rgba(244,185,66,.5); display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:22px; font-weight:900; color:var(--amber); flex-shrink:0; }
+.pf-name{ font-family:'Oswald',sans-serif; font-size:16px; font-weight:700; }
+.pf-xp{ height:8px; background:rgba(255,255,255,.07); border-radius:5px; overflow:hidden; margin-top:7px; width:100%; }
+.pf-xp>div{ height:100%; background:linear-gradient(90deg,var(--pitch),var(--amber)); }
+.mp-actions{ grid-template-columns:1fr 1fr; }
+.mp-cup{ grid-column:1 / -1; }
+.hidden{ display:none; }
 </style>
 </head>
 <body>
@@ -405,6 +450,15 @@
         <div class="m-min" id="mMin">DÜDÜK BEKLİYOR</div>
       </div>
       <div class="m-feed" id="mFeed"></div>
+      <div class="m-ht hidden" id="mHT">
+        <div class="m-ht-head">ARA SÜRESİ · TAKTİK EMRİ BEKLİYOR</div>
+        <div class="m-ht-score" id="mHTScore">0 - 0</div>
+        <div class="m-ht-btns">
+          <button class="shout-btn" data-shout="attack"><b>HÜCUM EMRİ</b><small>İleri yaslan · açık ver</small></button>
+          <button class="shout-btn" data-shout="press"><b>SERT PRESS</b><small>Denge + baskı</small></button>
+          <button class="shout-btn" data-shout="lock"><b>SAVUNMA KİLİDİ</b><small>Kaleyi kapat</small></button>
+        </div>
+      </div>
       <div class="m-stats" id="mStats" style="display:none;">
         <div class="m-stat"><div class="ms-l">Taraftar</div><div class="ms-v" id="msFans">—</div></div>
         <div class="m-stat"><div class="ms-l">Bilet</div><div class="ms-v" id="msGate">—</div></div>
@@ -445,6 +499,7 @@
     <div class="hud-cell"><div class="lbl">Seri</div><div class="val green" id="hStreak">—</div></div>
   </div>
 
+  <div class="tp" data-tp="takim">
   <!-- TAKIMIM -->
   <div class="panel">
     <div class="panel-head"><h3>Takımım</h3><span class="sub" id="teamSub">ad + renk</span></div>
@@ -455,6 +510,9 @@
     </div>
   </div>
 
+  </div>
+
+  <div class="tp" data-tp="ana">
   <!-- TOPLA -->
   <div class="collect-bar">
     <div>
@@ -492,20 +550,18 @@
     <div class="rival-info" id="rivalInfo"></div>
     <div class="cup-line" id="cupLine"></div>
     <div class="tac-row" id="tacRow"></div>
-    <div class="ticket-row">
-      <span class="ticket-lbl">Bilet</span>
-      <span class="ticket-price" id="tkPrice">15 ₺</span>
-      <input type="range" id="tkRange" min="5" max="60" step="5" value="15">
-      <button class="opt-chip" id="tkOpt" title="Geliri maksimize eden fiyat">Önerilen —</button>
-      <div class="ticket-prev" id="tkPrev">—</div>
-    </div>
+    <div class="tk-quick" id="tkQuick">Bilet ayarla ▸</div>
     <div class="mp-actions">
-      <button class="btn btn-primary mp-play" id="btnPlay">LİG MAÇI</button>
-      <button class="btn btn-cup mp-play" id="btnCup">KUPA MAÇI</button>
+      <button class="btn btn-primary mp-play" id="btnPlay">MAÇA GİT</button>
+      <button class="btn btn-ghost mp-play" id="btnFast">HIZLI SIMÜLE</button>
+      <button class="btn btn-cup mp-play mp-cup" id="btnCup">KUPA MAÇI</button>
     </div>
     <div class="mp-note" id="mpNote">Gün döngüsü: MAÇ → ANTRENMAN → TOPLAMA · maçlar yalnız Maç Günü'nde</div>
   </div>
 
+  </div>
+
+  <div class="tp" data-tp="takim">
   <!-- TAKTİK TAHTASI -->
   <div class="panel">
     <div class="panel-head"><h3>Taktik Tahtası</h3><span class="sub" id="boardSub">—</span></div>
@@ -515,6 +571,9 @@
     </div>
   </div>
 
+  </div>
+
+  <div class="tp" data-tp="ana">
   <!-- PUAN TABLOSU -->
   <div class="panel">
     <div class="panel-head"><h3>Puan Tablosu</h3><span class="sub" id="tblSub">—</span></div>
@@ -525,6 +584,9 @@
     <div class="res-chips" id="resChips"></div>
   </div>
 
+  </div>
+
+  <div class="tp" data-tp="finans">
   <!-- SPONSOR -->
   <div class="panel" id="sponsorPanel" style="display:none;">
     <div class="panel-head"><h3>Sponsorluk</h3><span class="sub" id="spSub"></span></div>
@@ -548,6 +610,9 @@
     <div class="asset-grid" id="assetGrid"></div>
   </div>
 
+  </div>
+
+  <div class="tp" data-tp="kadro">
   <!-- İŞ ARAYANLAR -->
   <div class="panel">
     <div class="panel-head">
@@ -570,6 +635,9 @@
     <div class="cand-list" id="playerList"></div>
   </div>
 
+  </div>
+
+  <div class="tp" data-tp="finans">
   <!-- FİNANS -->
   <div class="panel">
     <div class="panel-head"><h3>Finans Raporu</h3><span class="sub" id="finSub"></span></div>
@@ -589,12 +657,81 @@
     </div>
   </div>
 
+  </div>
+
+  <!-- GÖREVLER -->
+  <div class="tp" data-tp="gorev">
+    <div class="panel">
+      <div class="panel-head"><h3>Günün Görevleri</h3><span class="sub" id="qgSub">—</span></div>
+      <div id="qgList"><div class="qg-empty">Yükleniyor...</div></div>
+      <div class="qg-xpwrap"><div class="qg-xpbar"><div id="qgXpFill" style="width:0%"></div></div><span class="qg-prog" id="qgXpTxt" style="margin-top:0;">—</span></div>
+      <div class="mp-note" style="margin-top:10px;">Görevler her gün yenilenir · tamamla, XP kap, seviye atla.</div>
+    </div>
+  </div>
+
+  <!-- TARAFTAR -->
+  <div class="tp" data-tp="taraftar">
+    <div class="panel">
+      <div class="panel-head"><h3>Taraftar</h3><span class="sub" id="fanSub">—</span></div>
+      <div class="fan-hero"><div class="fan-num" id="fanNum">0</div><div class="fan-lbl">Potansiyel Taraftar</div></div>
+      <div class="fin-grid">
+        <div class="fin-cell"><div class="lbl">Son Gişe</div><div class="val" id="fanLast" style="color:var(--pitch)">—</div></div>
+        <div class="fin-cell"><div class="lbl">Koltuk</div><div class="val" id="fanCap">—</div></div>
+        <div class="fin-cell"><div class="lbl">Bilet</div><div class="val" id="fanPrice" style="color:var(--amber)">—</div></div>
+      </div>
+      <div class="fin-grid" style="margin-bottom:0;">
+        <div class="fin-cell"><div class="lbl">Maç Günü Gişesi</div><div class="val" id="fanGross" style="color:var(--pitch)">—</div></div>
+        <div class="fin-cell"><div class="lbl">Talep</div><div class="val" id="fanDem">—</div></div>
+        <div class="fin-cell"><div class="lbl">Taraftar / dk</div><div class="val" id="fanFlow" style="color:var(--amber)">—</div></div>
+      </div>
+      <div class="ticket-row" style="margin-top:12px;">
+        <span class="ticket-lbl">Bilet</span>
+        <span class="ticket-price" id="tkPrice">15 ₺</span>
+        <input type="range" id="tkRange" min="5" max="60" step="5" value="15">
+        <button class="opt-chip" id="tkOpt" title="Geliri maksimize eden fiyat">Önerilen —</button>
+        <div class="ticket-prev" id="tkPrev">—</div>
+      </div>
+      <div class="mp-note" style="margin-top:10px;">Uç fiyat = kaçan taraftar. Talep maç günü ×1,5 olur!</div>
+    </div>
+  </div>
+
+  <!-- PROFİL -->
+  <div class="tp" data-tp="profil">
+    <div class="panel">
+      <div class="panel-head"><h3>Profil</h3><span class="sub">tesis kariyeri</span></div>
+      <div class="pf-hero">
+        <div class="pf-sv" id="pfSv">1</div>
+        <div style="flex:1; min-width:0;">
+          <div class="pf-name" id="pfName">SENİN TESİS</div>
+          <div class="pf-xp"><div id="pfXpFill" style="width:0%"></div></div>
+          <div class="qg-prog" id="pfXpTxt" style="text-align:left;">—</div>
+        </div>
+      </div>
+      <div class="fin-grid">
+        <div class="fin-cell"><div class="lbl">Maç</div><div class="val" id="pfM">0</div></div>
+        <div class="fin-cell"><div class="lbl">Galibiyet</div><div class="val" id="pfW" style="color:var(--pitch)">0</div></div>
+        <div class="fin-cell"><div class="lbl">Beraberlik</div><div class="val" id="pfD">0</div></div>
+      </div>
+      <div class="fin-grid">
+        <div class="fin-cell"><div class="lbl">Mağlubiyet</div><div class="val" id="pfL" style="color:var(--red)">0</div></div>
+        <div class="fin-cell"><div class="lbl">Gol</div><div class="val" id="pfG">0-0</div></div>
+        <div class="fin-cell"><div class="lbl">Kupa</div><div class="val" id="pfC" style="color:var(--amber)">0</div></div>
+      </div>
+      <div class="fin-grid" style="margin-bottom:0;">
+        <div class="fin-cell"><div class="lbl">En İyi Seri</div><div class="val" id="pfBest">0</div></div>
+        <div class="fin-cell"><div class="lbl">Toplam Kazanç</div><div class="val" id="pfEarn" style="color:var(--pitch)">0 ₺</div></div>
+        <div class="fin-cell"><div class="lbl">Sezon</div><div class="val" id="pfSeason">—</div></div>
+      </div>
+      <a class="link-btn" href="profil.html" style="display:block; text-align:center; margin-top:12px; text-decoration:none;">SAHA PROFİLİM · ROZETLER →</a>
+    </div>
+  </div>
+
   <!-- HOCA -->
   <div class="hoca" id="hoca" style="display:none;">
     <h3>HOCA'NIN NOTLARI</h3>
     <ol>
       <li><b>Gün döngüsü</b>: Maç → Antrenman → Toplama. Maç gününde sahaya çık, antrenman günü eğitimler <b>%50 indirimli +2 güç</b>, toplama gününde kasaya <b>+%10</b>.</li>
-      <li><b>Maç Günü</b>: rakibi seç, taktik + formasyon kur, bileti fiyatla — gişe geliri kasaya akar.</li>
+      <li><b>Maç Günü</b>: <b>MAÇA GİT</b> ile maçı canlı izle, <b>ara süresinde emir ver</b>; <b>HIZLI SIMÜLE</b> ile anında bitir. Bilet fiyatını TARAFTAR sekmesinden ayarla.</li>
       <li><b>Form + moral + yorgunluk</b> maç sonucunu belirler; yorgun oyuncu sakatlanır, <b>Dinlendir</b> ile toparlanır.</li>
       <li><b>Puan tablosunda</b> ilk3 yükselir, son3 düşer. Sezon sonunda <b>prim</b> yağıyor.</li>
       <li><b>Sponsor teklifini</b> kabul et: her maçta ekstra ödeme. <b>Kamp3</b> → altyapıdan genç yetişir.</li>
@@ -604,6 +741,17 @@
   </div>
 
 </div>
+
+<!-- ALT SEKME BARI -->
+<nav class="tabbar" id="tabbar" style="display:none;">
+  <button class="tb on" data-tab="ana">ANA SAYFA</button>
+  <button class="tb" data-tab="kadro">KADRO</button>
+  <button class="tb" data-tab="takim">TAKIMIM</button>
+  <button class="tb" data-tab="finans">FİNANS</button>
+  <button class="tb" data-tab="gorev">GÖREVLER</button>
+  <button class="tb" data-tab="taraftar">TARAFTAR</button>
+  <button class="tb" data-tab="profil">PROFİL</button>
+</nav>
 
 <!-- GİRİŞ KAPISI -->
 <div class="gate" id="gate" style="display:none; max-width:560px; width:100%; z-index:1;">
@@ -697,6 +845,17 @@
       }
     }
     lastLevel = S.level;
+    if (S.resetAt) {
+      var seenReset = null;
+      try { seenReset = localStorage.getItem('saha_tesis_reset'); } catch (e) {}
+      if (String(S.resetAt) !== seenReset) {
+        try {
+          localStorage.setItem('saha_tesis_reset', String(S.resetAt));
+          localStorage.removeItem('saha_tesis_tour_v1');
+        } catch (e) {}
+        setTimeout(function () { startTour(); }, 800);
+      }
+    }
     render();
     if (d.offline) showOffline(d.offline);
   }
@@ -776,6 +935,8 @@
     renderCands();
     renderPlayers();
     renderLedger();
+    if (curTab === 'taraftar') renderFans();
+    if (curTab === 'profil') renderProfileTab();
   }
 
   function renderPending() {
@@ -957,6 +1118,92 @@
     };
   }
 
+  // ---------- ALT SEKME BARI ----------
+  var curTab = 'ana';
+  function showTab(name) {
+    if (!document.querySelector('.tp[data-tp="' + name + '"]')) name = 'ana';
+    curTab = name;
+    Array.prototype.forEach.call(document.querySelectorAll('.tp'), function (el) {
+      el.style.display = (el.getAttribute('data-tp') === name) ? 'block' : 'none';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tb'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === name);
+    });
+    try { localStorage.setItem('saha_tesis_tab', name); } catch (e) {}
+    if (name === 'gorev') loadQuests();
+    if (name === 'taraftar' && S) renderFans();
+    if (name === 'profil' && S) renderProfileTab();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tb'), function (b) {
+    b.onclick = function () { sfx('ready'); showTab(b.getAttribute('data-tab')); };
+  });
+  try { showTab(localStorage.getItem('saha_tesis_tab') || 'ana'); } catch (e) { showTab('ana'); }
+
+  // ---------- görev sekmesi ----------
+  var qgLoaded = false;
+  function loadQuests() {
+    if (qgLoaded || !user) return;
+    fetch(API + '/api/quests?username=' + encodeURIComponent(user.username), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { qgLoaded = true; renderQuests(d); })
+      .catch(function () { $('qgList').innerHTML = '<div class="qg-empty">Görevler yüklenemedi</div>'; });
+  }
+  function renderQuests(d) {
+    if (!d || d.error || !d.quests) { $('qgList').innerHTML = '<div class="qg-empty">Görev bulunamadı</div>'; return; }
+    var h = '';
+    d.quests.forEach(function (q) {
+      var pct = q.target > 0 ? Math.min(100, Math.round(q.progress / q.target * 100)) : 0;
+      h += '<div class="qg-item' + (q.completed ? ' done' : '') + '">'
+        + '<div class="qg-top"><span class="qg-t">' + esc(q.title) + '</span><span class="qg-xp">+' + q.xp + ' XP</span></div>'
+        + '<div class="qg-bar"><div style="width:' + pct + '%"></div></div>'
+        + '<div class="qg-prog">' + q.progress + ' / ' + q.target + (q.completed ? ' · TAMAM' : '') + '</div>'
+        + '</div>';
+    });
+    $('qgList').innerHTML = h;
+    $('qgSub').textContent = 'SEVİYE ' + d.level;
+    $('qgXpFill').style.width = (d.pct || 0) + '%';
+    $('qgXpTxt').textContent = (d.xp || 0) + ' XP · seviye ' + d.level;
+  }
+
+  // ---------- taraftar sekmesi ----------
+  function renderFans() {
+    if (!S) return;
+    $('fanNum').textContent = fmt(S.ticket.fans);
+    $('fanSub').textContent = 'talep ×' + (S.ticket.demand != null ? (Math.round(S.ticket.demand * 100) / 100) : '-');
+    $('fanCap').textContent = fmt(S.seats);
+    $('fanPrice').textContent = S.ticket.price + ' ₺';
+    $('fanGross').textContent = fmt(S.ticket.gross) + ' ₺';
+    $('fanDem').textContent = S.ticket.demand != null ? (Math.round(S.ticket.demand * 100) / 100) + '×' : '-';
+    $('fanFlow').textContent = fmt(S.incomePerMin) + ' ₺';
+    var lastGate = '-';
+    if (S.ledger) {
+      for (var i = 0; i < S.ledger.length; i++) {
+        if (S.ledger[i].kind === 'match') { lastGate = fmt(S.ledger[i].amount) + ' ₺'; break; }
+      }
+    }
+    $('fanLast').textContent = lastGate;
+  }
+
+  // ---------- profil sekmesi ----------
+  function renderProfileTab() {
+    if (!S) return;
+    $('pfSv').textContent = S.level;
+    $('pfName').textContent = (S.team && S.team.name) || 'SENİN TESİS';
+    var pct = S.nextLevelAt ? Math.min(100, Math.round(S.power / S.nextLevelAt * 100)) : 0;
+    $('pfXpFill').style.width = pct + '%';
+    $('pfXpTxt').textContent = fmt(S.power) + ' / ' + fmt(S.nextLevelAt) + ' güç · %' + pct;
+    var t = S.stats || {};
+    $('pfM').textContent = t.matches || 0;
+    $('pfW').textContent = t.wins || 0;
+    $('pfD').textContent = t.draws || 0;
+    $('pfL').textContent = t.losses || 0;
+    $('pfG').textContent = (t.gf || 0) + '-' + (t.ga || 0);
+    $('pfC').textContent = t.cups || 0;
+    $('pfBest').textContent = (S.bestStreak || 0) + 'G';
+    $('pfEarn').textContent = fmt(S.totalEarned || 0) + ' ₺';
+    $('pfSeason').textContent = S.season ? ('SV' + (S.season.tier + 1) + ' · ' + S.season.week + '. hafta') : '-';
+  }
+
   // ---------- maç paneli ----------
   function renderMatchPanel() {
     var sea = S.season;
@@ -966,6 +1213,7 @@
       $('btnPlay').disabled = true;
       $('btnPlay').textContent = 'YENİ SEZONU BAŞLAT';
       $('btnCup').style.display = 'none';
+      $('btnFast').style.display = 'none';
       $('btnPlay').onclick = function () {
         act('playMatch', {}).then(function (d) {
           if (d) toast('Yeni sezon başladı!', 'good');
@@ -975,7 +1223,9 @@
       return;
     }
     $('btnPlay').onclick = playMatch;
-    $('btnPlay').textContent = 'LİG MAÇI';
+    $('btnPlay').textContent = 'MAÇA GİT';
+    $('btnFast').onclick = playFast;
+    $('btnFast').style.display = '';
     $('fxOpp').textContent = sea.next.name;
     $('fxOppPow').textContent = 'RAKİP GÜÇ ' + sea.next.power + ' ▸';
     $('fxHome').textContent = S.team ? S.team.name : 'SENİN TESİS';
@@ -1001,6 +1251,7 @@
     $('tkPrice').textContent = S.ticket.price + ' ₺';
     $('tkOpt').textContent = 'Önerilen ' + S.ticket.optimum + ' ₺';
     paintTicketPreview();
+    $('tkQuick').textContent = 'Bilet ' + S.ticket.price + ' ₺ · taraftar sekmesinden ayarla ▸';
 
     // geri sayım
     paintCd();
@@ -1045,6 +1296,17 @@
       else btnC.textContent = 'KUPA MAÇI';
     }
     if (S.season.finished || !S.season.next) return;
+    var btnF = $('btnFast');
+    if (S.pendingMatch) {
+      cd.textContent = 'ARA SÜRESİ · EMİR BEKLİYOR';
+      cd.classList.add('ready');
+      btn.disabled = false;
+      btn.textContent = 'MAÇI DEVAM ET · ' + S.pendingMatch.hg + '-' + S.pendingMatch.ag;
+      if (btnF) btnF.disabled = false;
+      $('matchPanel').classList.add('ready');
+      return;
+    }
+    if (btnF) btnF.disabled = !isDay || left > 0;
     if (!isDay) {
       cd.textContent = 'MAÇ GÜNÜNE ' + matchDaySecs() + ' SN';
       cd.classList.remove('ready');
@@ -1057,13 +1319,13 @@
       cd.textContent = 'MAÇ GÜNÜ · HAZIR';
       cd.classList.add('ready');
       btn.disabled = false;
-      btn.textContent = 'LİG MAÇI';
+      btn.textContent = 'MAÇA GİT';
       $('matchPanel').classList.add('ready');
     } else {
       cd.textContent = 'MAÇA ' + left + ' sn';
       cd.classList.remove('ready');
       btn.disabled = true;
-      btn.textContent = 'LİG MAÇI (' + left + ' sn)';
+      btn.textContent = 'MAÇA GİT (' + left + ' sn)';
       $('matchPanel').classList.remove('ready');
     }
   }
@@ -1075,7 +1337,18 @@
     act('playMatch', {}, true).then(function (d) {
       if (!d || !d.result || !d.result.match) return;
       lastSeasonEnd = d.result.seasonEnd || null;
-      openMatch(d.result);
+      if (d.result.resume) openMatch(d.result, { ht: true });
+      else openMatch(d.result);
+    });
+  }
+
+  function playFast() {
+    if (busy) return;
+    sfx('ready');
+    act('playMatch', { fast: true }, true).then(function (d) {
+      if (!d || !d.result || !d.result.match) return;
+      lastSeasonEnd = d.result.seasonEnd || null;
+      openMatch(d.result, { instant: true });
     });
   }
 
@@ -1090,10 +1363,11 @@
   }
 
   // ---------- maç overlay animasyonu ----------
-  function openMatch(res) {
+  function openMatch(res, opts) {
+    opts = opts || {};
     var isCup = !!res.cupMatch;
     var mm = isCup ? res.cupMatch : res.match;
-    matchState = { res: res, mm: mm, isCup: isCup };
+    matchState = { res: res, mm: mm, isCup: isCup, final: isCup || mm.win !== undefined };
     feedIdx = 0; matchMin = 0;
     $('mHome').textContent = (S && S.team) ? S.team.name : 'SENİN TESİS';
     $('mHome').style.color = (S && S.team && S.team.color) ? S.team.color : '';
@@ -1108,26 +1382,57 @@
     $('mStats').style.display = 'none';
     $('mClose').style.display = 'none';
     $('mSkip').style.display = '';
+    $('mHT').classList.add('hidden');
     $('matchPop').classList.remove('hidden');
     sfx('ready');
     note(520, 0.12, 'square', 0.12); // düdük
 
     var events = mm.events.slice().sort(function (a, b) { return a.min - b.min; });
-    var total = mm.pens ? 95 : 90; // penaltılar95. dakikada biter
-    var perTick = 95; // ms / dakika → ~8.5 sn
-    var hg = 0, ag = 0;
 
+    // HIZLI SIMÜLE: tüm olaylar anında
+    if (opts.instant) {
+      events.forEach(function (ev) { appendFeed(ev); });
+      $('mFeed').scrollTop = $('mFeed').scrollHeight;
+      $('mNums').textContent = mm.hg + ' - ' + mm.ag;
+      matchMin = mm.pens ? 95 : 90;
+      finishMatch();
+      return;
+    }
+
+    // ARA SÜRESİNE DÖN (sayfa yenilendi vs.)
+    if (opts.ht) {
+      events.forEach(function (ev) { appendFeed(ev); });
+      feedIdx = events.length;
+      matchMin = 45;
+      $('mFeed').scrollTop = $('mFeed').scrollHeight;
+      $('mNums').textContent = mm.hg + ' - ' + mm.ag;
+      showHT();
+      return;
+    }
+
+    startClock(1, mm.pens ? 95 : 90, events);
+  }
+
+  function appendFeed(ev) {
+    var line = document.createElement('div');
+    line.className = 'm-line' + (ev.type === 'goal' ? ' goal' + (ev.side === 'opp' ? ' opp' : '') : '');
+    line.innerHTML = '<span class="m-min2">' + ev.min + "'</span><span>" + esc(ev.text) + '</span>';
+    $('mFeed').appendChild(line);
+  }
+
+  function startClock(from, to, events) {
+    var hg = 0, ag = 0;
+    events.forEach(function (ev) {
+      if (ev.min < from && ev.type === 'goal') { if (ev.side === 'me') hg++; else ag++; }
+    });
+    matchMin = from - 1;
     clearInterval(matchTimer);
     matchTimer = setInterval(function () {
       matchMin++;
       $('mMin').textContent = matchMin + "'";
-      // bu dakikadaki olaylar
       while (feedIdx < events.length && events[feedIdx].min <= matchMin) {
         var ev = events[feedIdx++];
-        var line = document.createElement('div');
-        line.className = 'm-line' + (ev.type === 'goal' ? ' goal' + (ev.side === 'opp' ? ' opp' : '') : '');
-        line.innerHTML = '<span class="m-min2">' + ev.min + "'</span><span>" + esc(ev.text) + '</span>';
-        $('mFeed').appendChild(line);
+        appendFeed(ev);
         $('mFeed').scrollTop = $('mFeed').scrollHeight;
         if (ev.type === 'goal') {
           if (ev.side === 'me') hg++; else ag++;
@@ -1139,26 +1444,67 @@
           else note(220, 0.3, 'sawtooth', 0.10);
         } else if (ev.type === 'save') note(300, 0.06, 'sine', 0.08);
       }
-      if (matchMin >= total) { clearInterval(matchTimer); finishMatch(); }
-    }, perTick);
+      if (matchMin >= to) {
+        clearInterval(matchTimer);
+        if (matchState && !matchState.final) showHT(); // ilk yarı bitti → emir bekle
+        else finishMatch();
+      }
+    }, 95);
   }
 
+  function showHT() {
+    clearInterval(matchTimer);
+    $('mMin').textContent = "45'+ ARA";
+    $('mHTScore').textContent = $('mNums').textContent;
+    $('mHT').classList.remove('hidden');
+    $('mSkip').style.display = 'none';
+    note(392, 0.2, 'square', 0.12);
+    sfx('draw');
+  }
+
+  function sendShout(k) {
+    if (busy || !matchState || $('mHT').classList.contains('hidden')) return;
+    sfx('ready');
+    act('playMatch', { shout: k }, false).then(function (d) {
+      if (!d || !d.result || !d.result.match) return;
+      var mm = d.result.match;
+      lastSeasonEnd = d.result.seasonEnd || null;
+      matchState = { res: d.result, mm: mm, isCup: false, final: true };
+      $('mHT').classList.add('hidden');
+      $('mNums').textContent = mm.hg + ' - ' + mm.ag;
+      var events = mm.events.slice().sort(function (a, b) { return a.min - b.min; });
+      feedIdx = 0;
+      while (feedIdx < events.length && events[feedIdx].min <= 45) feedIdx++;
+      $('mSkip').style.display = '';
+      toast('Emir sahaya ulaştı — 2. yarı başlıyor', 'good');
+      startClock(46, 90, events);
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.shout-btn'), function (b) {
+    b.onclick = function () { sendShout(b.getAttribute('data-shout')); };
+  });
+
   $('mSkip').onclick = function () {
-    // olayları anında tüket + bitir
     if (!matchState) return;
     clearInterval(matchTimer);
+    // ilk yarıdaysa: nötr emirle derhal bitir (hızlı simüle)
+    if (!matchState.final && matchState.mm && matchState.mm.half === 1) {
+      if (busy) return;
+      act('playMatch', { fast: true }, false).then(function (d) {
+        if (!d || !d.result || !d.result.match) return;
+        lastSeasonEnd = d.result.seasonEnd || null;
+        openMatch(d.result, { instant: true });
+      });
+      return;
+    }
     var events = matchState.mm.events.slice().sort(function (a, b) { return a.min - b.min; });
     $('mFeed').innerHTML = '';
-    var hg = matchState.mm.hg, ag = matchState.mm.ag;
-    events.forEach(function (ev) {
-      var line = document.createElement('div');
-      line.className = 'm-line' + (ev.type === 'goal' ? ' goal' + (ev.side === 'opp' ? ' opp' : '') : '');
-      line.innerHTML = '<span class="m-min2">' + ev.min + "'</span><span>" + esc(ev.text) + '</span>';
-      $('mFeed').appendChild(line);
-    });
+    events.forEach(function (ev) { appendFeed(ev); });
     $('mFeed').scrollTop = $('mFeed').scrollHeight;
-    $('mNums').textContent = hg + ' - ' + ag;
+    $('mNums').textContent = matchState.mm.hg + ' - ' + matchState.mm.ag;
     $('mMin').textContent = "90'+ MS";
+    $('mHT').classList.add('hidden');
     finishMatch();
   };
 
@@ -1603,26 +1949,27 @@
 
   // ---------- NASIL OYNANIR: HOCA TURU ----------
   var TOUR = [
-    { sel: '#dayStrip', t: 'GÜN ŞERİDİ — DÖNGÜNÜN KALBİ',
+    { sel: '#dayStrip', tab: 'ana', t: 'GÜN ŞERİDİ — DÖNGÜNÜN KALBİ',
       d: 'Oyun <b>45 saniyelik günlerle</b> akar: <b>MAÇ → ANTRENMAN → TOPLAMA</b>. Buradaki ilerleme barı hangi günde olduğunu ve ne kadar kaldığını gösterir.' },
-    { sel: '.collect-bar', t: 'BEKLEYEN GELİRİ TOPLA',
+    { sel: '.collect-bar', tab: 'ana', t: 'BEKLEYEN GELİRİ TOPLA',
       d: 'Maç geliri, sponsor ve satışlar burada birikir. <b>Toplama gününde +%%10 bonus</b> alırsın — biriktirip doğru günde topla.' },
-    { sel: '#matchPanel', t: 'MAÇ GÜNÜ: SAHAYA ÇIK',
-      d: 'Maçlar <b>yalnız Maç Günü</b>nde oynanır. Rakibi incele, <b>taktik</b> seç, <b>bileti fiyatla</b> (uç fiyat = az taraftar). Talep maç günü ×1,5 olur!' },
-    { sel: '#formRow', t: 'TAKTİK TAHTASI',
+    { sel: '#matchPanel', tab: 'ana', t: 'MAÇ GÜNÜ: SAHAYA ÇIK',
+      d: 'Maçlar <b>yalnız Maç Günü</b>nde oynanır. <b>MAÇA GİT</b> ile maçı canlı izle, <b>ara süresinde hücum/savunma emri ver</b>; <b>HIZLI SIMÜLE</b> ile anında bitir. Bilet fiyatını <b>TARAFTAR</b> sekmesinden ayarla!' },
+    { sel: '#formRow', tab: 'takim', t: 'TAKTİK TAHTASI',
       d: '5 formasyon: <b>4-3-3</b> hücum, <b>5-3-2</b> savunma... Her formasyonun güç bonusu var. Tesis <b>SV2</b>de açılır.' },
-    { sel: '#tblBody', t: 'PUAN TABLOSU',
-      d: 'Sezon <b>9 maç</b> sürer. İlk3 <b>yükselir</b>, son3 <b>düşer</b>. Sezon sonunda prim yağar — şampiyona büyük ödül!' },
-    { sel: '#assetGrid', t: 'YATIRIM MAĞAZASI',
+    { sel: '#tblBody', tab: 'ana', t: 'PUAN TABLOSU',
+      d: 'Sezon <b>9 maç</b> sürer. İlk3 <b>yükselir</b>, son3 <b>düşer</b>. Sürpriz beraberlikler ligi kızıştırır — sezon sonunda prim yağar!' },
+    { sel: '#assetGrid', tab: 'finans', t: 'YATIRIM MAĞAZASI',
       d: '<b>Stadyum</b> → koltuk + gişe, <b>Mağaza</b> → sen yokken satış geliri, <b>Otobüs</b> → güç + az yorgunluk. Uzun vadeli servet burada.' },
-    { sel: '#playerList', t: 'KADRONU YETİŞTİR',
+    { sel: '#playerList', tab: 'kadro', t: 'KADRONU YETİŞTİR',
       d: 'Oyuncuların <b>yaş, form, yorgunluk, moral</b> taşır. Antrenman günü <b>%50 indirimli +2 güç</b>. Yorgun oyuncu sakatlanır — <b>Dinlendir</b>!' },
-    { sel: '#sponsorPanel', t: 'SPONSORLUK & HEDEF',
-      d: 'Sponsorlar maç başına ödeme yapar (teklifler10 dakikada bir gelir). <b>Hedef:</b> güçlü kadro → galibiyet → yükselmek → Süper Lig!' }
+    { sel: '#sponsorPanel', tab: 'finans', t: 'SPONSORLUK & HEDEF',
+      d: 'Sponsorlar maç başına ödeme yapar (teklifler 10 dakikada bir gelir). <b>Hedef:</b> güçlü kadro → galibiyet → yükselmek → Süper Lig!' }
   ];
   var tourIdx = -1;
 
   function startTour() {
+    if (tourIdx >= 0) return; // zaten devam ediyor
     if (!user || !$('screen') || $('screen').style.display === 'none') return;
     tourIdx = 0;
     $('tourScrim').classList.remove('hidden');
@@ -1635,6 +1982,7 @@
   function showTourStep() {
     var step = TOUR[tourIdx];
     if (!step) { endTour(true); return; }
+    if (step.tab) showTab(step.tab);
     clearTourHl();
     var el = document.querySelector(step.sel);
     if (el) {
@@ -1694,12 +2042,13 @@
     $('gate').style.display = 'block';
   } else {
     $('screen').style.display = 'flex';
+    $('tabbar').style.display = 'grid';
     load();
     setInterval(load, 45000);
     window.addEventListener('focus', load);
     window.addEventListener('saha:login', function () {
       user = SAHA.getLocalUser();
-      if (user) { $('gate').style.display = 'none'; $('screen').style.display = 'flex'; load(); }
+      if (user) { $('gate').style.display = 'none'; $('screen').style.display = 'flex'; $('tabbar').style.display = 'grid'; load(); }
     });
   }
 })();

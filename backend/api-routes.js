@@ -727,6 +727,16 @@ router.post('/feedback', (req, res) => {
 });
 
 // Korumalı: admin panelinin listelemesi
+// TESİS ilerlemesini sıfırla (test / yeniden oyna)
+router.post('/admin/tesis/reset', AdminAuth.requireAdmin, (req, res) => {
+  try {
+    const { username } = req.body || {};
+    const out = TesisStore.resetUser(username);
+    if (out.error) return res.status(400).json({ error: out.error });
+    res.json({ ok: true, username: out.username, resetAt: out.resetAt });
+  } catch (err) { handleError(res, err); }
+});
+
 router.get('/admin/feedback', AdminAuth.requireAdmin, (req, res) => {
   try {
     res.json({ feedback: FeedbackStore.getAll() });

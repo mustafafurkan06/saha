@@ -1927,6 +1927,28 @@
         toast('Sıfırlanamadı: ' + err.message, 'error');
       });
     });
+    var tesisResetBtn = $('tesis-reset-btn');
+    if (tesisResetBtn) tesisResetBtn.addEventListener('click', function () {
+      var uname = (($('tesis-reset-user') && $('tesis-reset-user').value) || '').trim();
+      if (!uname) { toast('Önce kullanıcı adı gir.', 'error'); return; }
+      if (!confirm('"' + uname + '" hesabının TESİS ilerlemesi tamamen sıfırlanacak. Tur yeniden oynanacak. Emin misin?')) return;
+      var token = window.getAdminToken ? window.getAdminToken() : null;
+      if (!token) { toast('Oturum süresi doldu, lütfen tekrar giriş yapın.', 'error'); return; }
+      fetch('/api/admin/tesis/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-token': token },
+        body: JSON.stringify({ username: uname })
+      }).then(function (res) {
+        return res.json().then(function (j) {
+          if (!res.ok) throw new Error(j.error || ('Sunucu hatası (' + res.status + ')'));
+          return j;
+        });
+      }).then(function (j) {
+        toast('Sıfırlandı: ' + j.username + ' — tur yeniden oynanacak.', 'success');
+      }).catch(function (err) {
+        toast('Sıfırlanamadı: ' + err.message, 'error');
+      });
+    });
     var searchInput = $('search-input');
     if (searchInput) searchInput.addEventListener('input', debounce(function () { currentPage = 1; renderPlayers(); }, 250));
     var kulupFilter = $('kulup-filter');
