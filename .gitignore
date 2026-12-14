@@ -16,3 +16,4 @@ backend/data/*-data.json
 
 # Kok .env (ADMIN_PASSWORD) - asla commit etme
 .env
+backend/data/backups/
