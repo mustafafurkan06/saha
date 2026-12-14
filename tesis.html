@@ -1770,7 +1770,7 @@
       var meta = SECS[key];
       var lvl = S.sections[key];
       var max = lvl >= S.maxSec;
-      var cost = Math.round({ saha: 350, salon: 300, kamp: 450 }[key] * Math.pow(1.7, lvl - 1));
+      var cost = Math.round({ saha: 1400, salon: 1200, kamp: 1800 }[key] * Math.pow(1.7, lvl - 1)); // sunucuyla senkron
       var pips = '';
       for (var i = 1; i <= S.maxSec; i++) pips += '<span class="pip' + (i <= lvl ? ' on' : '') + '"></span>';
       html += '<div class="sec-card">'

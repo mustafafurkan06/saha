@@ -40,12 +40,12 @@ const SHARE_KIRACI = 0.15;       // kiracı: gelirin %15'i oyuncuya
 const FORM_START = 80;
 const FORM_DECAY_H = 0.8;        // saatlik form bozulması
 const SALON_FORM_PERC = 0.10;    // salon seviyesi başına -%10 bozulma
-const TRAIN_BASE = 60;
-const TRAIN_LVL_K = 8;           // train maliyeti = 60 + tesisSeviyesi * 8
+const TRAIN_BASE = 240;          // antrenman ×4 (para kolay)
+const TRAIN_LVL_K = 32;          // train maliyeti = 240 + tesisSeviyesi * 32
 const TRAIN_CD_MS = 8000;
 const REFRESH_CD_MS = 60000;
 const FEE_K = 8;                 // bonservis = skill * 8
-const LEVEL_STEP = 3000;         // ilk basamak (sonrası ×1.60) — hamle başına seviye atlamayı önler
+const LEVEL_STEP = 12000;        // ilk basamak (sonrası ×1.60) — fiyat ×4 ile senkron, hamle başına seviye ritmi sabit
 const LVL_GROW = 1.60;            // seviye başına maliyet artışı — seviye atlamayı ciddi yavaşlatır
 const MAX_LEVEL = 50;
 const SKILL_MAX = 95;
@@ -61,9 +61,9 @@ const SPONSOR_OFFER_CD_MS = 600000; // teklifler arası bekleme:10 dk (spam önl
 const DAY_TYPES = ['mac', 'antrenman', 'toplama'];
 // ---------- yatırım mağazası (stadyum / mağaza / otobüs) ----------
 const ASSETS = {
-  stadium: { name: 'STADYUM', base: 900, growth: 1.75, max: 10 },
-  shop:    { name: 'MAĞAZA',  base: 550, growth: 1.70, max: 10 },
-  bus:     { name: 'OTOBÜS',  base: 750, growth: 1.72, max: 10 }
+  stadium: { name: 'STADYUM', base: 3600, growth: 1.75, max: 10 }, // fiyat ×4
+  shop:    { name: 'MAĞAZA',  base: 2200, growth: 1.70, max: 10 },
+  bus:     { name: 'OTOBÜS',  base: 3000, growth: 1.72, max: 10 }
 };
 const SEATS_STADIUM = 2200;       // stadyum seviyesi başına koltuk
 const STADIUM_GATE_BONUS = 0.03;  // stadyum seviyesi başına +%3 gişe geliri
@@ -289,7 +289,7 @@ function busFatigueFactor(st) {
   return 1 - Math.min(0.6, ((st.assets && st.assets.bus) || 1) * BUS_FATIGUE);
 }
 function secCost(section, lvl) {
-  const base = { saha: 350, salon: 300, kamp: 450 }[section];
+  const base = { saha: 1400, salon: 1200, kamp: 1800 }[section]; // fiyat ×4 (para kolay)
   return Math.round(base * Math.pow(1.7, lvl - 1));
 }
 function levelInfo(st) {
