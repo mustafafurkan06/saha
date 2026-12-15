@@ -5,7 +5,7 @@
 //  - /api/* istekleri: asla önbelleğe alınmaz (her zaman ağ)
 //  - Yeni sürümde eski cache temizlenir
 // ============================================================
-const VERSION = 'saha-v5';
+const VERSION = 'saha-v6';
 const STATIC_ASSETS = [
   './index.html',
   './css/themes.css',
