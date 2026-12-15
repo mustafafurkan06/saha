@@ -36,7 +36,7 @@ const Db = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3001;
 const ROOT_DIR = path.join(__dirname, '..'); // proje kök dizini (HTML dosyalarının bulunduğu yer)
-const SITE_VERSION = 'V2.3'; // footer ve statik içerik cevaplarında gösterilen sürüm
+const SITE_VERSION = 'V2.4'; // footer ve statik içerik cevaplarında gösterilen sürüm
 
 app.use(cors());
 // Oyun ekstra içerikleri büyük olabilir: bu yol için daha yüksek gövde sınırı (genel ayardan ÖNCE tanımlanmalı)

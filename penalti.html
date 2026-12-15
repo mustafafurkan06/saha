@@ -11,7 +11,7 @@
 <title>PENALTI — Nokta Atışı Düellosu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=17">
+<link rel="stylesheet" href="css/themes.css?v=18">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
   *{ box-sizing:border-box; }
@@ -55,8 +55,8 @@
     box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset -3px -3px6px rgba(0,0,0,0.25);
     transition: transform .45s cubic-bezier(.2,.9,.3,1), opacity .2s; z-index:3; }
   .ball::before{ content:''; position:absolute; inset:6px; border-radius:50%; border:2px solid rgba(20,20,20,0.55); border-top-color:transparent; transform: rotate(35deg); }
-  .keeper{ position:absolute; bottom:4%; left:50%; width:clamp(58px, 13vw, 76px); height:clamp(58px, 13vw, 76px); margin-left:clamp(-38px, -6.5vw, -29px); z-index:2; transition: transform .45s cubic-bezier(.2,.9,.3,1); }
-  .keeper svg{ width:100%; height:100%; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65)); }
+  .keeper{ position:absolute; bottom:4%; left:50%; width:clamp(94px, 22vw, 124px); height:clamp(94px, 22vw, 124px); margin-left:clamp(-62px, -11vw, -47px); z-index:2; transition: transform .45s cubic-bezier(.2,.9,.3,1); }
+  .keeper svg{ width:100%; height:100%; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.78)); }
   .verdict{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Oswald',sans-serif; font-size:clamp(30px,8vw,52px); letter-spacing:0.06em; opacity:0; pointer-events:none; z-index:4; transform: scale(0.7); transition: all .25s; }
   .verdict.show{ opacity:1; transform: scale(1); }
   .verdict.gol{ color:var(--pitch); text-shadow:0 0 30px rgba(63,163,77,0.8); }
@@ -131,8 +131,8 @@
   <div class="goal-frame" id="goalFrame">
     <div class="net"></div>
     <div class="zones" id="zones"></div>
-    <div class="keeper" id="keeper" style="transform: translateX(0);">
-      <svg viewBox="0 0 40 40" fill="none" stroke="#5ad1ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <div class="keeper" id="keeper" style="transform: translate(0, 0);">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#5ad1ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="20" cy="9" r="4.4" fill="rgba(90,209,255,0.18)"/>
         <path d="M20 13.5 V25 M20 17 L10 21 M20 17 L30 21 M20 25 L13 35 M20 25 L27 35"/>
       </svg>
@@ -169,7 +169,7 @@
   <div id="mlbList"><div class="mlb-empty">Yükleniyor…</div></div>
 </div>
 
-<footer>SAHA · Penaltı · skorların günlük görevlere ve liderliğe akar</footer>
+<footer>SAHA · Penaltı · skorların günlük görevlere ve liderliğe akar · <span class="version-chip">V2.4</span></footer>
 
 <script src="js/saha-core.js?v=15"></script>
 <script>
@@ -238,7 +238,7 @@
     ball.style.transform = 'translate(0,0) scale(1)';
     ball.style.opacity = '1';
     keeper.style.transition = 'none';
-    keeper.style.transform = 'translateX(0)';
+    keeper.style.transform = 'translate(0, 0)';
     void ball.offsetWidth;
     ball.style.transition = '';
     keeper.style.transition = '';
@@ -287,7 +287,9 @@
 
     ball.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(0.9)';
     var kv = zoneVec(keeperZone);
-    keeper.style.transform = 'translateX(' + (kv.x * fw * 0.30) + 'px)';
+    // Kaleci yalnızca yana değil, üst köşelere de gerçek bir dalış yapar.
+    var diveY = kv.y > 0.5 ? -(fh * 0.48) : -(fh * 0.05);
+    keeper.style.transform = 'translate(' + (kv.x * fw * 0.30) + 'px, ' + diveY + 'px)';
 
     var saved = (keeperZone === z);
     used[z]++;
@@ -322,7 +324,7 @@
         ball.style.transition = 'none';
         ball.style.transform = 'translate(0,0) scale(1)';
         keeper.style.transition = 'none';
-        keeper.style.transform = 'translateX(0)';
+        keeper.style.transform = 'translate(0, 0)';
         void ball.offsetWidth;
         ball.style.transition = '';
         keeper.style.transition = '';
