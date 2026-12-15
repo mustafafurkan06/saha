@@ -135,14 +135,13 @@ app.use((req, res, next) => {
 });
 
 // ---- Oyunun statik dosyaları (HTML, CSS, JS, data) ----
-// JS/CSS dosyaları için "no-cache" gönderiyoruz: tarayıcı dosyayı hâlâ
-// önbellekte tutar ama HER İSTEKTE sunucuya "değişmiş mi?" diye sorar
-// (304 Not Modified / yeni içerik). Bu, admin panelinden yapılan kod
-// güncellemelerinin tarayıcılarda "takılı kalmasını" önler.
+// HTML/JS/CSS için "no-cache": tarayıcı dosyayı saklayabilir ama her
+// istekte sunucuya sürümü doğrulatır. Bu, PWA güncellemelerinin yanı sıra
+// giriş/oyun düzeltmelerinin eski sayfa önbelleğinde takılmasını önler.
 app.use(express.static(ROOT_DIR, {
   extensions: ['html'],
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
+    if (/\.(html|js|css)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'no-cache');
     }
   }
