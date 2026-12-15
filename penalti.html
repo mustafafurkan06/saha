@@ -223,6 +223,9 @@
   function resetGame() {
     state.round = 0; state.goals = 0; state.streak = 0; state.bestStreak = 0;
     state.running = true; state.busy = false; state.started = true; state.marks = [];
+    // Her yeni maçta alışkanlık sayacı sıfırlanır; kaleci yalnızca bu maçtaki
+    // vuruşlarını öğrenir.
+    state.marksUsed = [0,0,0,0,0,0];
     finishEl.classList.remove('show');
     restartBtn.style.display = 'none';
     lbBtn.style.display = 'none';
@@ -260,12 +263,15 @@
     for (var i = 0; i < zs.length; i++) zs[i].disabled = true;
     zs[z].classList.add('shot');
 
-    // Kaleci zorluğu: tur ilerledikçe okuması güçlenir (34% → 50%);
-    // aynı köşeyi 2+ kez kullanırsan alışkanlığını çözer (+15%).
+    // Zorluk belirgin biçimde artar: kaleci ilk turdan itibaren daha çok
+    // köşeyi okur (%58 → %78). Aynı köşeyi maç içinde tekrar edince alışkanlığı
+    // yakalar; oran en fazla %90 olur.
     var keeperZone;
     var used = state.marksUsed || (state.marksUsed = [0,0,0,0,0,0]);
-    var readChance = 0.34 + state.round * 0.04;
-    if (used[z] >= 2) readChance += 0.15;
+    var readChance = 0.58 + state.round * 0.05;
+    if (used[z] >= 1) readChance += 0.10;
+    if (used[z] >= 2) readChance += 0.08;
+    readChance = Math.min(0.90, readChance);
     if (Math.random() < readChance) {
       keeperZone = z;
     } else {
