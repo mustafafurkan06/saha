@@ -260,18 +260,17 @@
     for (var i = 0; i < zs.length; i++) zs[i].disabled = true;
     zs[z].classList.add('shot');
 
-    // Kaleci: hafif "okuma" eğilimi — ilk atışta rastgele, sonrakilerde
-    // oyuncunun en çok kullandığı köşeye biraz kayar (adaletli: %25 bias)
+    // Kaleci zorluğu: tur ilerledikçe okuması güçlenir (34% → 50%);
+    // aynı köşeyi 2+ kez kullanırsan alışkanlığını çözer (+15%).
     var keeperZone;
     var used = state.marksUsed || (state.marksUsed = [0,0,0,0,0,0]);
-    var totalUsed = used.reduce(function (a, b) { return a + b; }, 0);
-    if (totalUsed > 0 && Math.random() < 0.25) {
-      var maxV = Math.max.apply(null, used);
-      var cands = [];
-      for (var k = 0; k < 6; k++) if (used[k] === maxV) cands.push(k);
-      keeperZone = cands[Math.floor(Math.random() * cands.length)];
+    var readChance = 0.34 + state.round * 0.04;
+    if (used[z] >= 2) readChance += 0.15;
+    if (Math.random() < readChance) {
+      keeperZone = z;
     } else {
-      keeperZone = Math.floor(Math.random() * 6);
+      var other = Math.floor(Math.random() * 5);
+      keeperZone = other >= z ? other + 1 : other;
     }
 
     var v = zoneVec(z);

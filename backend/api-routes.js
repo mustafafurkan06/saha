@@ -9,6 +9,7 @@ const router = express.Router();
 const FootballData = require('./football-data');
 const SquadCache = require('./squad-cache');
 const PlayersStore = require('./players-store');
+const PlayerMerge = require('./player-merge');
 const AdminAuth = require('./admin-auth');
 const UsersStore = require('./users-store');
 const FeedbackStore = require('./feedback-store');
@@ -180,7 +181,8 @@ router.get('/fd/squad/:teamId', async (req, res) => {
 // Herkese açık: sitenin ve oyunların okuduğu güncel oyuncu listesi
 router.get('/players', (req, res) => {
   try {
-    res.json({ players: PlayersStore.getAll() });
+    // Tek doğruluk kaynağı: ana liste + 38-0 dönem ekleri (admin paneliyle aynı)
+    res.json({ players: PlayerMerge.getMergedPlayers() });
   } catch (err) {
     handleError(res, err);
   }

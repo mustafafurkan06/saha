@@ -115,12 +115,17 @@
   }
 
   function loadAll() {
-    // window.PLAYERS zaten sunucudan (backend/players-store.js) dinamik
-    // olarak üretilen js/players.js dosyasından geliyor — güncel veri budur.
-    var source = window['PLAYERS'] || [];
-    players = source.map(function (p, i) {
-      return Object.assign({}, p, { id: p.id != null ? p.id : i + 1 });
-    });
+    // Tek doğruluk kaynağı: /api/players (sunucudaki birleşik liste).
+    // API erişilemezse window.PLAYERS (js/players.js) yedeğine düşülür.
+    function apply(source) {
+      players = (source || []).map(function (p, i) {
+        return Object.assign({}, p, { id: p.id != null ? p.id : i + 1 });
+      });
+    }
+    return fetch('/api/players')
+      .then(function (res) { return res.json(); })
+      .then(function (data) { apply((data && data.players) || window['PLAYERS'] || []); })
+      .catch(function () { apply(window['PLAYERS'] || []); });
   }
 
   function saveAll() {
@@ -2243,8 +2248,7 @@
     });
   }
 
-  loadAll();
-  renderAll();
+  loadAll().then(renderAll);
   setupK11();
   setupT38Edit();
   setupT38();
