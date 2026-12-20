@@ -7,6 +7,7 @@
     "start": "node server.js",
     "dev": "node server.js",
     "test:api": "node test-api.js",
+    "test:security": "node test-user-pin.js && node test-admin-auth.js",
     "sync:teams": "node team-sync.js gs fb bjk ts mke gra konya sivas alanya kayseri ist_bsk gazi adademir antalyaspor hatay kasimpasa samsun eyup bodrum rizespor bursa"
   },
   "dependencies": {

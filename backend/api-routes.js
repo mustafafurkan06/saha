@@ -803,7 +803,7 @@ router.get('/admin/release-check', AdminAuth.requireAdmin, (req, res) => {
 
     const envOk = !!process.env.ADMIN_PASSWORD;
     checks.push({ id: 'admin', label: 'Admin anahtarı', ok: envOk, warn: !envOk,
-      detail: envOk ? '.env üzerinden tanımlı' : 'ADMIN_PASSWORD .env yok — varsayılan şifre aktif (DEĞİŞTİRİN)' });
+      detail: envOk ? 'ortam değişkeni üzerinden tanımlı' : 'ADMIN_PASSWORD yok — admin girişi kapalı' });
 
     checks.push({ id: 'up', label: 'Sunucu', ok: true,
       detail: 'çalışma süresi ' + Math.max(1, Math.round(process.uptime() / 60)) + ' dk' });

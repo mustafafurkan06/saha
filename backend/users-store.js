@@ -25,8 +25,41 @@ function persist() {
   Persist.save(KEY, FILENAME, cache);
 }
 
+const PIN_SCRYPT_PREFIX = 'scrypt$';
+const PIN_SCRYPT_KEY_LENGTH = 64;
+const PIN_SCRYPT_OPTIONS = { N: 1 << 14, r: 8, p: 1 };
+
 function hashPin(pin) {
-  return crypto.createHash('sha256').update(String(pin)).digest('hex');
+  const salt = crypto.randomBytes(16);
+  const derived = crypto.scryptSync(String(pin), salt, PIN_SCRYPT_KEY_LENGTH, PIN_SCRYPT_OPTIONS);
+  return PIN_SCRYPT_PREFIX + salt.toString('hex') + '$' + derived.toString('hex');
+}
+
+function safeHexEqual(left, right) {
+  if (typeof left !== 'string' || typeof right !== 'string' || !/^[a-f0-9]+$/i.test(left) || !/^[a-f0-9]+$/i.test(right)) return false;
+  const a = Buffer.from(left, 'hex');
+  const b = Buffer.from(right, 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function verifyPin(stored, pin) {
+  if (typeof stored !== 'string') return { valid: false, needsUpgrade: false };
+
+  if (stored.startsWith(PIN_SCRYPT_PREFIX)) {
+    const parts = stored.slice(PIN_SCRYPT_PREFIX.length).split('$');
+    if (parts.length !== 2 || !/^[a-f0-9]{32}$/i.test(parts[0]) || !/^[a-f0-9]{128}$/i.test(parts[1])) {
+      return { valid: false, needsUpgrade: false };
+    }
+    const salt = Buffer.from(parts[0], 'hex');
+    const expected = Buffer.from(parts[1], 'hex');
+    const actual = crypto.scryptSync(String(pin), salt, PIN_SCRYPT_KEY_LENGTH, PIN_SCRYPT_OPTIONS);
+    return { valid: crypto.timingSafeEqual(actual, expected), needsUpgrade: false };
+  }
+
+  // Eski SHA-256 kayıtlarını ilk başarılı girişte scrypt'e taşı.
+  if (!/^[a-f0-9]{64}$/i.test(stored)) return { valid: false, needsUpgrade: false };
+  const legacyHash = crypto.createHash('sha256').update(String(pin)).digest('hex');
+  return { valid: safeHexEqual(stored, legacyHash), needsUpgrade: true };
 }
 
 function findUserByUsername(username) {
@@ -85,8 +118,14 @@ function loginUser(username, pin) {
     return { user: { id: user.id, username: user.username, avatar: user.avatar, isPremium: user.isPremium } };
   }
 
-  if (user.pinHash !== hashPin(pin)) {
+  const pinCheck = verifyPin(user.pinHash, pin);
+  if (!pinCheck.valid) {
     return { error: 'Kullanıcı adı ve PIN eşleşmiyor.' };
+  }
+
+  if (pinCheck.needsUpgrade) {
+    user.pinHash = hashPin(pin);
+    persist();
   }
 
   return { user: { id: user.id, username: user.username, avatar: user.avatar, isPremium: user.isPremium } };
@@ -145,6 +184,7 @@ const BADGE_DEFINITIONS = {
   t38_first: { name: '38-0', icon: '🛡️', game: '38-0' },
   ortak_first: { name: 'Ortak FC', icon: '🤝', game: 'ortak-futbolcu' },
   penalti_first: { name: 'Penaltı', icon: '🥅', game: 'penalti' },
+  oynamadi_first: { name: 'Oynamadı', icon: '🧭', game: 'oynamadi' },
   lvl_5: { name: 'Seviye 5', icon: '🥉', threshold: 1400 },
   lvl_10: { name: 'Seviye 10', icon: '🏅', threshold: 8000 },
   lvl_15: { name: 'Seviye 15', icon: '🏆', threshold: 40000 },

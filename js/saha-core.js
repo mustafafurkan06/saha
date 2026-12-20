@@ -238,14 +238,14 @@ window.SAHA = {
         score_100: '⚽', score_500: '🥈', score_1000: '🥇', oyun_asci: '⭐',
         golcu_first: '🎯', draft_first: '⚔️', piyasa_first: '💹', rota_first: '🗺️',
         kariyer_first: '📈', kayip11_first: '📜', izgara9_first: '🧩',
-        anagram_first: '🔤', t38_first: '🛡️', ortak_first: '🤝',
+        anagram_first: '🔤', t38_first: '🛡️', ortak_first: '🤝', oynamadi_first: '🧭',
         lvl_5: '🥉', lvl_10: '🏅', lvl_15: '🏆', lvl_20: '👑', lvl_25: '💎'
     },
     BADGE_NAMES: {
         score_100: '100 Puan', score_500: '500 Puan', score_1000: '1000 Puan', oyun_asci: 'Oyun Ası',
         golcu_first: 'Golcü', draft_first: 'Draft', piyasa_first: 'Piyasa', rota_first: 'Rota',
         kariyer_first: 'Kariyer', kayip11_first: 'Kayıp 11', izgara9_first: 'Izgara 9',
-        anagram_first: 'Anagram', t38_first: '38-0', ortak_first: 'Ortak FC',
+        anagram_first: 'Anagram', t38_first: '38-0', ortak_first: 'Ortak FC', oynamadi_first: 'Oynamadı',
         lvl_5: 'Seviye 5', lvl_10: 'Seviye 10', lvl_15: 'Seviye 15', lvl_20: 'Seviye 20', lvl_25: 'Seviye 25'
     },
 

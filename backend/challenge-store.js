@@ -35,7 +35,8 @@ const GAMES = {
   'ortak-futbolcu': { name: 'Ortak Futbolcu', page: 'ortak-futbolcu.html' },
   'kariyer': { name: 'Kariyer', page: 'kariyer-yolu.html' },
   'piyasa': { name: 'Piyasa', page: 'piyasa.html' },
-  '38-0': { name: '38-0', page: '38-0.html' }
+  '38-0': { name: '38-0', page: '38-0.html' },
+  'oynamadi': { name: 'Oynamadı', page: 'oynamadi.html' }
 };
 
 const BOT_BANDS = {
@@ -48,7 +49,8 @@ const BOT_BANDS = {
   'ortak-futbolcu': { easy: [150, 350], mid: [450, 650], hard: [700, 920] },
   'kariyer':      { easy: [40, 80],  mid: [90, 130], hard: [140, 185] },
   'piyasa':       { easy: [45, 70],  mid: [80, 110], hard: [115, 140] },
-  '38-0':         { easy: [10, 30],  mid: [35, 60],  hard: [65, 100] }
+  '38-0':         { easy: [10, 30],  mid: [35, 60],  hard: [65, 100] },
+  'oynamadi':     { easy: [150, 450], mid: [500, 900], hard: [950, 1500] }
 };
 
 const DIFF_NAMES = { easy: 'Kolay', mid: 'Orta', hard: 'Zor' };

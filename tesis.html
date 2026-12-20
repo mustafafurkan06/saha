@@ -9,9 +9,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>TESİS — Kulüp İşletme Oyunu</title>
+<link rel="canonical" href="https://saha-3833.onrender.com/tesis.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image" content="https://saha-3833.onrender.com/icons/og-saha.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="SAHA — Günlük futbol bulmacaları ve oyunlar">
+<meta property="og:url" content="https://saha-3833.onrender.com/tesis.html">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Kulübünü yönet, oyuncu kadronu geliştir ve tesis yatırımlarıyla ilerle.">
+<meta property="og:title" content="TESİS — Kulüp İşletme Oyunu">
+<meta name="description" content="Kulübünü yönet, oyuncu kadronu geliştir ve tesis yatırımlarıyla ilerle.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=18">
+<link rel="stylesheet" href="css/themes.css?v=19">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
   *{box-sizing:border-box;} html,body{margin:0;padding:0;}
@@ -440,7 +452,7 @@
   <div class="logo-area">TES<span>İ</span>S</div>
   <div style="display:flex; gap:8px; align-items:center;">
     <button class="home-link" id="btnTour" style="cursor:pointer; background:none; color:var(--amber); border-color:rgba(244,185,66,.4); padding:9px 14px;">NASIL OYNANIR?</button>
-    <a class="home-link" href="index.html">← ANA SAYFA</a>
+    <a class="home-link" href="index.html">← SAHA</a>
   </div>
 </div>
 
@@ -762,8 +774,8 @@
       <li><b>Gün döngüsü</b>: Maç → Antrenman → Toplama. Maç gününde sahaya çık, antrenman günü eğitimler <b>%50 indirimli +2 güç</b>, toplama gününde kasaya <b>+%10</b>.</li>
       <li><b>Maç Günü</b>: <b>MAÇA GİT</b> ile maçı canlı izle, <b>ara süresinde emir ver</b>; <b>HIZLI SIMÜLE</b> ile anında bitir. Bilet fiyatını TARAFTAR sekmesinden ayarla.</li>
       <li><b>Form + moral + yorgunluk</b> maç sonucunu belirler; yorgun oyuncu sakatlanır, <b>Dinlendir</b> ile toparlanır.</li>
-      <li><b>Puan tablosunda</b> ilk3 yükselir, son3 düşer. Sezon sonunda <b>prim</b> yağıyor.</li>
-      <li><b>Sponsor teklifini</b> kabul et: her maçta ekstra ödeme. <b>Kamp3</b> → altyapıdan genç yetişir.</li>
+      <li><b>Puan tablosunda</b> ilk 3 yükselir, son 3 düşer. Sezon sonunda <b>prim</b> yağıyor.</li>
+      <li><b>Sponsor teklifini</b> kabul et: her maçta ekstra ödeme. <b>Kamp 3</b> → altyapıdan genç yetişir.</li>
       <li>Gelirin <b>sen yokken de birikir</b>; <b>Topla</b> dedikçe kasa dolar.</li>
     </ol>
     <button class="btn hoca-close" id="hocaClose" style="background:transparent;border:1px solid var(--line);color:var(--chalk);">Anlaşıldı, Hoca</button>
@@ -785,8 +797,8 @@
 <!-- GİRİŞ KAPISI -->
 <div class="gate" id="gate" style="display:none; max-width:560px; width:100%; z-index:1;">
   <h2>TESİS'e Hoş Geldin</h2>
-  <p>Bu oyun hesabına bağlı çalışır: kadron, kasan ve tesisin her girişte seni bekler.<br>Önce giriş yap, sonra kolları sıva.</p>
-  <a href="index.html">Giriş Yapmak İçin Ana Sayfa</a>
+  <p>Tesis ilerlemen hesabına bağlı saklanır. Ana sayfada giriş yapabilir ya da misafir olarak devam edebilirsin.<br>Sonra kadronu kurup kulübünü geliştirmeye başla.</p>
+  <a href="index.html">Giriş yap / misafir olarak devam et</a>
 </div>
 
 <div class="tour-scrim hidden" id="tourScrim"></div>
@@ -2056,7 +2068,7 @@
     { sel: '#xiGrid', tab: 'takim', t: 'İLK ON BİR — 11 MEVKİ',
       d: 'Gerçekçilik: <b>11 oyuncu,11 mevki</b> olmadan maça çıkılmaz. <b>OTO DİZ</b> ile en iyileri kur, <b>mevki + oyuncu dokunuşuyla</b> takas yap. <b>Kaleci mevkisine gerçek kaleci</b> şart!' },
     { sel: '#tblBody', tab: 'ana', t: 'PUAN TABLOSU',
-      d: 'Sezon <b>9 maç</b> sürer. İlk3 <b>yükselir</b>, son3 <b>düşer</b>. Sürpriz beraberlikler ligi kızıştırır — sezon sonunda prim yağar!' },
+      d: 'Sezon <b>9 maç</b> sürer. İlk3 <b>yükselir</b>, son 3 <b>düşer</b>. Sürpriz beraberlikler ligi kızıştırır — sezon sonunda prim yağar!' },
     { sel: '#assetGrid', tab: 'finans', t: 'YATIRIM MAĞAZASI',
       d: '<b>Stadyum</b> → koltuk + gişe, <b>Mağaza</b> → sen yokken satış geliri, <b>Otobüs</b> → güç + az yorgunluk. Uzun vadeli servet burada.' },
     { sel: '#playerList', tab: 'kadro', t: 'KADRONU YETİŞTİR',
@@ -2151,5 +2163,7 @@
   }
 })();
 </script>
+
+<footer style="margin:28px auto 20px;text-align:center;color:var(--grey);font:11px 'JetBrains Mono',monospace;line-height:1.8;">SAHA · <a href="index.html" style="color:var(--grey);">← SAHA</a><nav style="display:flex;justify-content:center;gap:18px;margin-top:8px;"><a href="hakkinda.html" style="color:var(--grey);">Hakkında</a><a href="iletisim.html" style="color:var(--grey);">İletişim</a><a href="kvkk.html" style="color:var(--grey);">KVKK</a></nav></footer>
 </body>
 </html>

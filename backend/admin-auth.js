@@ -6,9 +6,9 @@
 
 const crypto = require('crypto');
 
-// Şifre .env üzerinden ADMIN_PASSWORD ile ayarlanmalı.
-// Ayarlanmazsa varsayılan bir şifre kullanılır (GÜVENLİ DEĞİL, mutlaka değiştirin).
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'saha-admin-2026';
+// Yönetici parolası yalnızca ortam değişkeninden alınır. Tanımlı değilse
+// giriş kapalı kalır; bilinen bir varsayılan parolaya geri düşülmez.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 
 // Sunucu hafızasında geçerli token'lar (sunucu yeniden başlarsa temizlenir,
 // yani herkes tekrar şifre girmeli — bu normaldir).
@@ -17,7 +17,7 @@ const validTokens = new Map(); // token -> expiresAt
 const TOKEN_TTL = 12 * 60 * 60 * 1000; // 12 saat
 
 function login(password) {
-  if (password !== ADMIN_PASSWORD) {
+  if (!ADMIN_PASSWORD || !password || password !== ADMIN_PASSWORD) {
     return null;
   }
   const token = crypto.randomBytes(24).toString('hex');

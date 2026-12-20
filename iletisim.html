@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -9,9 +9,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>İletişim — SAHA</title>
+<link rel="canonical" href="https://saha-3833.onrender.com/iletisim.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image" content="https://saha-3833.onrender.com/icons/og-saha.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="SAHA — Günlük futbol bulmacaları ve oyunlar">
+<meta property="og:url" content="https://saha-3833.onrender.com/iletisim.html">
+<meta property="og:type" content="website">
+<meta property="og:description" content="SAHA ekibine soru, öneri veya hata bildirimi gönder.">
+<meta property="og:title" content="İletişim — SAHA">
+<meta name="description" content="SAHA ekibine soru, öneri veya hata bildirimi gönder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=18">
+<link rel="stylesheet" href="css/themes.css?v=19">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
   *{box-sizing:border-box;} html,body{margin:0;padding:0;}
@@ -93,11 +105,15 @@
         <option value="draft">DRAFT SAVAŞI</option>
         <option value="golcu">GOLCÜ</option>
         <option value="izgara9">IZGARA 9</option>
-        <option value="karıyer">KARİYER YOLU</option>
+        <option value="kariyer">KARİYER YOLU</option>
         <option value="kayip11">KAYIP 11</option>
-        <option value="ortak">ORTAK FC</option>
+        <option value="ortak-futbolcu">ORTAK FC</option>
+        <option value="oynamadi">OYNAMADI</option>
+        <option value="penalti">PENALTI</option>
         <option value="piyasa">PİYASA</option>
         <option value="rota">ROTA</option>
+        <option value="tesis">TESİS</option>
+        <option value="meydan">MEYDAN OKUMA</option>
       </select>
     </div>
     <div class="form-field">
@@ -118,7 +134,7 @@
     <a href="iletisim.html">İletişim</a>
     <a href="kvkk.html">KVKK</a>
   </div>
-  <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>İLETİŞİM</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.4</span></div>
+  <div class="footer-copy"><span>SAHA</span><span class="sep">·</span><span>İLETİŞİM</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.5</span></div>
 </footer>
 
 <script>
@@ -128,6 +144,18 @@
   var submit = document.getElementById('fbSubmit');
   var status = document.getElementById('fbStatus');
   if (!submit) return;
+
+  var params = new URLSearchParams(window.location.search);
+  var presetType = params.get('type');
+  if (presetType && Array.from(document.getElementById('fbType').options).some(function (o) { return o.value === presetType; })) {
+    document.getElementById('fbType').value = presetType;
+  }
+  var presetGame = params.get('game');
+  if (presetGame && Array.from(document.getElementById('fbGame').options).some(function (o) { return o.value === presetGame; })) {
+    document.getElementById('fbGame').value = presetGame;
+  }
+  var presetMessage = params.get('message');
+  if (presetMessage) document.getElementById('fbMessage').value = presetMessage.slice(0, 2000);
 
   submit.addEventListener('click', function () {
     var type = document.getElementById('fbType').value;

@@ -36,7 +36,7 @@ const Db = require('./db');
 const app = express();
 const PORT = process.env.PORT || 3001;
 const ROOT_DIR = path.join(__dirname, '..'); // proje kök dizini (HTML dosyalarının bulunduğu yer)
-const SITE_VERSION = 'V2.4'; // footer ve statik içerik cevaplarında gösterilen sürüm
+const SITE_VERSION = 'V2.5'; // footer ve statik içerik cevaplarında gösterilen sürüm
 
 app.use(cors());
 // Oyun ekstra içerikleri büyük olabilir: bu yol için daha yüksek gövde sınırı (genel ayardan ÖNCE tanımlanmalı)
@@ -118,7 +118,7 @@ app.use('/admin', express.static(path.join(ROOT_DIR, 'admin', 'public'), {
 // backend/, .py/.md/.txt dosyaları ve diğer geliştirme dosyaları 404 döner.
 const PUBLIC_DIRS = new Set(['css', 'js', 'data', 'icons']);
 // PWA dosyaları kök dizinden yayınlanabilsin (manifest, service worker, site ikonu)
-const PUBLIC_ROOT_FILES = new Set(['manifest.webmanifest', 'sw.js', 'site.webmanifest', 'favicon.ico']);
+const PUBLIC_ROOT_FILES = new Set(['manifest.webmanifest', 'sw.js', 'site.webmanifest', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
 app.use((req, res, next) => {
   let p;
   try { p = decodeURIComponent(req.path); } catch (e) { return res.status(400).json({ error: 'Geçersiz istek' }); }

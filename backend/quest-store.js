@@ -66,7 +66,7 @@ function mulberry32(a) {
 const GAME_NAMES = {
   'golcu': 'Golcü', 'rota': 'Rota', 'kayip11': 'Kayıp11', 'izgara9': 'İzgara9',
   'anagram': 'Anagram', 'draft': 'Draft', 'ortak-futbolcu': 'Ortak Futbolcu',
-  'kariyer': 'Kariyer', 'piyasa': 'Piyasa', '38-0': '38-0', 'tesis': 'Tesis', 'penalti': 'Penaltı'
+  'kariyer': 'Kariyer', 'piyasa': 'Piyasa', '38-0': '38-0', 'tesis': 'Tesis', 'penalti': 'Penaltı', 'oynamadi': 'Oynamadı'
 };
 
 const POOL = [

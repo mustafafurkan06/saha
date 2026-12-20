@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1e2d">
+<title>OYNAMADI — Hangi Kulüpte Oynamadı?</title>
+<link rel="canonical" href="https://saha-3833.onrender.com/oynamadi.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image" content="https://saha-3833.onrender.com/icons/og-saha.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="SAHA — Günlük futbol bulmacaları ve oyunlar">
+<meta property="og:url" content="https://saha-3833.onrender.com/oynamadi.html">
+<meta property="og:type" content="website">
+<meta property="og:description" content="60 saniyelik CO-OP futbol bilgi oyununda, futbolcunun hiç oynamadığı kulübü dört seçenekten bul.">
+<meta property="og:title" content="OYNAMADI — Hangi Kulüpte Oynamadı?">
+<meta name="description" content="60 saniyelik CO-OP futbol bilgi oyununda, futbolcunun hiç oynamadığı kulübü dört seçenekten bul.">
+<link rel="stylesheet" href="css/themes.css?v=19">
+<style>
+  :root{--navy:#0b1e2d;--navy-2:#0f2638;--pitch:#3fa34d;--pitch-dim:#2c7a38;--amber:#f4b942;--chalk:#f5f5f0;--grey:#7d8b96;--red:#c14b3a;--line:rgba(245,245,240,.1)}
+  *{box-sizing:border-box}html,body{margin:0;min-height:100%;}body{min-height:100vh;padding:26px 16px 40px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(1200px 600px at 50% -10%,#123448 0%,var(--navy) 55%,#081420 100%);color:var(--chalk);font-family:Inter,Arial,sans-serif;}
+  .shell{position:relative;z-index:1;width:min(100%,760px)}
+  .topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+  .home{color:var(--grey);text-decoration:none;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;border:1px solid var(--line);padding:9px 13px;border-radius:20px}.home:hover{color:var(--pitch);border-color:var(--pitch)}
+  .version{font:10px 'JetBrains Mono',monospace;color:var(--pitch);letter-spacing:.1em}
+  header{text-align:center;margin:10px 0 24px}.eyebrow{color:var(--amber);font:700 10px 'JetBrains Mono',monospace;letter-spacing:.23em;text-transform:uppercase}
+  h1{font:700 clamp(40px,9vw,68px) Oswald,'Arial Narrow',sans-serif;letter-spacing:.04em;margin:5px 0;color:var(--chalk);text-shadow:0 0 36px rgba(63,163,77,.25)}h1 span{color:var(--pitch)}
+  .sub{color:var(--grey);font-size:14px;line-height:1.6;max-width:590px;margin:0 auto}
+  .panel{background:linear-gradient(155deg,rgba(15,38,56,.96),rgba(10,23,35,.97));border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 22px 60px rgba(0,0,0,.32)}
+  .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.rule{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:13px;padding:14px}.rule b{display:block;color:var(--chalk);font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;margin-bottom:6px}.rule span{color:var(--grey);font-size:12px;line-height:1.5}
+  .field-label{display:block;color:var(--grey);font:700 10px 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;margin:18px 0 8px}
+  .sizes{display:flex;gap:8px}.size-btn{flex:1;min-height:46px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;color:var(--chalk);font:700 12px 'JetBrains Mono',monospace;cursor:pointer}.size-btn.active{border-color:var(--pitch);background:rgba(63,163,77,.14);color:var(--pitch);box-shadow:0 0 18px rgba(63,163,77,.12)}
+  input{width:100%;height:46px;background:#091723;border:1px solid var(--line);border-radius:11px;padding:0 14px;color:var(--chalk);font:14px Inter,Arial,sans-serif;outline:none}input:focus{border-color:var(--pitch)}input::placeholder{color:#73818c}
+  .primary,.secondary{min-height:48px;padding:0 18px;border-radius:11px;cursor:pointer;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;transition:transform .15s,border-color .15s,box-shadow .15s}.primary{width:100%;margin-top:18px;border:0;background:linear-gradient(135deg,var(--pitch),var(--pitch-dim));color:#06140a;box-shadow:0 10px 26px rgba(63,163,77,.18)}.primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(63,163,77,.28)}.secondary{background:transparent;color:var(--chalk);border:1px solid var(--line)}.secondary:hover{border-color:var(--pitch)}
+  .note{font-size:11px;color:var(--grey);line-height:1.6;text-align:center;margin:12px 0 0}
+  #gameScreen,#resultScreen{display:none}.game-head{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px}.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}.stat-label{font:9px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--grey);text-transform:uppercase}.stat-value{font:700 22px Oswald,sans-serif;color:var(--chalk);margin-top:3px}.stat-value.green{color:var(--pitch)}.stat-value.amber{color:var(--amber)}
+  .timer-track{height:8px;background:#07131d;border-radius:10px;overflow:hidden;margin:-5px 0 18px}.timer-fill{height:100%;width:100%;background:linear-gradient(90deg,#3fa34d,#b4eb72);border-radius:inherit;transition:width .2s linear}.timer-fill.low{background:linear-gradient(90deg,#ff9a4a,#ff5656)}
+  .turn{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:20px;background:rgba(244,185,66,.1);border:1px solid rgba(244,185,66,.25);font:700 10px 'JetBrains Mono',monospace;color:var(--amber);letter-spacing:.08em;text-transform:uppercase;margin:0 auto 14px}
+  .question{text-align:center;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:20px 14px;margin-bottom:14px}.player-name{font:700 clamp(24px,6vw,38px) Oswald,sans-serif;color:var(--chalk);margin:0 0 7px}.question-text{font-size:14px;color:var(--grey);line-height:1.5}.question-text b{color:var(--pitch)}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{min-height:58px;padding:12px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:13px;color:var(--chalk);font:600 14px Inter,Arial,sans-serif;cursor:pointer;transition:transform .14s,border-color .14s,background .14s}.option:hover:not(:disabled){transform:translateY(-2px);border-color:var(--amber);background:rgba(244,185,66,.08)}.option:disabled{cursor:default}.option.correct{border-color:var(--pitch);background:rgba(63,163,77,.16);color:#bdf4c2}.option.wrong{border-color:var(--red);background:rgba(193,75,58,.18);color:#ffc1b8}
+  .feedback{min-height:64px;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid transparent;color:var(--grey);font-size:12px;line-height:1.6;text-align:center}.feedback.good{border-color:rgba(63,163,77,.3);color:#d2f5d6}.feedback.bad{border-color:rgba(193,75,58,.32);color:#ffd0c8}.career-list{display:block;color:var(--chalk);font-weight:600;margin-top:5px}.report-data{display:none;color:var(--amber);font:700 10px 'JetBrains Mono',monospace;text-align:center;margin:10px auto 0;text-decoration:none;letter-spacing:.04em}.report-data[hidden]{display:none}.report-data:not([hidden]){display:block}.report-data:hover{text-decoration:underline}
+  .lives{display:flex;justify-content:center;gap:7px;margin:0 0 12px;font-size:19px}.heart.off{filter:grayscale(1);opacity:.25}
+  .result-head{text-align:center}.result-score{font:700 clamp(56px,15vw,88px) Oswald,sans-serif;color:var(--amber);line-height:1;margin:10px 0}.result-title{font:700 14px 'JetBrains Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--pitch)}.result-desc{color:var(--grey);font-size:13px;line-height:1.7}.result-meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0}.result-pill{padding:8px 12px;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:20px;font:11px 'JetBrains Mono',monospace;color:var(--chalk)}.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .small-hint{text-align:center;color:var(--grey);font-size:11px;margin-top:14px}
+  @media(max-width:520px){body{padding:18px 12px 30px}.setup-grid{grid-template-columns:1fr}.options{gap:8px}.option{min-height:64px;padding:10px 8px;font-size:13px}.game-head{gap:6px}.stat{padding:9px 5px}.stat-label{font-size:8px}.stat-value{font-size:19px}.result-actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topline"><a class="home" href="index.html">← SAHA</a><span class="version">SAHA · V2.5</span></div>
+  <header>
+    <div class="eyebrow">Kariyer bilgisi · Takım oyunu</div>
+    <h1>OYNA<span>MADI</span></h1>
+    <p class="sub">Futbolcunun profesyonel kariyerindeki kulüpleri gör, hiç forma giymediği kulübü 4 seçenekten bul. Takımca düşünün, sırayla cevaplayın.</p>
+  </header>
+
+  <section class="panel" id="setupScreen">
+    <div class="setup-grid">
+      <div class="rule"><b>⏱ 60 SANİYE</b><span>Ortak sürede mümkün olduğunca çok futbolcu sorun.</span></div>
+      <div class="rule"><b>🤝 ORTAK SKOR &amp; CAN</b><span>Takımın 3 ortak hakkı var. Yanlış cevap süreyi de 4 saniye azaltır.</span></div>
+    </div>
+    <label class="field-label">Takım kaç kişi?</label>
+    <div class="sizes" id="teamSizes">
+      <button class="size-btn active" data-size="2" type="button">2 OYUNCU</button>
+      <button class="size-btn" data-size="3" type="button">3 OYUNCU</button>
+      <button class="size-btn" data-size="4" type="button">4 OYUNCU</button>
+    </div>
+    <label class="field-label" for="teamNames">Takım isimleri <span style="font-weight:400;letter-spacing:0;text-transform:none">(isteğe bağlı, virgülle ayır)</span></label>
+    <input id="teamNames" maxlength="100" placeholder="Örn. Ece, Mert">
+    <button class="primary" id="startBtn" type="button">🤝 CO-OP MAÇINI BAŞLAT</button>
+    <p class="note">Aynı ekranda 2–4 kişi oynanır. Her soruda cevap sırası değişir. Yalnızca profesyonel A takım kulüpleri kullanılır; altyapı ve rezerv takımlar dahil değildir.</p>
+  </section>
+
+  <section class="panel" id="gameScreen" aria-live="polite">
+    <div class="game-head">
+      <div class="stat"><div class="stat-label">Kalan süre</div><div class="stat-value amber" id="timeLabel">60</div></div>
+      <div class="stat"><div class="stat-label">Takım puanı</div><div class="stat-value green" id="scoreLabel">0</div></div>
+      <div class="stat"><div class="stat-label">Doğru</div><div class="stat-value" id="correctLabel">0</div></div>
+    </div>
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="lives" id="lives" aria-label="Ortak takım hakları"></div>
+    <div class="turn" id="turnLabel">SIRA: OYUNCU 1</div>
+    <div class="question">
+      <div class="player-name" id="playerName">—</div>
+      <div class="question-text">Bu futbolcu <b>hangi kulüpte profesyonel olarak oynamadı?</b></div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback">Takımca düşünün; sıradaki oyuncu cevabı seçsin.</div>
+    <a class="report-data" id="reportData" href="iletisim.html?game=oynamadi&amp;type=bug" hidden>Bu futbolcunun kulüp bilgisi yanlış mı? Bildir</a>
+    <div class="small-hint">Doğru cevap: 100 puan + seri bonusu · Cevaptan sonra profesyonel kulüp geçmişi gösterilir.</div>
+  </section>
+
+  <section class="panel" id="resultScreen">
+    <div class="result-head">
+      <div class="result-title" id="resultTitle">MAÇ BİTTİ</div>
+      <div class="result-score" id="finalScore">0</div>
+      <div class="result-desc" id="resultDesc"></div>
+      <div class="result-meta" id="resultMeta"></div>
+    </div>
+    <div class="result-actions">
+      <button class="primary" id="againBtn" type="button">YENİ CO-OP MAÇI</button>
+      <button class="secondary" id="shareBtn" type="button">📤 SONUCU PAYLAŞ</button>
+      <a class="secondary" href="liderlik.html?game=oynamadi" style="display:grid;place-items:center;text-decoration:none;">LİDERLİK TABLOSU</a>
+    </div>
+  </section>
+  <footer style="margin-top:24px;text-align:center;color:var(--grey);font:11px 'JetBrains Mono',monospace">SAHA · OYNAMADI · <span class="version-chip">V2.5</span></footer>
+</div>
+<script src="js/saha-core.js?v=15"></script>
+<script src="data/oynamadi.js?v=1"></script>
+<script>
+(function(){
+  'use strict';
+  if(window.SAHA&&SAHA.applyTheme) SAHA.applyTheme();
+  var DURATION=60, MAX_LIVES=3, selectedSize=2, names=[], timeLeft=DURATION, score=0, correct=0, misses=0, streak=0, bestStreak=0;
+  var running=false, locked=false, timerId=null, questionNo=0, usedNames=new Set(), current=null, playerStats=[];
+  var bank=Array.isArray(window.OYNAMADI_BANK)?window.OYNAMADI_BANK:[];
+  var PRO_CLUBS=[
+    'Manchester City','Manchester United','Arsenal','Chelsea','Liverpool','Tottenham Hotspur','Everton','Newcastle United','Real Madrid','Barcelona','Atlético Madrid','Bayern Munich','Borussia Dortmund','Juventus','Inter','AC Milan','Paris Saint-Germain','Marseille','Lyon','Ajax','PSV Eindhoven','Feyenoord','Porto','Benfica','Galatasaray','Fenerbahçe','Beşiktaş','Sevilla','Valencia','Napoli','AS Roma','Monaco','Celtic','Rangers','Boca Juniors','River Plate','Santos','Flamengo','São Paulo','Palmeiras','LA Galaxy','Inter Miami','New York Red Bulls','New York City FC','Al-Nassr','Al-Ahli','Trabzonspor','Sampdoria','Lazio','Fiorentina','Sporting CP','Bursaspor','Leicester City','West Ham United','Borussia Mönchengladbach','Shakhtar Donetsk','Zenit Saint Petersburg','Olympiacos','Hamburger SV','Real Betis'
+  ];
+  function $(id){return document.getElementById(id)}
+  function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/\s+/g,' ').trim()}
+  function esc(s){return String(s).replace(/[&<>\"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'})[c]})}
+  function shuffle(a){var x=a.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=x[i];x[i]=x[j];x[j]=t}return x}
+  function unique(a){var seen=new Set();return a.filter(function(x){var n=norm(x);if(seen.has(n))return false;seen.add(n);return true})}
+  function paintLives(){ $('lives').innerHTML=Array.from({length:MAX_LIVES},function(_,i){return '<span class="heart '+(i>=MAX_LIVES-misses?'off':'')+'">❤️</span>'}).join('') }
+  function paintTimer(){var v=Math.max(0,timeLeft);$('timeLabel').textContent=String(Math.ceil(v));$('timerFill').style.width=(v/DURATION*100)+'%';$('timerFill').classList.toggle('low',v<=15)}
+  function startClock(){clearInterval(timerId);timerId=setInterval(function(){if(!running)return;timeLeft=Math.max(0,timeLeft-.1);paintTimer();if(timeLeft<=0)finishGame('TIME')},100)}
+  function makeQuestion(){
+    if(!running)return;
+    if(timeLeft<=0||misses>=MAX_LIVES){finishGame(timeLeft<=0?'TIME':'LIVES');return}
+    if(usedNames.size>=bank.length)usedNames.clear();
+    var candidates=shuffle(bank.filter(function(p){return !usedNames.has(p.name)}));
+    var entry=candidates[0]; if(!entry){finishGame('DONE');return}
+    usedNames.add(entry.name);
+    var clubs=unique(entry.clubs||[]);
+    if(clubs.length<3){makeQuestion();return}
+    var actual=shuffle(clubs).slice(0,3);
+    var known=new Set(clubs.map(norm));
+    var decoys=PRO_CLUBS.filter(function(c){return !known.has(norm(c))});
+    if(!decoys.length){finishGame('DONE');return}
+    var missed=shuffle(decoys)[0];
+    current={entry:entry,missed:missed,options:shuffle(actual.concat([missed]))};
+    locked=false;questionNo++;
+    $('playerName').textContent=entry.name;
+    $('turnLabel').textContent='SIRA: '+names[(questionNo-1)%names.length].toLocaleUpperCase('tr-TR');
+    $('options').innerHTML=current.options.map(function(c,i){return '<button class="option" type="button" data-i="'+i+'">'+c+'</button>'}).join('');
+    $('feedback').className='feedback';$('feedback').textContent='Takımca tartışın; sıradaki oyuncu cevabı seçsin.';
+    $('reportData').hidden=true;
+    $('scoreLabel').textContent=score.toLocaleString('tr-TR');$('correctLabel').textContent=correct;
+    $('options').querySelectorAll('.option').forEach(function(b){b.addEventListener('click',function(){answer(Number(b.dataset.i))})});
+  }
+  function answer(index){
+    if(!running||locked||!current)return;locked=true;
+    var picked=current.options[index], ok=norm(picked)===norm(current.missed), who=(questionNo-1)%names.length;
+    var all=unique(current.entry.clubs||[]);playerStats[who][ok?'correct':'wrong']++;
+    if(ok){streak++;bestStreak=Math.max(bestStreak,streak);correct++;score+=100+Math.min(60,(streak-1)*15)}
+    else{misses++;streak=0;timeLeft=Math.max(0,timeLeft-4)}
+    var buttons=$('options').querySelectorAll('.option');
+    buttons.forEach(function(b,i){b.disabled=true;if(norm(current.options[i])===norm(current.missed))b.classList.add('correct');else if(i===index&&!ok)b.classList.add('wrong')});
+    var feedback=$('feedback');feedback.className='feedback '+(ok?'good':'bad');
+    feedback.innerHTML=(ok?'✅ Doğru! '+esc(names[who])+' buldu. ':'❌ O kulüpte oynamadı: <b>'+esc(current.missed)+'</b>. ')+
+      '<span class="career-list">Profesyonel kulüp geçmişi: '+all.map(esc).join(' → ')+'</span>';
+    $('reportData').href='iletisim.html?game=oynamadi&type=bug&message='+encodeURIComponent('OYNAMADI veri bildirimi: '+current.entry.name+' | seçenek: '+current.options.join(', ')+' | bilinen profesyonel kulüpler: '+all.join(', '));
+    $('reportData').hidden=false;
+    $('scoreLabel').textContent=score.toLocaleString('tr-TR');$('correctLabel').textContent=correct;paintLives();paintTimer();
+    if(misses>=MAX_LIVES||timeLeft<=0){setTimeout(function(){finishGame(misses>=MAX_LIVES?'LIVES':'TIME')},1050);return}
+    setTimeout(makeQuestion,1050);
+  }
+  function finishGame(reason){
+    if(!running)return;running=false;locked=true;clearInterval(timerId);
+    $('gameScreen').style.display='none';$('resultScreen').style.display='block';
+    $('resultTitle').textContent=reason==='LIVES'?'TAKIMIN 3 HAKKI BİTTİ':(reason==='DONE'?'SORU HAVUZU BİTTİ':'SÜRE DOLDU');
+    $('finalScore').textContent=score.toLocaleString('tr-TR');
+    $('resultDesc').textContent='Takımınız '+correct+' doğru cevap verdi ve '+misses+' ortak hak kullandı.';
+    $('resultMeta').innerHTML='<span class="result-pill">👥 '+names.length+' oyuncu</span><span class="result-pill">🔥 En uzun seri '+bestStreak+'</span><span class="result-pill">⏱ '+Math.ceil(timeLeft)+' sn kaldı</span>';
+    try{var best=Number(localStorage.getItem('saha_oynamadi_best')||0);if(score>best)localStorage.setItem('saha_oynamadi_best',String(score))}catch(e){}
+    try{if(window.SAHA&&SAHA.submitScore)SAHA.submitScore('oynamadi',score,{mode:'coop',players:names,correct:correct,misses:misses,bestStreak:bestStreak,questions:questionNo})}catch(e){}
+  }
+  function shareText(){return '🧭 OYNAMADI · CO-OP\n🏆 Takım skoru: '+score+' puan\n✅ '+correct+' doğru · ❌ '+misses+' yanlış\n👥 '+names.join(', ')+'\n'+window.location.origin+'/oynamadi.html'}
+  async function shareResult(){
+    var button=$('shareBtn'), text=shareText(), url=window.location.origin+'/oynamadi.html';
+    if(navigator.share){
+      try{await navigator.share({title:'SAHA · OYNAMADI',text:text,url:url});return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else{var field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();var copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('clipboard unavailable')}
+      button.textContent='✅ KOPYALANDI';
+    }catch(e){button.textContent='PAYLAŞIM AÇILAMADI'}
+    setTimeout(function(){button.textContent='📤 SONUCU PAYLAŞ'},1800);
+  }
+  function resetToSetup(){clearInterval(timerId);running=false;$('resultScreen').style.display='none';$('gameScreen').style.display='none';$('setupScreen').style.display='block'}
+  document.querySelectorAll('.size-btn').forEach(function(b){b.addEventListener('click',function(){selectedSize=Number(b.dataset.size);document.querySelectorAll('.size-btn').forEach(function(x){x.classList.toggle('active',x===b)})})});
+  $('startBtn').addEventListener('click',function(){
+    var input=$('teamNames').value.split(',').map(function(x){return x.trim()}).filter(Boolean);
+    names=Array.from({length:selectedSize},function(_,i){return input[i]||('Oyuncu '+(i+1))});
+    score=0;correct=0;misses=0;streak=0;bestStreak=0;questionNo=0;timeLeft=DURATION;usedNames=new Set();playerStats=names.map(function(){return{correct:0,wrong:0}});running=true;
+    $('setupScreen').style.display='none';$('resultScreen').style.display='none';$('gameScreen').style.display='block';
+    $('scoreLabel').textContent='0';$('correctLabel').textContent='0';paintLives();paintTimer();makeQuestion();startClock();
+  });
+  $('againBtn').addEventListener('click',resetToSetup);
+  $('shareBtn').addEventListener('click',shareResult);
+  if(!bank.length){$('startBtn').disabled=true;$('startBtn').textContent='SORU HAVUZU YÜKLENEMEDİ'}
+})();
+</script>
+</body>
+</html>

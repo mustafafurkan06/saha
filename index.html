@@ -9,15 +9,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>SAHA — Günlük Futbol Bulmacaları</title>
-<meta name="description" content="SAHA — günlük futbol bulmacaları,11 oyun, liderlik tabloları, klanlar ve Tesis idle oyunu. Ücretsiz üye ol, görevleri çöz, rozet topla.">
+<link rel="canonical" href="https://saha-3833.onrender.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image" content="https://saha-3833.onrender.com/icons/og-saha.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="SAHA — Günlük futbol bulmacaları ve oyunlar">
+<meta name="description" content="SAHA’da 13 futbol oyunu, günlük bulmacalar, takım mücadeleleri ve liderlik tablolarıyla futbol bilgini test et.">
 <meta property="og:title" content="SAHA — Günlük Futbol Bulmacaları">
-<meta property="og:description" content="11 futbol oyunu, günlük görevler, rozetler, klanlar ve Tesis. Her gün yenilenen bulmacalarla sıralamada yüksel.">
+<meta property="og:description" content="SAHA’da 13 futbol oyunu, günlük bulmacalar, takım mücadeleleri ve liderlik tablolarıyla futbol bilgini test et.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://saha-3833.onrender.com/">
 <link rel="icon" href="favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=18">
+<link rel="stylesheet" href="css/themes.css?v=19">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); --glow:rgba(63,163,77,0.45); --amb-a:#123448; --amb-b:#081420; }
 /* Tema CSS'i ortak dosyada: css/themes.css (4 tema) */
@@ -282,7 +289,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
 <header>
   <div class="eyebrow" id="topEyebrow">Günlük Futbol Bulmacaları</div>
   <h1 id="sahaTitle">SA<span>HA</span></h1>
-  <div class="sub" id="sahaSub">Futbol bilginle yarış. Giriş yapmak için SAHA'ya tıkla.</div>
+  <div class="sub" id="sahaSub">Futbol bilginle yarış. Giriş yap veya misafir olarak devam et.</div>
 </header>
 <div class="today" id="todayLabel"></div>
 
@@ -298,9 +305,9 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     <div class="theme-menu quests-menu" id="questsMenu">
       <div class="theme-head">Günün Görevleri</div>
       <div class="quests-pop-body" id="questsPopBody">
-<div class="quests-card" id="questsCard" style="display:none;">
+<div class="quests-card" id="questsCard">
   <div class="quests-head"><strong>Günün Görevleri</strong><div class="q-meta" id="q-meta"></div></div>
-  <div id="q-list"></div>
+  <div id="q-list" aria-live="polite"><div class="q-prog">Günlük görevler yükleniyor…</div></div>
   <div class="q-xpwrap"><div class="q-xpbar"><div id="q-xpfill"></div></div><span id="q-xptext"></span></div>
 </div>
 <script>
@@ -314,10 +321,17 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     fetch('/api/quests?username=' + encodeURIComponent(u.username), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(render)
-      .catch(function () {});
+      .catch(function () {
+        card.style.display = 'block';
+        document.getElementById('q-list').textContent = 'Görevler şu anda yüklenemedi. Sayfayı yenileyip tekrar deneyebilirsin.';
+      });
   }
   function render(d) {
-    if (!d || d.error || !d.quests) { card.style.display = 'none'; return; }
+    if (!d || d.error || !d.quests) {
+      card.style.display = 'block';
+      document.getElementById('q-list').textContent = 'Görevler şu anda gösterilemiyor.';
+      return;
+    }
     card.style.display = 'block';
     var meta = '';
     meta += '<span class="q-chip' + (d.streak > 0 ? ' hot' : '') + '">Seri: ' + d.streak + ' gün</span>';
@@ -536,7 +550,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     </div>
     <div style="background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:12px;">
       <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--amber); letter-spacing:.14em; margin-bottom:6px;">ADIM 2</div>
-      <div style="font-size:12.5px; line-height:1.55; color:#d5dbe0;"><b style="color:var(--chalk);">Oyunları oyna</b> — puan kazan, sıralamaya gir,19+ rozet topla.</div>
+      <div style="font-size:12.5px; line-height:1.55; color:#d5dbe0;"><b style="color:var(--chalk);">Oyunları oyna</b> — puan kazan, sıralamaya gir, 19+ rozet topla.</div>
     </div>
     <div style="background:rgba(255,255,255,.04); border:1px solid var(--line); border-radius:10px; padding:12px;">
       <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--amber); letter-spacing:.14em; margin-bottom:6px;">ADIM 3</div>
@@ -573,15 +587,22 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   <a class="game-card" href="ortak-futbolcu.html">
     <div class="card-icon">O</div>
     <div class="card-title">ORTAK FC</div>
-    <div class="card-desc">İki takım verilir, her ikisinde de oynamış futbolcuyu bul! 5 tur, giderek zorlaşan sorular.</div>
+    <div class="card-desc">İki takım verilir, her ikisinde de oynamış futbolcuyu bul! 10 tur, giderek zorlaşan sorular.</div>
     <div class="card-tags"><span class="tag">Bilgi</span><span class="tag points">+20-100 Puan</span></div>
     <div class="card-cta">Oyna →</div>
+  </a>
+  <a class="game-card" href="oynamadi.html">
+    <div class="card-icon" style="background:linear-gradient(160deg,#75c76f,#287445);">?</div>
+    <div class="card-title">OYNAMADI</div>
+    <div class="card-desc">Futbolcunun profesyonel kariyerinde oynamadığı kulübü 4 seçenekten bul. 60 saniyelik ortak CO-OP mücadelesi.</div>
+    <div class="card-tags"><span class="tag">CO-OP</span><span class="tag">60 saniye</span><span class="tag points">Takım skoru</span></div>
+    <div class="card-cta">Takımla oyna →</div>
   </a>
   <a class="game-card" href="golcu.html">
     <div class="card-icon">G</div>
     <div class="card-title">GOLCÜ</div>
-    <div class="card-desc">Uyruk, kulüp, mevki ve daha fazlasına bakarak günün futbolcusunu 8 hakta bul.</div>
-    <div class="card-tags"><span class="tag">Günlük</span><span class="tag points">+50-225 Puan</span></div>
+    <div class="card-desc">Uyruk, kulüp, mevki ve daha fazlasına bakarak günün futbolcusunu 10 hakla bul.</div>
+    <div class="card-tags"><span class="tag">Günlük</span><span class="tag points">+50–275 Puan</span></div>
     <div class="card-cta">Oyna →</div>
   </a>
   <a class="game-card" href="kayip11.html">
@@ -594,8 +615,8 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   <a class="game-card" href="izgara9.html">
     <div class="card-icon">9</div>
     <div class="card-title">IZGARA 9</div>
-    <div class="card-desc">Satır ve sütunun kesiştiği her kutuya, iki kriteri de sağlayan bir futbolcu yaz.</div>
-    <div class="card-tags"><span class="tag">Sonsuz Izgara</span><span class="tag points">+20-100 Puan</span></div>
+    <div class="card-desc">Satır ve sütunun kesiştiği kutulara iki kriteri de sağlayan futbolcuları yaz. Her yenilemede binlerce farklı kombinasyon!</div>
+    <div class="card-tags"><span class="tag">Binlerce kombinasyon</span><span class="tag points">+20-100 Puan</span></div>
     <div class="card-cta">Oyna →</div>
   </a>
   <a class="game-card" href="kariyer-yolu.html">
@@ -615,8 +636,8 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
 <a class="game-card" href="draft.html">
     <div class="card-icon">D</div>
     <div class="card-title">DRAFT SAVAŞI</div>
-    <div class="card-desc">Rastgele bütçeyle 2 kişi gizli kadro kurun veya birlikte efsanevi kadroyu kurup yapay zekaya karşı savaşın.</div>
-    <div class="card-tags"><span class="tag">Çok Oyunculu</span><span class="tag">Co-op</span><span class="tag points">+50 Puan</span></div>
+    <div class="card-desc">İki kişi aynı ekranda sırayla kadro kurun veya CO-OP modunda birlikte 7’li takım yapıp yapay zekaya karşı oynayın.</div>
+    <div class="card-tags"><span class="tag">2 kişi · aynı ekran</span><span class="tag">CO-OP</span><span class="tag points">+50 Puan</span></div>
     <div class="card-cta">Oyna →</div>
   </a>
 <a class="game-card" href="rota.html">
@@ -649,7 +670,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
 <div class="social-panels" id="socialPanels" style="display:none;">
   <div class="team-panel" id="teamPanel" style="display:none;">
     <h3 id="teamPanelTitle">⚽ Takım Kur</h3>
-    <div id="teamBox"></div>
+    <div id="teamBox" role="status" aria-live="polite" style="color:var(--grey);font-size:12px;">Takım bilgisi yükleniyor…</div>
   </div>
   <div class="invite-panel" id="invitePanel" style="display:none; margin:0;">
     <h3>🎁 Arkadaş Davet Et</h3>
@@ -674,7 +695,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
     <a href="kvkk.html" style="color:var(--grey); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:16px; letter-spacing:0.05em; text-transform:uppercase;">KVKK</a>
   </div>
 <div class="footer-copy">
-    <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.4</span>
+    <span>SAHA</span><span class="sep">·</span><span>Tüm veriler yaklaşıktır</span><span class="version-chip">V2.5</span>
   </div>
 </footer>
 <script src="js/saha-core.js?v=15"></script>
@@ -749,7 +770,7 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
       document.getElementById('themeWidget').style.display = 'none';
       document.getElementById('questsWidget').style.display = 'none';
       document.getElementById('socialPanels').style.display = 'none';
-      sahaSub.textContent = 'Futbol bilginle yarış. Giriş yapmak için SAHA\'ya tıkla.';
+      sahaSub.textContent = 'Futbol bilginle yarış. Giriş yap veya misafir olarak devam et.';
       loginOpen = false;
       return;
     }
@@ -887,21 +908,30 @@ footer{ margin-top:44px; color:var(--grey); font-size:11px; text-align:center; z
   });
 
   // ===== TAKIM PANELİ =====
+  function escapeTeamText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
   async function renderTeamPanel() {
     const box = document.getElementById('teamBox');
     const title = document.getElementById('teamPanelTitle');
-    const user = SAHA.getLocalUser();
-    const myTeam = await SAHA.getMyTeam();
+    let myTeam;
+    try { myTeam = await SAHA.getMyTeam(); }
+    catch (e) {
+      box.textContent = 'Takım bilgisi yüklenemedi. Biraz sonra tekrar deneyebilirsin.';
+      return;
+    }
     if (title) title.textContent = myTeam ? '⚽ Takımım' : '⚽ Takım Kur';
     if (myTeam) {
       const score = SAHA.getTeamScore(myTeam);
       const members = myTeam.members.map(m =>
-        `<span class="team-member${m.id === myTeam.ownerId ? ' owner' : ''}">${m.id === myTeam.ownerId ? '👑 ' : ''}${m.username}</span>`
+        `<span class="team-member${m.id === myTeam.ownerId ? ' owner' : ''}">${m.id === myTeam.ownerId ? '👑 ' : ''}${escapeTeamText(m.username)}</span>`
       ).join('');
       box.innerHTML = `
         <div class="team-box">
           <div class="team-row">
-            <span class="tname">⚽ ${myTeam.name}</span>
+            <span class="tname">⚽ ${escapeTeamText(myTeam.name)}</span>
             <span class="team-score">${score}p</span>
           </div>
           <div class="team-members">${members}</div>

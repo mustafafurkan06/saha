@@ -5,9 +5,11 @@
 //  - /api/* istekleri: asla önbelleğe alınmaz (her zaman ağ)
 //  - Yeni sürümde eski cache temizlenir
 // ============================================================
-const VERSION = 'saha-v7';
+const VERSION = 'saha-v9';
 const STATIC_ASSETS = [
   './index.html',
+  './oynamadi.html',
+  './data/oynamadi.js',
   './css/themes.css',
   './css/ads.css',
   './js/saha-core.js',
@@ -16,7 +18,8 @@ const STATIC_ASSETS = [
   './js/game-extras.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './icons/og-saha.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -9,9 +9,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>GOLCÜ — Günün Futbolcusunu Tahmin Et</title>
+<link rel="canonical" href="https://saha-3833.onrender.com/golcu.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200">
+<meta property="og:image" content="https://saha-3833.onrender.com/icons/og-saha.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="SAHA — Günlük futbol bulmacaları ve oyunlar">
+<meta property="og:url" content="https://saha-3833.onrender.com/golcu.html">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Günün futbolcusunu kulüp, mevki ve diğer ipuçlarıyla en fazla 10 hak kullanarak tahmin et.">
+<meta property="og:title" content="GOLCÜ — Günün Futbolcusunu Tahmin Et">
+<meta name="description" content="Günün futbolcusunu kulüp, mevki ve diğer ipuçlarıyla en fazla 10 hak kullanarak tahmin et.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/themes.css?v=18">
+<link rel="stylesheet" href="css/themes.css?v=19">
 <style>
   :root{ --navy:#0b1e2d; --navy-2:#0f2638; --pitch:#3fa34d; --pitch-dim:#2c7a38; --amber:#f4b942; --chalk:#f5f5f0; --grey:#7d8b96; --red:#c14b3a; --line: rgba(245,245,240,0.08); }
   *{box-sizing:border-box;} html,body{margin:0;padding:0;}
@@ -105,7 +117,7 @@
   <a class="home-link" href="index.html">← SAHA</a>
   <div class="eyebrow">Günlük Futbol Bilmecesi</div>
   <h1>GOL<span>CÜ</span></h1>
-  <div class="sub">İpuçlarını oku, gizli futbolcuyu hakların bitmeden bul.</div>
+  <div class="sub">Günün futbolcusunu 10 hak içinde bul; ipuçlarıyla tahminini daralt.</div>
 </header>
 
 <div class="user-bar-wrap"><div id="userBar"></div></div>
@@ -115,9 +127,9 @@
 </div>
 
 <div class="topline">
-  <div>Hak: <b id="attemptCount">0</b>/<b id="maxAttempts">8</b></div>
+  <div>Hak: <b id="attemptCount">0</b>/<b id="maxAttempts">10</b></div>
   <div>Seri: <b id="streakCount">0</b></div>
-  <div>Havuz: <b id="poolSize">0</b> oyuncu</div>
+  <div>Havuz: <b id="poolSize" aria-live="polite">…</b> oyuncu</div>
   <div>Puan: <b class="highlight" id="pointDisplay">0</b></div>
 </div>
 
@@ -156,7 +168,7 @@
 
 <!-- SAHA REKLAM - FOOTER USTU (YATAY) -->
 <div class="saha-ad-container saha-ad-horizontal"></div>
-<footer>Veriler yaklaşık / eğitim amaçlıdır · Kulüp ve yaş bilgileri değişmiş olabilir · V2.4</footer>
+<footer>Veriler yaklaşık / eğitim amaçlıdır · Kulüp ve yaş bilgileri değişmiş olabilir · V2.5<br><nav style="display:flex;justify-content:center;gap:18px;margin-top:10px;"><a href="hakkinda.html">Hakkında</a><a href="iletisim.html">İletişim</a><a href="kvkk.html">KVKK</a></nav></footer>
 
 <script src="js/players.js"></script>
 <script src="js/saha-core.js?v=15"></script>

@@ -1,8 +1,9 @@
-﻿const fetch = require('node-fetch');
+const fetch = require('node-fetch');
 
-const RAPIDAPI_KEY = 'b3a090d46305428a1fae674a0c7fc64a';
-const RAPIDAPI_HOST = 'v3.football.api-sports.io';
-const BASE_URL = 'https://' + RAPIDAPI_HOST;
+// Primary key name matches the direct API-FOOTBALL dashboard. Keep the old
+// RAPIDAPI_KEY env name as a temporary compatibility fallback for deployments.
+const API_FOOTBALL_KEY = process.env.API_FOOTBALL_KEY || process.env.RAPIDAPI_KEY || '';
+const BASE_URL = 'https://v3.football.api-sports.io';
 
 const TEAM_ID_MAP = {
   gs: 645, fb: 611, bjk: 644, ts: 649, mke: 993, gra: 1016,
@@ -11,12 +12,15 @@ const TEAM_ID_MAP = {
 
 class ApiFootball {
   static async request(endpoint) {
+    if (!API_FOOTBALL_KEY) {
+      const err = new Error('API_FOOTBALL_KEY ortam değişkeni tanımlı değil.');
+      err.code = 'NO_API_KEY';
+      throw err;
+    }
     const url = BASE_URL + endpoint;
     const res = await fetch(url, {
       headers: {
-        'x-apisports-key': RAPIDAPI_KEY,
-        'x-rapidapi-key': RAPIDAPI_KEY,
-        'x-rapidapi-host': RAPIDAPI_HOST
+        'x-apisports-key': API_FOOTBALL_KEY
       }
     });
     if (!res.ok) {
